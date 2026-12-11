@@ -4,7 +4,7 @@ Run: python3 _build/build.py   (writes the .html files into the site root)"""
 import os, html, json, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V = "20261211e"  # bump to refresh browser caches
+V = "20261211f"  # bump to refresh browser caches
 PHONE, PHONE_TXT, EMAIL = "+919910325203", "+91 99103 25203", "hello@infinch.com"
 WA = "https://wa.me/919910325203?text="
 
@@ -15,16 +15,18 @@ def _load_cats():
     return json.loads(arr)
 CATS = _load_cats()
 USES = {u[0]: {"key": u[0], "name": u[1], "size": u[2], "short": u[3], "cat": c["key"]} for c in CATS for u in c["uses"]}
-N_USES = len(USES)
+for c in CATS:
+    c["count"] = sum(1 for u in c["uses"] if not (len(u) > 5 and u[5] == "other"))
+N_USES = sum(c["count"] for c in CATS)
 
 
 def use_opts(value="key", selected=None, any_label=None, other=False):
     out = f'<option value="">{any_label}</option>' if any_label else ""
     for c in CATS:
         out += f'<optgroup label="{html.escape(c["name"])}">' + "".join(
-            f'<option value="{u[0] if value == "key" else html.escape(u[1])}"{" selected" if u[0] == selected else ""}>{html.escape(u[1])}</option>' for u in c["uses"]) + "</optgroup>"
+            f'<option value="{u[0] if value == "key" else html.escape(u[1] if u[1] != "Others" else "Others – " + c["name"])}"{" selected" if u[0] == selected else ""}>{html.escape(u[1])}</option>' for u in c["uses"]) + "</optgroup>"
     if other:
-        out += '<option>Other</option>'
+        out += '<option>Not sure yet</option>'
     return out
 
 ICON = {
@@ -92,7 +94,7 @@ def header(active="", over=False):
         cur = ' aria-current="page"' if key == active else ""
         return f'<a href="{href}"{cur}>{label}</a>'
     mega = "".join(
-        f'<a href="/category.html?c={c["key"]}"><span class="mi">{ICON[c["icon"]]}</span><div><b>{c["name"]}</b><span>{len(c["uses"])} business types</span></div></a>'
+        f'<a href="/category.html?c={c["key"]}"><span class="mi">{ICON[c["icon"]]}</span><div><b>{c["name"]}</b><span>{c["count"]} business types + others</span></div></a>'
         for c in CATS) + f'<a class="mega-all" href="/#categories"><div><b>See all {N_USES} business types</b></div></a>'
     cls = "site-head over" if over else "site-head"
     return f"""<header class="{cls}">
@@ -110,6 +112,7 @@ def header(active="", over=False):
     {a('/spaces.html', 'Find space', 'spaces')}
     <div class="dd"><button type="button" aria-haspopup="true">Business types {ICON['down']}</button><div class="mega">{mega}</div></div>
     {a('/list-your-space.html', 'For dealers', 'dealers')}
+    {a('/plans.html', 'Plans', 'plans')}
     {a('/about.html', 'About', 'about')}
     {a('/contact.html', 'Contact', 'contact')}
   </nav>
@@ -125,13 +128,14 @@ def footer(scripts="", page_js=""):
   <div class="foot-grid">
     <div>
       <a class="brand" href="/"><img src="/logo-web.png" alt="Infinch" height="42"></a>
-      <p>Infinch licenses ready, road-facing space at fuel stations to businesses that need a location fast. Licence fees follow the oil company's own policy.</p>
+      <p>Infinch offers ready, road-facing space at fuel stations to businesses that need a location fast. Space rent follows the oil company's own policy.</p>
       <p class="tagline">Infinite reach. Infinite adaptability.</p>
     </div>
     <div><h4>Business types</h4><ul>{fl}</ul></div>
     <div><h4>Infinch</h4><ul>
       <li><a href="/spaces.html">Find space</a></li>
       <li><a href="/list-your-space.html">List your fuel station</a></li>
+      <li><a href="/plans.html">Free and Pro plans</a></li>
       <li><a href="/about.html">About</a></li>
       <li><a href="/contact.html">Contact</a></li>
       <li><a href="/terms.html">Terms</a></li>
@@ -144,7 +148,7 @@ def footer(scripts="", page_js=""):
       <li>Sector 7, Sonipat, Haryana</li>
     </ul></div>
   </div>
-  <div class="legal"><span>© <span id="yr">2026</span> Infinch. All rights reserved.</span><span>Independent listing platform. Licence fees follow the respective oil company's commercial-space policy.</span></div>
+  <div class="legal"><span>© <span id="yr">2026</span> Infinch. All rights reserved.</span><span>Independent listing platform. Space rent follows the respective oil company's commercial-space policy.</span></div>
 </div></footer>
 {WA_FLOAT}
 <button class="to-top" aria-label="Back to top">{ICON['up']}</button>
@@ -193,10 +197,10 @@ def home():
     cats = ""
     for c in CATS:
         chips = "".join(f'<a href="/format.html?f={u[0]}">{html.escape(u[1])}</a>' for u in c["uses"][:4])
-        more = len(c["uses"]) - 4
+        more = c["count"] - 4
         cats += f"""<article class="cat reveal"><a class="cat-head" href="/category.html?c={c['key']}"><span class="cat-ic">{ICON[c['icon']]}</span>
-      <span class="cat-n">{len(c['uses'])} types</span><h3>{c['name']}</h3><p>{html.escape(c['blurb'])}</p></a>
-      <div class="cat-chips">{chips}{f'<a class="more" href="/category.html?c={c["key"]}">+{more} more</a>' if more > 0 else ''}</div></article>"""
+      <span class="cat-n">{c['count']} types</span><h3>{c['name']}</h3><p>{html.escape(c['blurb'])}</p></a>
+      <div class="cat-chips">{chips}{f'<a class="more" href="/category.html?c={c["key"]}">+{more} more and others</a>' if more > 0 else f'<a class="more" href="/category.html?c={c["key"]}">Others</a>'}</div></article>"""
     slides = [
         ("/hero-1.jpg", "Fuel station with logistics, dark store, EV and parking zones"),
         ("/hero-2.jpg", "Fuel station business zones at dusk"),
@@ -204,7 +208,7 @@ def home():
         ("/zone-2.jpg", "Business zones at a fuel station"),
     ]
     caps = [
-        ('Every fuel station is a <span>business address</span> waiting to open.', "Ready, road-facing land at fuel stations for warehousing, retail, food, offices, EV charging and more. Licence fees fixed by oil-company policy.", ('/spaces.html', 'Find space near you'), ('/list-your-space.html', 'List your fuel station')),
+        ('Every fuel station is a <span>business address</span> waiting to open.', "Ready, road-facing land at fuel stations for warehousing, retail, food, offices, EV charging and more. Space rent fixed by oil-company policy.", ('/spaces.html', 'Find space near you'), ('/list-your-space.html', 'List your fuel station')),
         ('Dark store today. <span>Logistics hub</span> tomorrow.', "Like the finch that adapts to every island, one idle plot adapts to any business. The outlet is already on the main road.", ('/#categories', 'See business types'), ('/contact.html', 'Talk to the team')),
         ('Lit, staffed and open <span>all night</span>.', "Power, water, toilets and parking are already on site, so your setup takes days, not months.", ('/spaces.html', 'Browse live outlets'), ('/list-your-space.html', 'List your fuel station')),
         ('A battery-swap station at <span>every fuel stop</span>.', "Delivery riders already stop at fuel stations. Place swap cabinets where they are, one operator or many side by side.", ('/format.html?f=battery-swap', 'Battery swap slots'), ('/contact.html', 'Partner with us')),
@@ -231,7 +235,7 @@ def home():
 <div class="stats"><div class="wrap">
   <div class="stat"><b class="num" id="sOutlets">76</b><span><i class="live-dot"></i>Outlets live now</span></div>
   <div class="stat"><b class="num"><span id="sArea">57,000</span><small>sq ft</small></b><span>Space ready to lease</span></div>
-  <div class="stat"><b class="num" id="sFrom">₹11,025</b><span>Monthly licence fees from</span></div>
+  <div class="stat"><b class="num" id="sFrom">₹11,025</b><span>Monthly space rent from</span></div>
   <div class="stat"><b class="num">1.3 lakh<small>+</small></b><span>Fuel outlets across India to grow into</span></div>
 </div></div>
 
@@ -251,7 +255,7 @@ def home():
 
 <section class="sec band" id="map-sec"><div class="wrap">
   <div class="sec-head"><div><span class="kicker">The network</span><h2>Every live outlet on one map</h2></div>
-  <p class="lede">Tap a pin to see the space and licence fee, then open the outlet. Switch to Satellite to see the land from above. Sonipat and Panipat first, more districts as dealers join.</p></div>
+  <p class="lede">Tap a pin to see the space and space rent, then open the outlet. Switch to Satellite to see the land from above. Sonipat and Panipat first, more districts as dealers join.</p></div>
   <div class="map-wrap reveal"><div id="map"></div>
     <div class="map-legend"><span><i style="background:#3DD68C"></i>With photos</span><span><i style="background:#38C6B4"></i>EV or battery swap</span><span><i style="background:#F07A24"></i>Outlet</span></div></div>
 </div></section>
@@ -283,23 +287,23 @@ def home():
 </div></div>
 
 <section class="sec"><div class="wrap">
-  <div class="sec-head"><div><span class="kicker">How it works</span><h2>From search to signed licence</h2></div><p class="lede">Browsing and asking are free. You pay only when you book.</p></div>
+  <div class="sec-head"><div><span class="kicker">How it works</span><h2>From search to signed agreement</h2></div><p class="lede">Browsing and asking are free. You pay only when you book.</p></div>
   <ol class="steps">
     <li class="reveal"><h3>Find</h3><p>Search outlets by district, pin code, business type and features like EV charging.</p></li>
     <li class="reveal"><h3>Ask</h3><p>Send an enquiry or WhatsApp. No sign-up needed to browse or ask.</p></li>
     <li class="reveal"><h3>Book</h3><p>Reserve the space with a one-time ₹1,000 booking fee. Full terms are shown before you pay.</p></li>
-    <li class="reveal"><h3>Verify and open</h3><p>Your documents and planned activity are verified on site, the licence is signed with the oil company, and you open.</p></li>
+    <li class="reveal"><h3>Verify and open</h3><p>Your documents and planned activity are verified on site, the space agreement is signed with the oil company, and you open.</p></li>
   </ol>
 </div></section>
 
 <section class="sec" style="padding-top:0"><div class="wrap doors">
   <a class="door reveal" href="/spaces.html"><img src="/hero-2.jpg" alt="" loading="lazy">
     <span class="kicker">For businesses</span><h3>Locations already on the main road</h3>
-    <ul><li>Lit and staffed through the night</li><li>Licence fee fixed by policy, no haggling</li><li>Grow across towns with no capex</li></ul>
+    <ul><li>Lit and staffed through the night</li><li>Space rent fixed by policy, no haggling</li><li>Grow across towns with no capex</li></ul>
     <span class="btn btn-amber">Browse spaces {ICON['arrow']}</span></a>
   <a class="door reveal" href="/list-your-space.html"><img src="/zone-1.jpg" alt="" loading="lazy">
-    <span class="kicker">For fuel station dealers</span><h3>Earn a monthly licence fee from idle land</h3>
-    <ul><li>Share area and photos from your phone</li><li>Licence fee worked out from your oil company's rate card</li><li>Monthly income, zero investment</li></ul>
+    <span class="kicker">For fuel station dealers</span><h3>Earn monthly space rent from idle land</h3>
+    <ul><li>Share area and photos from your phone</li><li>Space rent worked out from your oil company's rate card</li><li>Monthly income, zero investment</li></ul>
     <span class="btn btn-amber">List your fuel station {ICON['arrow']}</span></a>
 </div></section>
 
@@ -307,7 +311,7 @@ def home():
   <div>
     <span class="kicker">Get started</span>
     <h2>Tell us what you need</h2>
-    <p class="lede" style="margin-top:16px">Share the business type and city. The team replies within one working day with matching outlets and the licence fee for each.</p>
+    <p class="lede" style="margin-top:16px">Share the business type and city. The team replies within one working day with matching outlets and the space rent for each.</p>
     <ul class="lines">
       <li><span class="ic">{ICON['phone']}</span><div><span>Phone and WhatsApp</span><b><a href="tel:{PHONE}">{PHONE_TXT}</a></b></div></li>
       <li><span class="ic">{ICON['mail']}</span><div><span>Email</span><b><a href="mailto:{EMAIL}">{EMAIL}</a></b></div></li>
@@ -335,7 +339,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('railTrack').innerHTML = '<div class="empty">Listings could not load. Refresh the page, or call +91 99103 25203.</div>';
   }
 });"""
-    write("index.html", head("Infinch — Business space at India's fuel stations", "License ready, road-facing land at fuel stations for warehousing, dark stores, retail, food, offices, EV charging and 50+ other businesses. Licence fees as per oil company policy.", LEAFLET_CSS) + body + footer(LEAFLET_JS, js))
+    write("index.html", head("Infinch — Business space at India's fuel stations", "Ready, road-facing land at fuel stations for warehousing, dark stores, retail, food, offices, EV charging and 50+ other businesses. Space rent as per oil company policy.", LEAFLET_CSS) + body + footer(LEAFLET_JS, js))
 
 
 # ---------------------------------------------------------------- FIND SPACE
@@ -344,7 +348,7 @@ def spaces():
 <section class="page-hero"><img class="bgimg" src="/hero-2.jpg" alt=""><div class="wrap">
   <p class="crumb"><a href="/">Home</a><span>/</span><span>Find space</span></p>
   <h1>Find space at a fuel station</h1>
-  <p class="lede">Every outlet below is live, with area and monthly licence fee worked out from the oil company's rate card. Filter, then open an outlet for photos and details.</p>
+  <p class="lede">Every outlet below is live, with area and monthly space rent worked out from the oil company's rate card. Filter, then open an outlet for photos and details.</p>
 </div></section>
 <div class="filters"><div class="wrap">
   <input type="search" id="q" placeholder="Outlet, village or road" aria-label="Search">
@@ -355,7 +359,7 @@ def spaces():
   <label class="chip"><input type="checkbox" id="ev"> EV charger</label>
   <label class="chip"><input type="checkbox" id="swapf"> Battery swap</label>
   <label class="chip"><input type="checkbox" id="hw"> Highway</label>
-  <select id="sort" aria-label="Sort"><option value="photos">Photos first</option><option value="rent">Lowest licence fee</option><option value="area">Largest area</option><option value="name">Name A–Z</option><option value="near">Nearest to me</option></select>
+  <select id="sort" aria-label="Sort"><option value="photos">Photos first</option><option value="rent">Lowest space rent</option><option value="area">Largest area</option><option value="name">Name A–Z</option><option value="near">Nearest to me</option></select>
   <button class="chip" type="button" id="near">{ICON['locate']} Near me</button>
 </div></div>
 <section class="sec" style="padding-top:0"><div class="wrap">
@@ -398,7 +402,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   $('reset').onclick = () => { ['q','pin','district','type','min'].forEach(id => $(id).value = ''); ['ev','swapf','hw'].forEach(id => $(id).checked = false); apply(); };
   apply();
 });"""
-    write("spaces.html", head("Find space at fuel stations — Infinch", "Search live fuel-station outlets in Sonipat and Panipat by district, pin code and business type, with area and monthly licence fee.", LEAFLET_CSS) + body + footer(LEAFLET_JS, js))
+    write("spaces.html", head("Find space at fuel stations — Infinch", "Search live fuel-station outlets in Sonipat and Panipat by district, pin code and business type, with area and monthly space rent.", LEAFLET_CSS) + body + footer(LEAFLET_JS, js))
 
 
 # ---------------------------------------------------------------- OUTLET
@@ -421,7 +425,7 @@ def outlet():
       </div>
     </div>
     <aside class="price-card">
-      <span class="muted">Monthly licence fee</span>
+      <span class="muted">Monthly space rent</span>
       <div class="big num" id="pRent">—</div>
       <div class="per" id="pRate"></div>
       <dl id="pList"></dl>
@@ -429,7 +433,7 @@ def outlet():
       <a class="btn btn-ghost" href="#enquire">Ask a question first</a>
       <a class="btn btn-wa" id="pWa" target="_blank" rel="noopener">{ICON['wa']} WhatsApp the team</a>
       <a class="btn btn-ghost" href="tel:{PHONE}">{ICON['phone']} Call {PHONE_TXT}</a>
-      <p class="note">Licence fee as per the oil company's commercial-space policy, excluding GST. Reserve with a one-time ₹1,000 booking fee; you can set up only after on-site verification and signing of the licence with the oil company.</p>
+      <p class="note">Space rent as per the oil company's commercial-space policy, excluding GST. Reserve with a one-time ₹1,000 booking fee; you can set up only after on-site verification and signing of the space agreement with the oil company.</p>
     </aside>
   </div>
 </div></section>
@@ -458,7 +462,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   $('oBadges').innerHTML = b.join('');
   $('oFacts').innerHTML = [
     ['Area offered', IF.fmtNum(r.area_sqft) + ' sq ft'], ['Type of space', r.space_type === 'Built-up' ? 'Built-up' : 'Open land'], ['Location type', IF.roadType(r.area_sqft)],
-    ['Rate', IF.inr(r.rate_per_sqft) + ' per sq ft per month'], ['Billing', r.billing_cycle], ['Longest licence term', (r.tenure_max_years || '—') + ' years']
+    ['Rate', IF.inr(r.rate_per_sqft) + ' per sq ft per month'], ['Billing', r.billing_cycle], ['Longest agreement term', (r.tenure_max_years || '—') + ' years']
   ].map(([k, v]) => '<div class="fact"><span>' + k + '</span><b>' + IF.esc(v) + '</b></div>').join('');
   const I = IF.ICON, am = [[I.power, 'Dedicated power supply', true], [I.water, 'Drinking water', r.drinking_water], [I.wc, 'Clean restrooms', r.toilet], [I.park, 'On-site parking', r.parking_available],
     [I.cctv, 'CCTV-monitored, staffed premises', true], [I.clock, 'Open from early to late', true], [I.ev, 'EV charger on site', r.ev_charger_existing], [I.swap, 'Battery-swap ready', r.battery_swap_feasible]];
@@ -466,7 +470,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   $('oUses').innerHTML = CATEGORIES.map(c => '<a href="/category.html?c=' + c.key + '">' + IF.ICON[c.icon] + c.name + ' <small>' + c.uses.filter(u => r.area_sqft >= (u[4] || 0)).length + '</small></a>').join('');
   $('pRent').innerHTML = IF.inr(r.monthly_fee) + '<small style="font-size:.4em;color:var(--fog)"> /month</small>';
   $('pRate').textContent = IF.fmtNum(r.area_sqft) + ' sq ft at ' + IF.inr(r.rate_per_sqft) + ' per sq ft';
-  $('pList').innerHTML = [['Billing', r.billing_cycle], ['Bill per cycle', IF.inr(r.bill_amount)], ['Security deposit', IF.inr(r.security_deposit)], ['Booking fee', '₹1,000 one time']]
+  $('pList').innerHTML = [['Billing', r.billing_cycle], ['Bill per cycle', IF.inr(r.bill_amount)], ['Security deposit', IF.inr(r.security_deposit)], ['Booking fee (platform fee)', '₹1,000 one time']]
     .map(([k, v]) => '<div><dt>' + k + '</dt><dd>' + IF.esc(v) + '</dd></div>').join('');
   const wa = IF.waLink('Hello Infinch, I am interested in space at ' + name + ' (' + r.district + ', code ' + r.ro_code + ').');
   $('pWa').href = wa; document.querySelectorAll('[data-wa]').forEach(a => a.href = wa);
@@ -490,7 +494,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const d = x => Math.hypot(x.latitude - r.latitude, (x.longitude - r.longitude) * Math.cos(r.latitude * Math.PI / 180));
   $('near').innerHTML = rows.filter(x => x.ro_code !== r.ro_code).sort((a, b) => d(a) - d(b)).slice(0, 3).map(IF.card).join('');
 });"""
-    write("outlet.html", head("Outlet — Infinch", "Business space at a fuel station: area, monthly licence fee, photos, facilities and location.", LEAFLET_CSS) + body + footer(LEAFLET_JS, js))
+    write("outlet.html", head("Outlet — Infinch", "Business space at a fuel station: area, monthly space rent, photos, facilities and location.", LEAFLET_CSS) + body + footer(LEAFLET_JS, js))
 
 
 # ---------------------------------------------------------------- FORMAT
@@ -507,9 +511,9 @@ def fmt_page():
   <div class="spec" style="margin-top:0">
     <div class="fact"><span>Typical size</span><b id="fSize"></b></div>
     <div class="fact"><span>Category</span><b id="fCat"></b></div>
-    <div class="fact"><span>Licence fee</span><b>As per oil company policy</b></div>
+    <div class="fact"><span>Space rent</span><b>As per oil company policy</b></div>
   </div>
-  <div class="safety" id="fFlame" hidden>{ICON['alert']}<div><b>Cooking and heat-based work</b><span>Allowed only outside the hazardous area around dispensers, tank fill points and vents, with the oil company's approval and as per the Petroleum Rules, 2002 and PESO norms.</span></div></div>
+  <div class="safety" id="fFlame" hidden>{ICON['alert']}<div><b>Electric cooking only</b><span>Cook only on electric appliances: induction plates, electric griddles and tandoors, microwave ovens, air fryers and electric fryers. No LPG, PNG, coal, wood or any open flame. The kitchen sits outside the hazardous area, with the oil company's approval, as per the Petroleum Rules, 2002 and PESO norms.</span></div></div>
 </div></section>
 <section class="sec"><div class="wrap two">
   <div><h2>What the site gives you</h2><ul class="ticks" id="fGives"></ul></div>
@@ -521,7 +525,7 @@ def fmt_page():
   <p style="margin-top:28px;text-align:center"><button class="btn btn-ghost" id="more" type="button" hidden>Show all outlets</button></p>
 </div></section>
 <section class="sec" id="enquire" style="scroll-margin-top:110px"><div class="wrap contact-grid">
-  <div><span class="kicker">Enquire</span><h2 id="formTitle">Tell us what you need</h2><p class="lede" style="margin-top:16px">Share the city and size. The team replies with matching outlets and the licence fee for each.</p></div>
+  <div><span class="kicker">Enquire</span><h2 id="formTitle">Tell us what you need</h2><p class="lede" style="margin-top:16px">Share the city and size. The team replies with matching outlets and the space rent for each.</p></div>
   {enquiry_form()}
 </div></section>
 """
@@ -530,16 +534,17 @@ document.addEventListener('DOMContentLoaded', async () => {
   const $ = id => document.getElementById(id);
   let key = new URLSearchParams(location.search).get('f'); if (!FORMATS[key]) key = 'dark-store';
   const f = FORMATS[key], c = CAT[f.cat];
-  document.title = f.name + ' at fuel stations — Infinch';
+  const label = f.other ? 'Other ' + c.name.toLowerCase() + ' businesses' : f.name;
+  document.title = label + ' at fuel stations — Infinch';
   $('catLink').textContent = c.name; $('catLink').href = '/category.html?c=' + c.key; $('fKicker').textContent = c.name;
-  $('crumbName').textContent = f.name; $('fName').textContent = f.name + ' at a fuel station'; $('fSummary').textContent = f.short + ' ' + c.blurb;
-  $('fSize').textContent = f.size; $('fCat').textContent = c.name; $('formTitle').textContent = 'Enquire about a ' + f.name.toLowerCase();
+  $('crumbName').textContent = f.name; $('fName').textContent = f.other ? 'Your business at a fuel station' : f.name + ' at a fuel station'; $('fSummary').textContent = f.short + ' ' + c.blurb;
+  $('fSize').textContent = f.size; $('fCat').textContent = c.name; $('formTitle').textContent = f.other ? 'Tell us about your business' : 'Enquire about a ' + f.name.toLowerCase();
   if (c.img) $('fBg').src = c.img;
   $('fFlame').hidden = !f.flame;
-  const sel = document.querySelector('select[name="format"]'); if (sel) sel.value = f.name;
+  const sel = document.querySelector('select[name="format"]'); if (sel) sel.value = f.other ? 'Others – ' + c.name : f.name;
   $('fGives').innerHTML = c.gives.map(t => '<li>' + IF.esc(t) + '</li>').join('');
   $('fSiblings').innerHTML = c.uses.filter(u => u[0] !== key).map(u => '<a href="/format.html?f=' + u[0] + '">' + IF.esc(u[1]) + '</a>').join('');
-  const wa = IF.waLink('Hello Infinch, I need space for a ' + f.name.toLowerCase() + ' at a fuel station.'); document.querySelectorAll('[data-wa]').forEach(a => a.href = wa);
+  const wa = IF.waLink(f.other ? 'Hello Infinch, I need space at a fuel station for my business: ' : 'Hello Infinch, I need space for a ' + f.name.toLowerCase() + ' at a fuel station.'); document.querySelectorAll('[data-wa]').forEach(a => a.href = wa);
   $('allLink').href = '/spaces.html?type=' + key;
   try {
     let rows = (await IF.listings()).filter(x => IF.fits(x, key));
@@ -547,7 +552,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const n = rows.filter(x => IF.priority(x, key)).length;
     $('oHead').textContent = (key === 'battery-swap' || key === 'swap-station') ? (n + ' outlets swap-ready now, ' + (rows.length - n) + ' more can host')
       : key === 'ev-charging' ? (n + ' outlets with EV chargers, ' + (rows.length - n) + ' more can host')
-      : (rows.length + ' outlets where a ' + f.name.toLowerCase() + ' fits');
+      : f.other ? (rows.length + ' outlets with space ready') : (rows.length + ' outlets where a ' + f.name.toLowerCase() + ' fits');
     let shown = 9; const draw = () => { $('list').innerHTML = rows.slice(0, shown).map(IF.card).join(''); $('more').hidden = shown >= rows.length; };
     $('more').onclick = () => { shown = rows.length; draw(); }; draw();
   } catch (e) { $('list').innerHTML = '<div class="empty">Listings could not load. Refresh the page.</div>'; }
@@ -573,12 +578,13 @@ def category():
   <div><h2>Safety first</h2><ul class="ticks">
     <li>All work follows the Petroleum Rules, 2002, PESO norms and the oil company's safety rules.</li>
     <li>No open flame, smoking or welding near dispensers, tank fill points or vents.</li>
+    <li>Food businesses cook on electric appliances only: induction, electric griddle, microwave. No LPG or open flame.</li>
     <li>Tank fill points, the decantation area and fire equipment always stay clear.</li>
     <li>Your activity is verified on site before you set up.</li>
   </ul></div>
 </div></section>
 <section class="sec" id="enquire"><div class="wrap contact-grid">
-  <div><span class="kicker">Enquire</span><h2>Tell us what you need</h2><p class="lede" style="margin-top:16px">Share the business type, city and size. The team replies with matching outlets and the licence fee for each.</p></div>
+  <div><span class="kicker">Enquire</span><h2>Tell us what you need</h2><p class="lede" style="margin-top:16px">Share the business type, city and size. The team replies with matching outlets and the space rent for each.</p></div>
   {enquiry_form()}
 </div></section>
 <section class="sec band"><div class="wrap">
@@ -594,10 +600,10 @@ document.addEventListener('DOMContentLoaded', () => {
   document.title = c.name + ' at fuel stations — Infinch';
   $('crumbName').textContent = c.name; $('cName').textContent = c.name; $('cBlurb').textContent = c.blurb; $('cIcon').innerHTML = IF.ICON[c.icon];
   if (c.img) $('cBg').src = c.img;
-  $('cCount').textContent = c.uses.length + ' business types';
-  $('uses').innerHTML = c.uses.map(u => '<a class="use reveal" href="/format.html?f=' + u[0] + '"><h3>' + IF.esc(u[1]) + '</h3><p>' + IF.esc(u[3]) + '</p><div class="meta"><span>' + IF.esc(u[2]) + '</span>' + (u[5] === 'flame' ? '<span class="tagf">Heat work: approval needed</span>' : '') + IF.ICON.arrow + '</div></a>').join('');
+  $('cCount').textContent = c.count + ' business types and others';
+  $('uses').innerHTML = c.uses.map(u => '<a class="use reveal' + (u[5] === 'other' ? ' use-other' : '') + '" href="/format.html?f=' + u[0] + '"><h3>' + IF.esc(u[1]) + '</h3><p>' + IF.esc(u[3]) + '</p><div class="meta"><span>' + IF.esc(u[2]) + '</span>' + (u[5] === 'flame' ? '<span class="tagf">Electric cooking only</span>' : '') + IF.ICON.arrow + '</div></a>').join('');
   $('cGives').innerHTML = c.gives.map(t => '<li>' + IF.esc(t) + '</li>').join('');
-  $('others').innerHTML = CATEGORIES.filter(o => o.key !== key).map(o => '<a class="cat-mini" href="/category.html?c=' + o.key + '"><span class="cat-ic">' + IF.ICON[o.icon] + '</span><b>' + o.name + '</b><span>' + o.uses.length + ' types</span></a>').join('');
+  $('others').innerHTML = CATEGORIES.filter(o => o.key !== key).map(o => '<a class="cat-mini" href="/category.html?c=' + o.key + '"><span class="cat-ic">' + IF.ICON[o.icon] + '</span><b>' + o.name + '</b><span>' + o.count + ' types</span></a>').join('');
   const sel = document.querySelector('select[name="format"]'); if (sel) sel.value = c.uses[0][1];
   IF.reveal();
 });"""
@@ -609,21 +615,21 @@ def dealers():
     body = f"""{header('dealers')}
 <section class="page-hero"><img class="bgimg" src="/zone-2.jpg" alt=""><div class="wrap">
   <p class="crumb"><a href="/">Home</a><span>/</span><span>For dealers</span></p>
-  <h1>Earn a monthly licence fee from land your fuel station isn't using</h1>
-  <p class="lede">Tell us how much open or built-up area you have. Infinch works out the licence fee from your oil company's rate card, finds a verified business and handles the paperwork. You invest nothing.</p>
+  <h1>Earn monthly space rent from land your fuel station isn't using</h1>
+  <p class="lede">Tell us how much open or built-up area you have. Infinch works out the space rent from your oil company's rate card, finds a verified business and handles the paperwork. You invest nothing.</p>
   <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:28px"><a class="btn btn-amber" href="#form">Submit my fuel station {ICON['arrow']}</a><a class="btn btn-wa" href="{WA}Hello%20Infinch%2C%20I%20want%20to%20list%20my%20fuel%20station." target="_blank" rel="noopener">{ICON['wa']} WhatsApp</a></div>
 </div></section>
 <section class="sec"><div class="wrap">
-  <div class="sec-head"><div><span class="kicker">How listing works</span><h2>Four steps to a monthly licence fee</h2></div></div>
+  <div class="sec-head"><div><span class="kicker">How listing works</span><h2>Four steps to a monthly space rent</h2></div></div>
   <ol class="steps">
     <li class="reveal"><h3>Share details</h3><p>Fill the form with your outlet and the area you can offer.</p></li>
     <li class="reveal"><h3>Get verified</h3><p>The team checks the details and collects photos of the space on WhatsApp.</p></li>
-    <li class="reveal"><h3>Go live</h3><p>Your outlet appears on the map with its licence fee, worked out by policy.</p></li>
+    <li class="reveal"><h3>Go live</h3><p>Your outlet appears on the map with its space rent, worked out by policy.</p></li>
     <li class="reveal"><h3>Earn monthly</h3><p>When a verified business books, your share reaches you every billing cycle.</p></li>
   </ol>
 </div></section>
 <section class="sec band"><div class="wrap values">
-  <div class="reveal"><span class="ic">{ICON['rupee']}</span><h3>Policy-based licence fee</h3><p>Rates come from your oil company's commercial-space rate card, so nobody haggles.</p></div>
+  <div class="reveal"><span class="ic">{ICON['rupee']}</span><h3>Policy-based space rent</h3><p>Rates come from your oil company's commercial-space rate card, so nobody haggles.</p></div>
   <div class="reveal"><span class="ic">{ICON['shield']}</span><h3>Safe placement</h3><p>Every business is verified and placed outside the hazardous area, as per the Petroleum Rules, 2002 and PESO norms.</p></div>
   <div class="reveal"><span class="ic">{ICON['grid']}</span><h3>You stay in control</h3><p>You choose which area to offer, and nothing goes live without your confirmation.</p></div>
 </div></section>
@@ -651,7 +657,7 @@ def dealers():
   <p class="muted" style="margin-top:18px">Already listed and received an upload link from Infinch? Open that link to add photos and area for your outlet.</p>
 </div></section>
 """
-    write("list-your-space.html", head("List your fuel station — Infinch", "Fuel station dealers: list idle land on Infinch and earn a monthly licence fee worked out from your oil company's rate card. Zero investment.") + body + footer())
+    write("list-your-space.html", head("List your fuel station — Infinch", "Fuel station dealers: list idle land on Infinch and earn monthly space rent worked out from your oil company's rate card. Zero investment.") + body + footer())
 
 
 # ---------------------------------------------------------------- ABOUT
@@ -673,7 +679,7 @@ def about():
 <section class="sec band"><div class="wrap">
   <div class="sec-head"><div><span class="kicker">What we stand for</span><h2>How Infinch works</h2></div></div>
   <div class="values">
-    <div class="reveal"><span class="ic">{ICON['rupee']}</span><h3>Fair, fixed licence fees</h3><p>Every licence fee follows the oil company's commercial-space rate card. Businesses see the final rate; nobody negotiates in the dark.</p></div>
+    <div class="reveal"><span class="ic">{ICON['rupee']}</span><h3>Fair, fixed space rent</h3><p>Space rent at every outlet follows the oil company's commercial-space rate card. Businesses see the final rate; nobody negotiates in the dark.</p></div>
     <div class="reveal"><span class="ic">{ICON['shield']}</span><h3>Verified outlets</h3><p>Areas and photos are checked before a listing goes live, and photos are approved one by one.</p></div>
     <div class="reveal"><span class="ic">{ICON['grid']}</span><h3>Zero capex for dealers</h3><p>Dealers invest nothing. Businesses bring their setup; Infinch handles discovery, terms and billing.</p></div>
   </div>
@@ -683,7 +689,7 @@ def about():
   <div class="actions"><a class="btn btn-amber" href="/spaces.html">Find space {ICON['arrow']}</a><a class="btn btn-ghost" href="/list-your-space.html">List your fuel station</a></div>
 </div></div></section>
 """
-    write("about.html", head("About Infinch — Business space at fuel stations", "Infinch turns idle land at India's fuel stations into ready business locations, with licence fees fixed by oil company policy.") + body + footer())
+    write("about.html", head("About Infinch — Business space at fuel stations", "Infinch turns idle land at India's fuel stations into ready business locations, with space rent fixed by oil company policy.") + body + footer())
 
 
 # ---------------------------------------------------------------- CONTACT
@@ -720,19 +726,74 @@ def legal(fname, title_txt, intro, sections):
 
 
 def legal_pages():
-    legal("terms.html", "Terms", "The terms for using infinch.com and enquiring about space through it.", [
-        ("What Infinch is", ["Infinch is an independent listing and discovery platform for commercial space at fuel retail outlets. Infinch is not the oil company and does not own the outlets listed."]),
-        ("Listings and licence fees", ["Area, licence fee and other figures shown are indicative and follow the respective oil company's commercial-space policy. Final terms are confirmed in the licence agreement signed with the oil company and, where applicable, the dealer.", "Licence fees are shown excluding GST unless stated otherwise."]),
-        ("Booking and verification", ["A one-time booking fee of ₹1,000 reserves a space once Infinch accepts the request. The full terms of the booking are shown before you pay.", "Before you set up, the Infinch team and the oil company verify your identity, business documents and the activity you plan to run. You may start only after this verification is cleared and the licence agreement is signed.", "You may run only the business stated in your booking. Any change needs fresh approval."]),
-        ("Use of the site", ["Do not submit false information, and do not use the site to collect information about dealers or other users. Infinch may remove listings or enquiries that break these terms."]),
-        ("Safety and statutory compliance", ["Every business must follow the Petroleum Rules, 2002, the norms of the Petroleum and Explosives Safety Organisation (PESO) and the oil company's safety rules.", "No open flame, smoking, welding or heat sources inside the hazardous area around dispensers, tank fill points and vents. Cooking or heat-based work is allowed only outside this area and with the oil company's written approval.", "No storage of petroleum products, LPG cylinders, fireworks or other hazardous goods without written approval.", "Tank fill points, the decantation area, fire-safety equipment and emergency exits must stay clear at all times.", "Infinch or the oil company may stop any activity that breaks these rules."]),
+    legal("terms.html", "Terms and conditions", "The terms for using infinch.com, joining a plan, bidding for and booking space at a fuel station.", [
+        ("1. About these terms", ["These terms apply to everyone who uses infinch.com: visitors, businesses looking for space (\"members\"), and fuel station dealers who list space (\"dealers\"). By using the site, sending an enquiry, joining a plan, placing a bid or paying a booking fee, you accept these terms.", "\"Space\" means the open land or covered area at a fuel retail outlet that is offered on Infinch. \"Space rent\" means the monthly amount payable for using that space. \"Space agreement\" means the written agreement under which a business uses the space."]),
+        ("2. What Infinch is", ["Infinch is an independent platform that lists commercial space at fuel retail outlets and connects businesses with that space. Infinch is not an oil company and does not own the outlets listed. Each outlet stays under the control of its oil company and dealer."]),
+        ("3. Accounts and plans", ["Infinch offers a Free plan and a paid Pro plan. The features of each plan are listed on the Plans page.", "Sign-in with email or Google will be needed to use member features. You must give true details and keep your sign-in private. One account is for one person or one business.", "Pro is billed in advance for the period you choose. Pro features, limits and price may change; any change applies from your next billing period, and we tell you before it does."]),
+        ("4. Listings and space rent", ["Area, space rent, security deposit and other figures shown are indicative and follow the respective oil company's commercial-space policy. Final figures are those written in the space agreement.", "Space rent is shown excluding GST and other taxes, which are payable in addition.", "Photos, maps, due dates and other data are shown as received from dealers and field checks. Infinch updates them regularly but does not guarantee that every detail is current."]),
+        ("5. Booking fee and payments", ["A one-time booking fee (platform fee) of ₹1,000 is payable when you book a space. It reserves the space for you once Infinch accepts your request.", "The booking fee is refunded in full if Infinch does not accept your request or the space turns out not to be available. It is not refunded if you withdraw after acceptance, or if verification fails because of false information or an activity that is not allowed.", "Before you start, you pay the first month's space rent (including a one-time onboarding charge, shown before you pay) and the security deposit shown for the outlet. Later space rent is paid in advance for each billing cycle.", "Payments are made only through the payment link or account shared by Infinch. Never pay a dealer or any person in cash on Infinch's behalf."]),
+        ("6. Verification before you start", ["Booking and acceptance reserve the space; they do not allow you to start. On arrival, the Infinch team and the oil company verify your identity, business documents and the activity you plan to run.", "You may set up only after this verification is cleared and the space agreement is signed. Infinch or the oil company may refuse an activity that is not safe or not allowed at a fuel station."]),
+        ("7. Bidding", ["When more than one business wants the same space, or a space comes up for renewal, Infinch may open a bid round for that space. Bidding is open to verified Pro members.", "The opening amount is the monthly space rent under oil company policy. Each bid is an offer of monthly space rent at or above that amount, and must be higher than the current highest bid.", "A bid round closes at the time shown. The highest valid bid at closing wins, subject to verification and the oil company's approval. Its amount becomes the monthly space rent in the space agreement.", "A bid is binding. The winner must pay the booking fee within 48 hours of the result; if not, the space may be offered to the next highest bidder. Infinch may cancel or restart a bid round that shows errors or unfair bidding."]),
+        ("8. Space agreement, due dates and renewal", ["Every space agreement has a start date and an end date. Due dates shown on Infinch are taken from these agreements.", "Near the end date, the current occupant may be offered renewal first, as the oil company's policy allows. A space not renewed may be listed again or put to bidding."]),
+        ("9. Permitted use and safety", ["You may run only the business stated in your booking and space agreement. Any change needs fresh written approval.", "Every business must follow the Petroleum Rules, 2002, the norms of the Petroleum and Explosives Safety Organisation (PESO), the oil company's safety rules, and all local laws and licences that apply to the business.", "No open flame, smoking, welding or heat sources inside the hazardous area around dispensers, tank fill points and vents.", "Food businesses (restaurants, dhabas, cloud kitchens and similar) cook on electric appliances only: induction plates, electric griddles and tandoors, microwave ovens, air fryers and electric fryers. LPG, PNG, coal, wood and any open flame are not allowed anywhere on the premises.", "No storage of petroleum products, gas cylinders, fireworks, chemicals or other hazardous goods without written approval.", "Tank fill points, the decantation area, tanker movement, fire-safety equipment and emergency exits must stay clear at all times.", "Infinch or the oil company may stop any activity that breaks these rules, without notice where safety requires it."]),
+        ("10. Structures, power and fit-out", ["Only removable structures such as portacabins, containers and kiosks are allowed, with prior approval of their size and position. No permanent construction, digging or change to the outlet is allowed.", "Electrical connections are made only by a licensed electrician through a separate meter or sub-meter approved by the dealer. Electricity, water and other running charges are paid by the business unless the space agreement says otherwise.", "At the end of the agreement, the business removes its structure and returns the space in the condition it was given."]),
+        ("11. Dealers", ["Dealers list only space they are entitled to offer under their oil company's policy, and give accurate area, photos and facility details.", "Infinch does not publish dealers' personal phone numbers. All public contact goes through the Infinch team."]),
+        ("12. Use of the site", ["Do not give false information, place bids you do not mean to honour, copy or scrape listings, or use the site to contact dealers or members directly to avoid Infinch. Infinch may remove listings, enquiries, bids or accounts that break these terms."]),
+        ("13. Content and brand", ["The Infinch name, logo, site design, photos and data belong to Infinch or its partners. You may not reuse them without written permission. Oil company names and marks belong to their owners and are used only to identify outlets."]),
+        ("14. Liability", ["Infinch connects businesses with space and supports the paperwork. Each business is responsible for its own goods, staff, customers, licences and insurance at the outlet.", "To the extent the law allows, Infinch is not liable for indirect losses or loss of business, and its total liability for any claim is limited to the fees you paid to Infinch in the three months before the claim."]),
+        ("15. Suspension and ending", ["Infinch may suspend an account, plan or booking for a breach of these terms. You may close your account at any time; fees already paid for a running Pro period are not refunded."]),
+        ("16. Changes to these terms", ["Infinch may update these terms. The date below shows the latest version. Changes that affect a running booking or space agreement apply only with your consent."]),
+        ("17. Law and disputes", ["These terms are governed by the laws of India. Disputes are first raised with Infinch at the contact below; if unresolved, the courts at Sonipat, Haryana have jurisdiction."]),
     ])
     legal("privacy.html", "Privacy", "What Infinch collects when you use the site, and how it is used.", [
-        ("What we collect", ["When you send an enquiry we store your name, mobile number, and the details you type, such as company, city and space needed. Dealers who list an outlet also share outlet details and photos."]),
-        ("How we use it", ["Only to reply to your enquiry, match you with outlets, and arrange the licence. We do not sell your details."]),
+        ("What we collect", ["When you send an enquiry or book a space we store your name, mobile number, email, and the details you type, such as company, business type, city and space needed. Dealers who list an outlet also share outlet details and photos.", "When sign-in launches, we will also store your account email, your plan, saved locations and pin codes, and any bids you place."]),
+        ("How we use it", ["To reply to your enquiry, match you with outlets, run bookings and bid rounds, verify businesses with the oil company, and arrange the space agreement. Payments are processed by the payment provider; Infinch does not store card or bank details. We do not sell your details."]),
         ("Dealer details", ["Infinch does not publish dealers' personal phone numbers. All public contact goes through the Infinch team."]),
         ("Your choices", [f"To see, correct or delete what we hold about you, email {EMAIL} or call {PHONE_TXT}."]),
     ])
+
+
+
+# ---------------------------------------------------------------- PLANS
+def plans():
+    free = ["Browse every live outlet on the map", "Search by district, business type and pin code", "Save up to 10 locations and 10 pin codes", "Send enquiries and book a space", "Space rent and photos for each outlet"]
+    pro = ["Everything in Free", "Unlimited saved locations and pin codes", "Due-date calendar: when every occupied space's agreement ends", "Alerts when a space in your pin codes falls free or comes up for renewal", "Bid for spaces when several businesses want the same site", "Updated occupancy data for every outlet", "Priority site visits and one account manager for multi-location rollouts"]
+    li = lambda xs: "".join(f"<li>{x}</li>" for x in xs)
+    body = f"""{header('plans')}
+<section class="page-hero"><div class="wrap">
+  <p class="crumb"><a href="/">Home</a><span>/</span><span>Plans</span></p>
+  <span class="kicker">Plans</span>
+  <h1>Start free. Go Pro to bid and plan ahead.</h1>
+  <p class="lede">Free covers finding and booking a space. Pro is for businesses opening several locations: see when spaces fall due, track more pin codes, and bid when a site is in demand.</p>
+</div></section>
+<section class="sec"><div class="wrap">
+  <div class="plans">
+    <article class="plan"><h2>Free</h2><p class="plan-price">₹0</p><p class="muted">For a business looking for one or a few spaces.</p><ul class="ticks">{li(free)}</ul><a class="btn btn-ghost" href="/spaces.html">Find space</a></article>
+    <article class="plan pro"><span class="plan-tag">Launching soon</span><h2>Pro</h2><p class="plan-price">Price at launch</p><p class="muted">For chains, fleets and brands rolling out across many locations.</p><ul class="ticks">{li(pro)}</ul><a class="btn btn-amber" href="#waitlist">Join the Pro waitlist</a></article>
+  </div>
+  <p class="muted" style="margin-top:24px">Booking any space carries a one-time booking fee (platform fee) of ₹1,000. Sign-in with email or Google is coming soon; until then, every Free feature is open without an account.</p>
+</div></section>
+<section class="sec band"><div class="wrap two">
+  <div><h2>How bidding works</h2><ol class="steps-list">
+    <li>A space gets interest from more than one business, or comes up for renewal.</li>
+    <li>Infinch opens a timed bid round. The opening amount is the space rent under oil company policy.</li>
+    <li>Verified Pro members bid monthly space rent at or above that amount.</li>
+    <li>The highest valid bid at closing wins, after verification and oil company approval.</li>
+    <li>The winner pays the booking fee within 48 hours and the space agreement is signed.</li>
+  </ol></div>
+  <div><h2>Due dates</h2><p class="lede" style="margin-top:16px">Every space agreement has an end date. Pro shows these dates for all occupied spaces in your pin codes, so you can plan your next location before it falls free.</p><p style="margin-top:16px"><a class="link" href="/terms.html">Read the full terms</a></p></div>
+</div></section>
+<section class="sec" id="waitlist" style="scroll-margin-top:110px"><div class="wrap contact-grid">
+  <div><span class="kicker">Pro waitlist</span><h2>Get Pro first</h2><p class="lede" style="margin-top:16px">Tell us how many locations you plan. The team calls you before Pro opens.</p></div>
+  {enquiry_form()}
+</div></section>
+"""
+    js = """
+document.addEventListener('DOMContentLoaded', () => {
+  const sel = document.querySelector('select[name="format"]');
+  if (sel) { const o = document.createElement('option'); o.textContent = 'Pro plan waitlist'; sel.prepend(o); sel.value = 'Pro plan waitlist'; }
+});"""
+    write("plans.html", head("Plans — Infinch", "Free and Pro plans on Infinch: find and book space free, or go Pro for unlimited pin codes, due-date calendar and bidding.") + body + footer("", js))
 
 
 # ---------------------------------------------------------------- BOOK
@@ -745,7 +806,7 @@ def book():
     <div>
       <span class="kicker">Book this space</span>
       <h1 class="book-h">Tell us about your business</h1>
-      <p class="lede" style="margin-top:12px">Takes two minutes. After you confirm, pay the ₹1,000 booking fee and the space is reserved for you while verification and the licence are completed.</p>
+      <p class="lede" style="margin-top:12px">Takes two minutes. After you confirm, pay the ₹1,000 booking fee and the space is reserved for you while verification and the space agreement are completed.</p>
 
       <form class="book-form" id="bookForm" novalidate>
         <p style="position:absolute;left:-9999px" aria-hidden="true"><label>Leave empty <input name="website" tabindex="-1" autocomplete="off"></label></p>
@@ -779,9 +840,9 @@ def book():
         <fieldset class="panel conditions"><legend>4. Booking conditions</legend>
           <ol>
             <li><b>Booking.</b> The space is reserved once the booking fee is paid and Infinch accepts your request.</li>
-            <li><b>Verification before you start.</b> On arrival, the Infinch team and the oil company verify your identity, business documents and the activity you plan to run. You may set up only after this verification is cleared and the licence is signed with the oil company.</li>
+            <li><b>Verification before you start.</b> On arrival, the Infinch team and the oil company verify your identity, business documents and the activity you plan to run. You may set up only after this verification is cleared and the space agreement is signed with the oil company.</li>
             <li><b>Approved activity only.</b> You may run only the business stated in this booking. Any change needs fresh approval.</li>
-            <li><b>Safety and statutory compliance.</b> All work must follow the Petroleum Rules, 2002, PESO norms and the oil company's safety rules. No open flame, smoking, welding or heat sources near dispensers, tank fill points or vents; no storage of petroleum, LPG cylinders, fireworks or other hazardous goods without written approval; tank fill points, the decantation area, fire equipment and exits stay clear at all times.</li>
+            <li><b>Safety and statutory compliance.</b> All work must follow the Petroleum Rules, 2002, PESO norms and the oil company's safety rules. No open flame, smoking, welding or heat sources near dispensers, tank fill points or vents; food businesses cook on electric appliances only (induction plate, electric griddle, microwave), with no LPG, coal or open flame anywhere on the premises; no storage of petroleum, LPG cylinders, fireworks or other hazardous goods without written approval; tank fill points, the decantation area, fire equipment and exits stay clear at all times.</li>
             <li><b>Right to stop work.</b> Infinch or the oil company may stop any activity that breaks these conditions.</li>
           </ol>
         </fieldset>
@@ -828,7 +889,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   $('crumbOutlet').textContent = name; $('crumbOutlet').href = $('bsLink').href = '/outlet.html?ro=' + r.ro_code;
   $('bsName').textContent = name; $('bsAddr').textContent = IF.cleanAddr(r.address);
   $('sizeField').value = r.area_sqft; $('sizeField').placeholder = 'Up to ' + IF.fmtNum(r.area_sqft);
-  $('bsList').innerHTML = [['Area on offer', IF.fmtNum(r.area_sqft) + ' sq ft'], ['Monthly licence fee', IF.inr(r.monthly_fee)], ['Security deposit', IF.inr(r.security_deposit)],
+  $('bsList').innerHTML = [['Area on offer', IF.fmtNum(r.area_sqft) + ' sq ft'], ['Monthly space rent', IF.inr(r.monthly_fee)], ['Security deposit', IF.inr(r.security_deposit)],
     ['First month', IF.inr(Math.round(r.monthly_fee * 1.25)) + ' incl. onboarding'], ['Booking fee now', '₹1,000']].map(([k, v]) => '<div><dt>' + k + '</dt><dd>' + IF.esc(v) + '</dd></div>').join('');
   try { const ph = await IF.photos(r.ro_code); const o = ph.find(p => p.category === 'OFFER') || ph[0];
     $('bsPh').innerHTML = o ? '<img src="' + IF.esc(IF.photoUrl(o.storage_path)) + '" alt="' + IF.esc(o.caption || name) + '">' : IF.placeholder(r.ro_name, 2);
@@ -878,4 +939,4 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 
 if __name__ == "__main__":
-    home(); spaces(); outlet(); fmt_page(); category(); dealers(); about(); contact(); legal_pages(); book()
+    home(); spaces(); outlet(); fmt_page(); category(); dealers(); about(); contact(); legal_pages(); plans(); book()

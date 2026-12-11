@@ -84,7 +84,7 @@
       <div class="ph">${img}<div class="badges">${b.join("")}</div></div>
       <div class="body"><h3>${esc(title(r.ro_name))}</h3>
         <div class="addr">${esc(cleanAddr(r.address))}</div>
-        <div class="row"><div class="rent"><span>Licence fee</span><b class="num">${inr(r.monthly_fee)}<small style="font-size:.6em;color:var(--fog)">/mo</small></b></div>
+        <div class="row"><div class="rent"><span>Space rent</span><b class="num">${inr(r.monthly_fee)}<small style="font-size:.6em;color:var(--fog)">/mo</small></b></div>
         <div class="area"><span>${esc(r.district)}</span><b class="num">${fmtNum(r.area_sqft)} sq ft</b></div></div>
       </div></a>`;
   }
@@ -183,7 +183,7 @@
       const cls = r.cover_photo ? "ph" : (r.ev_charger_existing || r.battery_swap_feasible) ? "ev" : "";
       const s = cls === "ph" ? 20 : 16;
       const mk = L.marker([+r.latitude, +r.longitude], { icon: L.divIcon({ className: "", html: `<div class="pin ${cls}"></div>`, iconSize: [s, s], iconAnchor: [s / 2, s / 2] }) }).addTo(m);
-      mk.bindPopup(`<b>${esc(title(r.ro_name))}</b>${esc(r.district)} · ${fmtNum(r.area_sqft)} sq ft<br><span class="g">${inr(r.monthly_fee)}/month licence fee</span><br><a class="go" href="/outlet.html?ro=${r.ro_code}">View outlet →</a>`);
+      mk.bindPopup(`<b>${esc(title(r.ro_name))}</b>${esc(r.district)} · ${fmtNum(r.area_sqft)} sq ft<br><span class="g">${inr(r.monthly_fee)}/month space rent</span><br><a class="go" href="/outlet.html?ro=${r.ro_code}">View outlet →</a>`);
       pts.push([+r.latitude, +r.longitude]); markers[r.ro_code] = mk;
     });
     if (opts && opts.center) m.setView(opts.center, opts.zoom || 13);
