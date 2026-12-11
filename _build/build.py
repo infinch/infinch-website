@@ -1,23 +1,31 @@
 #!/usr/bin/env python3
 """Builds every public page of infinch.com from one header, one footer and one set of styles.
 Run: python3 _build/build.py   (writes the .html files into the site root)"""
-import os, html, json
+import os, html, json, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V = "20261211d"  # bump to refresh browser caches
+V = "20261211e"  # bump to refresh browser caches
 PHONE, PHONE_TXT, EMAIL = "+919910325203", "+91 99103 25203", "hello@infinch.com"
 WA = "https://wa.me/919910325203?text="
 
-FORMATS = [  # key, name, image, one-liner (menu + footer)
-    ("dark-store", "Dark store", "f-darkstore.jpg", "Quick-commerce stock room"),
-    ("logistics-hub", "Logistics hub", "f-logistics.jpg", "Sort and dispatch parcels"),
-    ("battery-swap", "Battery swap slot", None, "Cabinets for e-bike riders"),
-    ("ev-charging", "EV charging bay", "f-ev.jpg", "Chargers for cars and fleets"),
-    ("fleet-parking", "Fleet parking", "f-parking.jpg", "Overnight truck parking"),
-    ("parcel-pickup", "Parcel pickup point", "f-pickup.jpg", "Lockers for online orders"),
-    ("retail-kiosk", "Retail kiosk", "f-retail.jpg", "Counter facing every customer"),
-    ("quick-service", "Quick service hub", "f-service.jpg", "Tyres, batteries, car wash"),
-]
+def _load_cats():
+    js = open(os.path.join(ROOT, "assets/js/formats.js"), encoding="utf-8").read()
+    arr = js[js.index("window.CATEGORIES = [") + len("window.CATEGORIES = "): js.index("];") + 1]
+    arr = re.sub(r'(\b[a-z]+): ', r'"\1": ', arr)
+    return json.loads(arr)
+CATS = _load_cats()
+USES = {u[0]: {"key": u[0], "name": u[1], "size": u[2], "short": u[3], "cat": c["key"]} for c in CATS for u in c["uses"]}
+N_USES = len(USES)
+
+
+def use_opts(value="key", selected=None, any_label=None, other=False):
+    out = f'<option value="">{any_label}</option>' if any_label else ""
+    for c in CATS:
+        out += f'<optgroup label="{html.escape(c["name"])}">' + "".join(
+            f'<option value="{u[0] if value == "key" else html.escape(u[1])}"{" selected" if u[0] == selected else ""}>{html.escape(u[1])}</option>' for u in c["uses"]) + "</optgroup>"
+    if other:
+        out += '<option>Other</option>'
+    return out
 
 ICON = {
     "phone": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1 1 .4 1.9.7 2.8a2 2 0 01-.5 2.1L8 9.9a16 16 0 006 6l1.3-1.3a2 2 0 012.1-.4c.9.3 1.8.6 2.8.7a2 2 0 011.7 2z"/></svg>',
@@ -33,6 +41,17 @@ ICON = {
     "wa": '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.2z"/></svg>',
     "shield": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg>',
     "grid": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+    "box": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8M7.5 5.5l9 5"/></svg>',
+    "bolt": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M10 2h4M12.5 8l-2.5 4.5h4L11.5 17"/></svg>',
+    "cup": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13v5a6 6 0 01-6 6h-1a6 6 0 01-6-6z"/><path d="M17 11h1.5a2.5 2.5 0 010 5H17M8 2.5c-1 1.2 1 2.3 0 3.5M12 2.5c-1 1.2 1 2.3 0 3.5"/></svg>',
+    "bag": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg>',
+    "brief": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2M3 13h18"/></svg>',
+    "scissors": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="7" r="3"/><circle cx="6" cy="17" r="3"/><path d="M8.5 8.5L20 19M8.5 15.5L20 5"/></svg>',
+    "car": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17H3v-5l2-5h14l2 5v5h-2"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/><path d="M9.5 17h5M3 12h18"/></svg>',
+    "plus": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>',
+    "screen": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>',
+    "locate": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>',
+    "alert": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg>',
     "rupee": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12M6 9h12M6 4h3a5 5 0 010 10H6l8 6"/></svg>',
 }
 WA_FLOAT = f'<a class="wa-float" href="{WA}Hello%20Infinch%2C%20I%20have%20a%20question." target="_blank" rel="noopener" aria-label="Chat with Infinch on WhatsApp"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.2z"/></svg></a>'
@@ -73,8 +92,8 @@ def header(active="", over=False):
         cur = ' aria-current="page"' if key == active else ""
         return f'<a href="{href}"{cur}>{label}</a>'
     mega = "".join(
-        f'<a href="/format.html?f={k}">' + (f'<img src="/assets/img/{im}" alt="" loading="lazy">' if im else '<img src="/assets/img/swap-thumb.svg" alt="" loading="lazy">') + f'<div><b>{n}</b><span>{d}</span></div></a>'
-        for k, n, im, d in FORMATS)
+        f'<a href="/category.html?c={c["key"]}"><span class="mi">{ICON[c["icon"]]}</span><div><b>{c["name"]}</b><span>{len(c["uses"])} business types</span></div></a>'
+        for c in CATS) + f'<a class="mega-all" href="/#categories"><div><b>See all {N_USES} business types</b></div></a>'
     cls = "site-head over" if over else "site-head"
     return f"""<header class="{cls}">
 <div class="topbar"><div class="wrap">
@@ -89,8 +108,7 @@ def header(active="", over=False):
   <nav class="nav" aria-label="Main">
     {a('/', 'Home', 'home')}
     {a('/spaces.html', 'Find space', 'spaces')}
-    <div class="dd"><button type="button" aria-haspopup="true">Space types {ICON['down']}</button><div class="mega">{mega}</div></div>
-    {a('/format.html?f=battery-swap', 'Battery swap', 'swap')}
+    <div class="dd"><button type="button" aria-haspopup="true">Business types {ICON['down']}</button><div class="mega">{mega}</div></div>
     {a('/list-your-space.html', 'For dealers', 'dealers')}
     {a('/about.html', 'About', 'about')}
     {a('/contact.html', 'Contact', 'contact')}
@@ -102,15 +120,15 @@ def header(active="", over=False):
 
 
 def footer(scripts="", page_js=""):
-    fl = "".join(f'<li><a href="/format.html?f={k}">{n}</a></li>' for k, n, _, _ in FORMATS)
+    fl = "".join(f'<li><a href="/category.html?c={c["key"]}">{c["name"]}</a></li>' for c in CATS)
     return f"""<footer class="site-foot"><div class="wrap">
   <div class="foot-grid">
     <div>
       <a class="brand" href="/"><img src="/logo-web.png" alt="Infinch" height="42"></a>
-      <p>Infinch leases ready, road-facing space at fuel stations to businesses that need a location fast. Rent follows the oil company's own policy.</p>
+      <p>Infinch licenses ready, road-facing space at fuel stations to businesses that need a location fast. Licence fees follow the oil company's own policy.</p>
       <p class="tagline">Infinite reach. Infinite adaptability.</p>
     </div>
-    <div><h4>Space types</h4><ul>{fl}</ul></div>
+    <div><h4>Business types</h4><ul>{fl}</ul></div>
     <div><h4>Infinch</h4><ul>
       <li><a href="/spaces.html">Find space</a></li>
       <li><a href="/list-your-space.html">List your fuel station</a></li>
@@ -126,7 +144,7 @@ def footer(scripts="", page_js=""):
       <li>Sector 7, Sonipat, Haryana</li>
     </ul></div>
   </div>
-  <div class="legal"><span>© <span id="yr">2026</span> Infinch. All rights reserved.</span><span>Independent listing platform. Rent follows the respective oil company's commercial-space policy.</span></div>
+  <div class="legal"><span>© <span id="yr">2026</span> Infinch. All rights reserved.</span><span>Independent listing platform. Licence fees follow the respective oil company's commercial-space policy.</span></div>
 </div></footer>
 {WA_FLOAT}
 <button class="to-top" aria-label="Back to top">{ICON['up']}</button>
@@ -145,8 +163,7 @@ LEAFLET_JS = '<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/
 
 
 def enquiry_form(kind="business", fmt_select=True, hidden=""):
-    opts = "".join(f"<option>{n}</option>" for _, n, _, _ in FORMATS)
-    fmt = f'<label class="fld">Space type<select name="format">{opts}</select></label>' if fmt_select else ""
+    fmt = f'<label class="fld">Business type<select name="format">{use_opts("name", other=True)}</select></label>' if fmt_select else ""
     return f"""<form class="panel form-grid" data-enquiry data-kind="{kind}" novalidate>
   {hidden}
   <p style="position:absolute;left:-9999px" aria-hidden="true"><label>Leave empty <input name="website" tabindex="-1" autocomplete="off"></label></p>
@@ -173,12 +190,13 @@ def write(name, content):
 
 # ---------------------------------------------------------------- HOME
 def home():
-    tiles = ""
-    for k, n, im, d in FORMATS:
-        tag = '<span class="tag hot">Most asked</span>' if k == "dark-store" else '<span class="tag new">New</span>' if k == "battery-swap" else ""
-        media = f'<img src="/assets/img/{im}" alt="" loading="lazy">' if im else '<div class="swap-fill" aria-hidden="true"><i></i><i></i><i></i><i></i></div>'
-        tiles += f"""<a class="tile reveal" href="/format.html?f={k}">{media}{tag}
-      <h3>{n}</h3><p data-short="{k}"></p><div class="meta"><span data-size="{k}"></span>{ICON['arrow']}</div></a>"""
+    cats = ""
+    for c in CATS:
+        chips = "".join(f'<a href="/format.html?f={u[0]}">{html.escape(u[1])}</a>' for u in c["uses"][:4])
+        more = len(c["uses"]) - 4
+        cats += f"""<article class="cat reveal"><a class="cat-head" href="/category.html?c={c['key']}"><span class="cat-ic">{ICON[c['icon']]}</span>
+      <span class="cat-n">{len(c['uses'])} types</span><h3>{c['name']}</h3><p>{html.escape(c['blurb'])}</p></a>
+      <div class="cat-chips">{chips}{f'<a class="more" href="/category.html?c={c["key"]}">+{more} more</a>' if more > 0 else ''}</div></article>"""
     slides = [
         ("/hero-1.jpg", "Fuel station with logistics, dark store, EV and parking zones"),
         ("/hero-2.jpg", "Fuel station business zones at dusk"),
@@ -186,15 +204,14 @@ def home():
         ("/zone-2.jpg", "Business zones at a fuel station"),
     ]
     caps = [
-        ('Every fuel station is a <span>business address</span> waiting to open.', "Ready, road-facing space at fuel stations for dark stores, logistics hubs, battery-swap slots, EV charging and fleet parking. Rent fixed by oil-company policy.", ('/spaces.html', 'Find space near you'), ('/list-your-space.html', 'List your fuel station')),
-        ('Dark store today. <span>Logistics hub</span> tomorrow.', "Like the finch that adapts to every island, one idle plot adapts to any business. The outlet is already on the main road.", ('/format.html?f=dark-store', 'See space types'), ('/contact.html', 'Talk to the team')),
+        ('Every fuel station is a <span>business address</span> waiting to open.', "Ready, road-facing land at fuel stations for warehousing, retail, food, offices, EV charging and more. Licence fees fixed by oil-company policy.", ('/spaces.html', 'Find space near you'), ('/list-your-space.html', 'List your fuel station')),
+        ('Dark store today. <span>Logistics hub</span> tomorrow.', "Like the finch that adapts to every island, one idle plot adapts to any business. The outlet is already on the main road.", ('/#categories', 'See business types'), ('/contact.html', 'Talk to the team')),
         ('Lit, staffed and open <span>all night</span>.', "Power, water, toilets and parking are already on site, so your setup takes days, not months.", ('/spaces.html', 'Browse live outlets'), ('/list-your-space.html', 'List your fuel station')),
         ('A battery-swap station at <span>every fuel stop</span>.', "Delivery riders already stop at fuel stations. Place swap cabinets where they are, one operator or many side by side.", ('/format.html?f=battery-swap', 'Battery swap slots'), ('/contact.html', 'Partner with us')),
     ]
     sl = "".join(f'<div class="slide{" on" if i == 0 else ""}"><img src="{s}" alt="{a}"{"" if i == 0 else " loading=lazy"}></div>' for i, (s, a) in enumerate(slides))
     cp = "".join(f"""<div class="caption{' on' if i == 0 else ''}"><span class="kicker">Infinch · Scale at speed</span><h1>{h}</h1><p class="lede">{p}</p>
       <div class="actions"><a class="btn btn-amber" href="{b1[0]}">{b1[1]} {ICON['arrow']}</a><a class="btn btn-ghost" href="{b2[0]}">{b2[1]}</a></div></div>""" for i, (h, p, b1, b2) in enumerate(caps))
-    fopts = "".join(f'<option value="{k}">{n}</option>' for k, n, _, _ in FORMATS)
     body = f"""{header('home', over=True)}
 <section class="hero" id="hero" aria-label="Highlights">
   {sl}
@@ -204,8 +221,8 @@ def home():
   <div class="finder"><div class="wrap">
     <form action="/spaces.html" method="get" role="search">
       <label><span>District</span><select name="district" id="fDistrict"><option value="">All districts</option></select></label>
-      <label><span>Space type</span><select name="type"><option value="">Any space type</option>{fopts}</select></label>
-      <label><span>Minimum area</span><select name="min"><option value="">Any size</option><option value="500">500+ sq ft</option><option value="750">750+ sq ft</option><option value="1000">1,000+ sq ft</option></select></label>
+      <label><span>Business type</span><select name="type">{use_opts("key", any_label="Any business")}</select></label>
+      <label><span>Pin code <em>(optional)</em></span><input name="pin" inputmode="numeric" maxlength="6" pattern="[0-9]*" placeholder="e.g. 131301"></label>
       <button class="btn btn-amber" type="submit">{ICON['search']} Search outlets</button>
     </form>
   </div></div>
@@ -214,18 +231,18 @@ def home():
 <div class="stats"><div class="wrap">
   <div class="stat"><b class="num" id="sOutlets">76</b><span><i class="live-dot"></i>Outlets live now</span></div>
   <div class="stat"><b class="num"><span id="sArea">57,000</span><small>sq ft</small></b><span>Space ready to lease</span></div>
-  <div class="stat"><b class="num" id="sFrom">₹11,025</b><span>Lowest monthly rent</span></div>
+  <div class="stat"><b class="num" id="sFrom">₹11,025</b><span>Monthly licence fees from</span></div>
   <div class="stat"><b class="num">1.3 lakh<small>+</small></b><span>Fuel outlets across India to grow into</span></div>
 </div></div>
 
-<section class="sec" id="formats"><div class="wrap">
-  <div class="sec-head"><div><span class="kicker">What you can build</span><h2>Eight ways to use<br>a fuel station</h2></div>
-  <p class="lede">Open a space type to see what the site gives you, who uses it, and every outlet where it fits.</p></div>
-  <div class="tiles">{tiles}</div>
+<section class="sec" id="categories"><div class="wrap">
+  <div class="sec-head"><div><span class="kicker">What you can run here</span><h2>{len(CATS)} categories,<br>{N_USES} business types</h2></div>
+  <p class="lede">From warehousing to a grooming studio, if a business needs a road-side address, a fuel station can host it. Open a category to see every type and the outlets where it fits.</p></div>
+  <div class="cats">{cats}</div>
 </div></section>
 
 <section class="sec band" id="live"><div class="wrap">
-  <div class="sec-head"><div><span class="kicker"><i class="live-dot"></i>Live on Infinch</span><h2>Outlets you can lease today</h2></div>
+  <div class="sec-head"><div><span class="kicker"><i class="live-dot"></i>Live on Infinch</span><h2>Outlets you can book today</h2></div>
   <div class="rail-ctl"><button data-rail-prev aria-label="Previous outlets">{ICON['left']}</button><button data-rail-next aria-label="Next outlets">{ICON['right']}</button><a class="btn btn-ghost" href="/spaces.html">See all outlets</a></div></div>
   <div class="rail" id="rail"><div class="track" id="railTrack"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div></div>
 </div></section>
@@ -234,7 +251,7 @@ def home():
 
 <section class="sec band" id="map-sec"><div class="wrap">
   <div class="sec-head"><div><span class="kicker">The network</span><h2>Every live outlet on one map</h2></div>
-  <p class="lede">Tap a pin to see the space and rent, then open the outlet. Sonipat and Panipat first, more districts as dealers join.</p></div>
+  <p class="lede">Tap a pin to see the space and licence fee, then open the outlet. Switch to Satellite to see the land from above. Sonipat and Panipat first, more districts as dealers join.</p></div>
   <div class="map-wrap reveal"><div id="map"></div>
     <div class="map-legend"><span><i style="background:#3DD68C"></i>With photos</span><span><i style="background:#38C6B4"></i>EV or battery swap</span><span><i style="background:#F07A24"></i>Outlet</span></div></div>
 </div></section>
@@ -266,23 +283,23 @@ def home():
 </div></div>
 
 <section class="sec"><div class="wrap">
-  <div class="sec-head"><div><span class="kicker">How it works</span><h2>From search to signed lease</h2></div><p class="lede">Browsing and asking are free. You pay only when you book.</p></div>
+  <div class="sec-head"><div><span class="kicker">How it works</span><h2>From search to signed licence</h2></div><p class="lede">Browsing and asking are free. You pay only when you book.</p></div>
   <ol class="steps">
-    <li class="reveal"><h3>Find</h3><p>Search outlets by district, size and features like EV charging or battery swap.</p></li>
+    <li class="reveal"><h3>Find</h3><p>Search outlets by district, pin code, business type and features like EV charging.</p></li>
     <li class="reveal"><h3>Ask</h3><p>Send an enquiry or WhatsApp. No sign-up needed to browse or ask.</p></li>
-    <li class="reveal"><h3>Book</h3><p>Confirm with a one-time ₹1,000 booking fee. Full terms are shown before you pay.</p></li>
-    <li class="reveal"><h3>Open</h3><p>The lease is signed as per the oil company's policy and your business goes live.</p></li>
+    <li class="reveal"><h3>Book</h3><p>Reserve the space with a one-time ₹1,000 booking fee. Full terms are shown before you pay.</p></li>
+    <li class="reveal"><h3>Verify and open</h3><p>Your documents and planned activity are verified on site, the licence is signed with the oil company, and you open.</p></li>
   </ol>
 </div></section>
 
 <section class="sec" style="padding-top:0"><div class="wrap doors">
   <a class="door reveal" href="/spaces.html"><img src="/hero-2.jpg" alt="" loading="lazy">
     <span class="kicker">For businesses</span><h3>Locations already on the main road</h3>
-    <ul><li>Lit and staffed through the night</li><li>Rent fixed by policy, no haggling</li><li>Grow across towns with no capex</li></ul>
+    <ul><li>Lit and staffed through the night</li><li>Licence fee fixed by policy, no haggling</li><li>Grow across towns with no capex</li></ul>
     <span class="btn btn-amber">Browse spaces {ICON['arrow']}</span></a>
   <a class="door reveal" href="/list-your-space.html"><img src="/zone-1.jpg" alt="" loading="lazy">
-    <span class="kicker">For fuel station dealers</span><h3>Earn rent from land that sits empty</h3>
-    <ul><li>Share area and photos from your phone</li><li>Rent worked out from your oil company's rate card</li><li>Monthly income, zero investment</li></ul>
+    <span class="kicker">For fuel station dealers</span><h3>Earn a monthly licence fee from idle land</h3>
+    <ul><li>Share area and photos from your phone</li><li>Licence fee worked out from your oil company's rate card</li><li>Monthly income, zero investment</li></ul>
     <span class="btn btn-amber">List your fuel station {ICON['arrow']}</span></a>
 </div></section>
 
@@ -290,7 +307,7 @@ def home():
   <div>
     <span class="kicker">Get started</span>
     <h2>Tell us what you need</h2>
-    <p class="lede" style="margin-top:16px">Share the space type and city. The team replies within one working day with matching outlets and rent for each.</p>
+    <p class="lede" style="margin-top:16px">Share the business type and city. The team replies within one working day with matching outlets and the licence fee for each.</p>
     <ul class="lines">
       <li><span class="ic">{ICON['phone']}</span><div><span>Phone and WhatsApp</span><b><a href="tel:{PHONE}">{PHONE_TXT}</a></b></div></li>
       <li><span class="ic">{ICON['mail']}</span><div><span>Email</span><b><a href="mailto:{EMAIL}">{EMAIL}</a></b></div></li>
@@ -303,10 +320,6 @@ def home():
     js = """
 document.addEventListener('DOMContentLoaded', async () => {
   IF.slider(document.getElementById('hero'), 7000);
-  Object.entries(FORMATS).forEach(([k, f]) => {
-    const s = document.querySelector('[data-short="'+k+'"]'); if (s) s.textContent = f.short;
-    const z = document.querySelector('[data-size="'+k+'"]'); if (z) z.textContent = f.size;
-  });
   try {
     const rows = await IF.listings();
     const dists = [...new Set(rows.map(r => r.district))].sort();
@@ -322,27 +335,28 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('railTrack').innerHTML = '<div class="empty">Listings could not load. Refresh the page, or call +91 99103 25203.</div>';
   }
 });"""
-    write("index.html", head("Infinch — Business space at India's fuel stations", "Lease ready, road-facing space at fuel stations for dark stores, logistics hubs, battery-swap slots, EV charging, fleet parking and retail kiosks. Rent as per oil company policy.", LEAFLET_CSS) + body + footer(LEAFLET_JS, js))
+    write("index.html", head("Infinch — Business space at India's fuel stations", "License ready, road-facing land at fuel stations for warehousing, dark stores, retail, food, offices, EV charging and 50+ other businesses. Licence fees as per oil company policy.", LEAFLET_CSS) + body + footer(LEAFLET_JS, js))
 
 
 # ---------------------------------------------------------------- FIND SPACE
 def spaces():
-    fopts = "".join(f'<option value="{k}">{n}</option>' for k, n, _, _ in FORMATS)
     body = f"""{header('spaces')}
 <section class="page-hero"><img class="bgimg" src="/hero-2.jpg" alt=""><div class="wrap">
   <p class="crumb"><a href="/">Home</a><span>/</span><span>Find space</span></p>
   <h1>Find space at a fuel station</h1>
-  <p class="lede">Every outlet below is live, with area and monthly rent worked out from the oil company's rate card. Filter, then open an outlet for photos and details.</p>
+  <p class="lede">Every outlet below is live, with area and monthly licence fee worked out from the oil company's rate card. Filter, then open an outlet for photos and details.</p>
 </div></section>
 <div class="filters"><div class="wrap">
-  <input type="search" id="q" placeholder="Search outlet, village or road" aria-label="Search">
+  <input type="search" id="q" placeholder="Outlet, village or road" aria-label="Search">
+  <input id="pin" inputmode="numeric" maxlength="6" placeholder="Pin code" aria-label="Pin code" class="pin-in">
   <select id="district" aria-label="District"><option value="">All districts</option></select>
-  <select id="type" aria-label="Space type"><option value="">Any space type</option>{fopts}</select>
+  <select id="type" aria-label="Business type">{use_opts("key", any_label="Any business")}</select>
   <select id="min" aria-label="Minimum area"><option value="">Any size</option><option value="500">500+ sq ft</option><option value="750">750+ sq ft</option><option value="1000">1,000+ sq ft</option></select>
   <label class="chip"><input type="checkbox" id="ev"> EV charger</label>
   <label class="chip"><input type="checkbox" id="swapf"> Battery swap</label>
   <label class="chip"><input type="checkbox" id="hw"> Highway</label>
-  <select id="sort" aria-label="Sort"><option value="photos">Photos first</option><option value="rent">Lowest rent</option><option value="area">Largest area</option><option value="name">Name A–Z</option></select>
+  <select id="sort" aria-label="Sort"><option value="photos">Photos first</option><option value="rent">Lowest licence fee</option><option value="area">Largest area</option><option value="name">Name A–Z</option><option value="near">Nearest to me</option></select>
+  <button class="chip" type="button" id="near">{ICON['locate']} Near me</button>
 </div></div>
 <section class="sec" style="padding-top:0"><div class="wrap">
   <div class="result-bar"><b id="count">Loading outlets…</b><button class="btn btn-ghost btn-sm" id="reset" type="button">Clear filters</button></div>
@@ -358,29 +372,33 @@ document.addEventListener('DOMContentLoaded', async () => {
   let rows = [];
   try { rows = await IF.listings(); } catch (e) { $('list').innerHTML = '<div class="empty">Listings could not load. Refresh the page, or call +91 99103 25203.</div>'; $('count').textContent = ''; return; }
   [...new Set(rows.map(r => r.district))].sort().forEach(d => $('district').insertAdjacentHTML('beforeend', '<option>'+IF.esc(d)+'</option>'));
-  $('q').value = P.get('q') || ''; $('district').value = P.get('district') || ''; $('type').value = P.get('type') || ''; $('min').value = P.get('min') || '';
+  $('q').value = P.get('q') || ''; $('pin').value = P.get('pin') || ''; $('district').value = P.get('district') || ''; $('type').value = P.get('type') || ''; $('min').value = P.get('min') || '';
+  let me = null; const dist = x => me ? Math.hypot(x.latitude - me[0], (x.longitude - me[1]) * Math.cos(me[0] * Math.PI / 180)) * 111 : 0;
   $('ev').checked = P.get('ev') === '1' || P.get('type') === 'ev-charging'; $('swapf').checked = P.get('swap') === '1'; $('hw').checked = P.get('hw') === '1';
   const mp = IF.map($('map'), rows);
   function apply() {
-    const q = $('q').value.trim().toLowerCase(), d = $('district').value, min = +$('min').value || 0, t = $('type').value;
-    let r = rows.filter(x => (!q || (x.ro_name + ' ' + x.address + ' ' + x.district).toLowerCase().includes(q)) && (!d || x.district === d) && x.area_sqft >= min
+    const q = $('q').value.trim().toLowerCase(), pin = $('pin').value.replace(/\\D/g, ''), d = $('district').value, min = +$('min').value || 0, t = $('type').value;
+    let r = rows.filter(x => (!q || (x.ro_name + ' ' + x.address + ' ' + x.district + ' ' + x.pin_code).toLowerCase().includes(q)) && (!pin || String(x.pin_code || '').startsWith(pin)) && (!d || x.district === d) && x.area_sqft >= min
       && (!$('ev').checked || x.ev_charger_existing) && (!$('swapf').checked || x.battery_swap_feasible) && (!$('hw').checked || x.area_sqft >= 1000)
-      && (!t || (x.suitable_uses || '').toLowerCase().includes(FORMATS[t].name.toLowerCase())));
+      && (!t || IF.fits(x, t)));
     const s = $('sort').value;
-    r.sort(s === 'rent' ? (a, b) => a.monthly_fee - b.monthly_fee : s === 'area' ? (a, b) => b.area_sqft - a.area_sqft : s === 'name' ? (a, b) => a.ro_name.localeCompare(b.ro_name) : (a, b) => (!!b.cover_photo - !!a.cover_photo) || (b.area_sqft - a.area_sqft));
-    $('count').textContent = r.length + (r.length === 1 ? ' outlet' : ' outlets') + ' match' + (r.length === 1 ? 'es' : '') + (t ? ' · ' + FORMATS[t].name : '');
+    r.sort(s === 'near' && me ? (a, b) => dist(a) - dist(b) : s === 'rent' ? (a, b) => a.monthly_fee - b.monthly_fee : s === 'area' ? (a, b) => b.area_sqft - a.area_sqft : s === 'name' ? (a, b) => a.ro_name.localeCompare(b.ro_name) : (a, b) => (t && (IF.priority(b, t) - IF.priority(a, t))) || (!!b.cover_photo - !!a.cover_photo) || (b.area_sqft - a.area_sqft));
+    $('count').textContent = r.length + (r.length === 1 ? ' outlet' : ' outlets') + ' match' + (r.length === 1 ? 'es' : '') + (t ? ' · ' + FORMATS[t].name : '') + (pin ? ' · pin ' + pin : '') + (me && s === 'near' ? ' · nearest first (' + dist(r[0] || {latitude: me[0], longitude: me[1]}).toFixed(0) + ' km to the closest)' : '');
     $('list').innerHTML = r.length ? r.map(IF.card).join('') : '<div class="empty">No outlet matches these filters. Clear a filter, or <a class="link" href="/contact.html">tell us what you need</a>.</div>';
     if (mp) { const keep = new Set(r.map(x => x.ro_code)); Object.entries(mp.markers).forEach(([k, m]) => { const on = keep.has(+k); if (on && !mp.m.hasLayer(m)) m.addTo(mp.m); if (!on && mp.m.hasLayer(m)) mp.m.removeLayer(m); });
       const pts = r.filter(x => x.latitude).map(x => [+x.latitude, +x.longitude]); if (pts.length) mp.m.fitBounds(pts, { padding: [40, 40], maxZoom: 13 }); }
-    const u = new URLSearchParams(); if (q) u.set('q', q); if (d) u.set('district', d); if (t) u.set('type', t); if (min) u.set('min', min);
+    const u = new URLSearchParams(); if (q) u.set('q', q); if (pin) u.set('pin', pin); if (d) u.set('district', d); if (t) u.set('type', t); if (min) u.set('min', min);
     if ($('ev').checked) u.set('ev', '1'); if ($('swapf').checked) u.set('swap', '1'); if ($('hw').checked) u.set('hw', '1');
     history.replaceState(null, '', location.pathname + (u.toString() ? '?' + u : ''));
   }
-  ['q','district','type','min','ev','swapf','hw','sort'].forEach(id => $(id).addEventListener(id === 'q' ? 'input' : 'change', apply));
-  $('reset').onclick = () => { ['q','district','type','min'].forEach(id => $(id).value = ''); ['ev','swapf','hw'].forEach(id => $(id).checked = false); apply(); };
+  ['q','pin','district','type','min','ev','swapf','hw','sort'].forEach(id => $(id).addEventListener(id === 'q' || id === 'pin' ? 'input' : 'change', apply));
+  $('near').onclick = () => { if (!navigator.geolocation) return; $('near').textContent = 'Finding you…';
+    navigator.geolocation.getCurrentPosition(p => { me = [p.coords.latitude, p.coords.longitude]; $('sort').value = 'near'; $('near').innerHTML = IF.ICON.pin + ' Sorted by distance'; apply(); },
+      () => { $('near').textContent = 'Location blocked'; }, { timeout: 10000 }); };
+  $('reset').onclick = () => { ['q','pin','district','type','min'].forEach(id => $(id).value = ''); ['ev','swapf','hw'].forEach(id => $(id).checked = false); apply(); };
   apply();
 });"""
-    write("spaces.html", head("Find space at fuel stations — Infinch", "Search live fuel-station outlets in Sonipat and Panipat with area and monthly rent. Filter by district, size, EV charging and battery swap.", LEAFLET_CSS) + body + footer(LEAFLET_JS, js))
+    write("spaces.html", head("Find space at fuel stations — Infinch", "Search live fuel-station outlets in Sonipat and Panipat by district, pin code and business type, with area and monthly licence fee.", LEAFLET_CSS) + body + footer(LEAFLET_JS, js))
 
 
 # ---------------------------------------------------------------- OUTLET
@@ -396,14 +414,14 @@ def outlet():
         <figure class="offer-fig" id="offerFig" hidden><button type="button" id="offerBtn"><img id="offerImg" alt="Offered area marked on the outlet photo"></button><figcaption id="offerCap"></figcaption></figure>
         <div class="facts" id="oFacts"></div></div>
       <div class="o-block"><h2>Already on site</h2><div class="amen" id="oAmen"></div></div>
-      <div class="o-block"><h2>What you can run here</h2><div class="uses" id="oUses"></div></div>
+      <div class="o-block"><h2>What you can run here</h2><p class="muted" style="margin:-8px 0 16px">Every business must follow the Petroleum Rules, 2002 and PESO safety norms. Cooking or heat-based work is allowed only outside the hazardous area, with the oil company's approval.</p><div class="uses" id="oUses"></div></div>
       <div class="o-block"><h2>Location</h2><div class="omap"><div id="omap"></div></div><p style="margin-top:12px"><a class="link" id="gmaps" target="_blank" rel="noopener">Open in Google Maps {ICON['arrow']}</a></p></div>
       <div class="o-block" id="enquire" style="scroll-margin-top:100px"><h2>Enquire about this outlet</h2>
         {enquiry_form(hidden='<input type="hidden" name="ro_code" id="roField">')}
       </div>
     </div>
     <aside class="price-card">
-      <span class="muted">Monthly rent</span>
+      <span class="muted">Monthly licence fee</span>
       <div class="big num" id="pRent">—</div>
       <div class="per" id="pRate"></div>
       <dl id="pList"></dl>
@@ -411,7 +429,7 @@ def outlet():
       <a class="btn btn-ghost" href="#enquire">Ask a question first</a>
       <a class="btn btn-wa" id="pWa" target="_blank" rel="noopener">{ICON['wa']} WhatsApp the team</a>
       <a class="btn btn-ghost" href="tel:{PHONE}">{ICON['phone']} Call {PHONE_TXT}</a>
-      <p class="note">Rent as per the oil company's commercial-space policy, excluding GST. Book with a one-time ₹1,000 booking fee; the lease is signed with the oil company after verification.</p>
+      <p class="note">Licence fee as per the oil company's commercial-space policy, excluding GST. Reserve with a one-time ₹1,000 booking fee; you can set up only after on-site verification and signing of the licence with the oil company.</p>
     </aside>
   </div>
 </div></section>
@@ -428,7 +446,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const r = rows.find(x => x.ro_code === ro);
   if (!r) { $('oName').textContent = 'This outlet is not listed'; $('gallery').outerHTML = '<p class="lede">The link may be old. <a class="link" href="/spaces.html">Browse all live outlets</a>.</p>'; return; }
   const name = IF.title(r.ro_name);
-  document.title = name + ', ' + r.district + ' — space on lease | Infinch';
+  document.title = name + ', ' + r.district + ' — business space | Infinch';
   $('crumbName').textContent = name; $('oName').textContent = name; $('oAddr').textContent = IF.cleanAddr(r.address) + (r.pin_code ? ' – ' + r.pin_code : '');
   $('oKicker').textContent = 'IndianOil outlet · ' + r.district;
   $('roField').value = r.ro_code; $('pBook').href = '/book.html?ro=' + r.ro_code;
@@ -440,12 +458,12 @@ document.addEventListener('DOMContentLoaded', async () => {
   $('oBadges').innerHTML = b.join('');
   $('oFacts').innerHTML = [
     ['Area offered', IF.fmtNum(r.area_sqft) + ' sq ft'], ['Type of space', r.space_type === 'Built-up' ? 'Built-up' : 'Open land'], ['Location type', IF.roadType(r.area_sqft)],
-    ['Rate', IF.inr(r.rate_per_sqft) + ' per sq ft / month'], ['Billing', r.billing_cycle], ['Longest lease', (r.tenure_max_years || '—') + ' years']
+    ['Rate', IF.inr(r.rate_per_sqft) + ' per sq ft per month'], ['Billing', r.billing_cycle], ['Longest licence term', (r.tenure_max_years || '—') + ' years']
   ].map(([k, v]) => '<div class="fact"><span>' + k + '</span><b>' + IF.esc(v) + '</b></div>').join('');
-  const I = IF.ICON, am = [[I.power, 'Power connection', true], [I.water, 'Drinking water', r.drinking_water], [I.wc, 'Toilets', r.toilet], [I.park, 'Parking', r.parking_available],
-    [I.cctv, 'CCTV and staff', true], [I.clock, 'Open late', true], [I.ev, 'EV charger', r.ev_charger_existing], [I.swap, 'Battery swap', r.battery_swap_feasible]];
+  const I = IF.ICON, am = [[I.power, 'Dedicated power supply', true], [I.water, 'Drinking water', r.drinking_water], [I.wc, 'Clean restrooms', r.toilet], [I.park, 'On-site parking', r.parking_available],
+    [I.cctv, 'CCTV-monitored, staffed premises', true], [I.clock, 'Open from early to late', true], [I.ev, 'EV charger on site', r.ev_charger_existing], [I.swap, 'Battery-swap ready', r.battery_swap_feasible]];
   $('oAmen').innerHTML = am.filter(a => a[2]).map(a => '<div>' + a[0] + a[1] + '</div>').join('');
-  $('oUses').innerHTML = Object.entries(FORMATS).map(([k, f]) => '<a href="/format.html?f=' + k + '">' + f.name + '</a>').join('');
+  $('oUses').innerHTML = CATEGORIES.map(c => '<a href="/category.html?c=' + c.key + '">' + IF.ICON[c.icon] + c.name + ' <small>' + c.uses.filter(u => r.area_sqft >= (u[4] || 0)).length + '</small></a>').join('');
   $('pRent').innerHTML = IF.inr(r.monthly_fee) + '<small style="font-size:.4em;color:var(--fog)"> /month</small>';
   $('pRate').textContent = IF.fmtNum(r.area_sqft) + ' sq ft at ' + IF.inr(r.rate_per_sqft) + ' per sq ft';
   $('pList').innerHTML = [['Billing', r.billing_cycle], ['Bill per cycle', IF.inr(r.bill_amount)], ['Security deposit', IF.inr(r.security_deposit)], ['Booking fee', '₹1,000 one time']]
@@ -472,73 +490,118 @@ document.addEventListener('DOMContentLoaded', async () => {
   const d = x => Math.hypot(x.latitude - r.latitude, (x.longitude - r.longitude) * Math.cos(r.latitude * Math.PI / 180));
   $('near').innerHTML = rows.filter(x => x.ro_code !== r.ro_code).sort((a, b) => d(a) - d(b)).slice(0, 3).map(IF.card).join('');
 });"""
-    write("outlet.html", head("Outlet — Infinch", "Business space on lease at a fuel station: area, monthly rent, photos, facilities and location.", LEAFLET_CSS) + body + footer(LEAFLET_JS, js))
+    write("outlet.html", head("Outlet — Infinch", "Business space at a fuel station: area, monthly licence fee, photos, facilities and location.", LEAFLET_CSS) + body + footer(LEAFLET_JS, js))
 
 
 # ---------------------------------------------------------------- FORMAT
 def fmt_page():
-    body = f"""{header('swap')}
-<section class="page-hero"><div class="wrap f-grid">
-  <div>
-    <p class="crumb"><a href="/">Home</a><span>/</span><a href="/#formats">Space types</a><span>/</span><span id="crumbName">Space</span></p>
-    <h1 id="fName">Space at a fuel station</h1>
-    <p class="lede" id="fSummary"></p>
-    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:28px"><a class="btn btn-amber" href="#outlets">See matching outlets {ICON['arrow']}</a><a class="btn btn-ghost" href="#enquire">Enquire</a></div>
-  </div>
-  <div class="f-img" id="fImg"></div>
+    body = f"""{header('cats')}
+<section class="page-hero"><img class="bgimg" id="fBg" src="/hero-1.jpg" alt=""><div class="wrap">
+  <p class="crumb"><a href="/">Home</a><span>/</span><a id="catLink" href="/#categories">Category</a><span>/</span><span id="crumbName">Business type</span></p>
+  <span class="kicker" id="fKicker">Business type</span>
+  <h1 id="fName">Business space at a fuel station</h1>
+  <p class="lede" id="fSummary"></p>
+  <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:28px"><a class="btn btn-amber" href="#outlets">See matching outlets {ICON['arrow']}</a><a class="btn btn-ghost" href="#enquire">Enquire</a></div>
 </div></section>
 <section class="sec" style="padding-bottom:0"><div class="wrap">
   <div class="spec" style="margin-top:0">
     <div class="fact"><span>Typical size</span><b id="fSize"></b></div>
-    <div class="fact"><span>Suited for</span><b id="fSuits"></b></div>
-    <div class="fact"><span>Rent</span><b>As per oil company policy</b></div>
+    <div class="fact"><span>Category</span><b id="fCat"></b></div>
+    <div class="fact"><span>Licence fee</span><b>As per oil company policy</b></div>
   </div>
+  <div class="safety" id="fFlame" hidden>{ICON['alert']}<div><b>Cooking and heat-based work</b><span>Allowed only outside the hazardous area around dispensers, tank fill points and vents, with the oil company's approval and as per the Petroleum Rules, 2002 and PESO norms.</span></div></div>
 </div></section>
 <section class="sec"><div class="wrap two">
   <div><h2>What the site gives you</h2><ul class="ticks" id="fGives"></ul></div>
-  <div><h2>Who uses it</h2><ul class="ticks" id="fUsers"></ul></div>
+  <div><h2>More in this category</h2><div class="uses" id="fSiblings" style="margin-top:20px"></div></div>
 </div></section>
-<section class="sec band" id="outlets" style="scroll-margin-top:80px"><div class="wrap">
+<section class="sec band" id="outlets" style="scroll-margin-top:110px"><div class="wrap">
   <div class="sec-head"><div><span class="kicker"><i class="live-dot"></i>Live outlets</span><h2 id="oHead">Outlets where this fits</h2></div><a class="btn btn-ghost" id="allLink" href="/spaces.html">Filter on the map</a></div>
   <div class="cards" id="list"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
   <p style="margin-top:28px;text-align:center"><button class="btn btn-ghost" id="more" type="button" hidden>Show all outlets</button></p>
 </div></section>
-<section class="sec" id="enquire" style="scroll-margin-top:80px"><div class="wrap contact-grid">
-  <div><span class="kicker">Enquire</span><h2 id="formTitle">Tell us what you need</h2><p class="lede" style="margin-top:16px">Share the city and size. The team replies with matching outlets and the rent for each.</p></div>
+<section class="sec" id="enquire" style="scroll-margin-top:110px"><div class="wrap contact-grid">
+  <div><span class="kicker">Enquire</span><h2 id="formTitle">Tell us what you need</h2><p class="lede" style="margin-top:16px">Share the city and size. The team replies with matching outlets and the licence fee for each.</p></div>
   {enquiry_form()}
-</div></section>
-<section class="sec band"><div class="wrap">
-  <h2 style="margin-bottom:36px">Other space types</h2>
-  <div class="tiles" id="others"></div>
 </div></section>
 """
     js = """
 document.addEventListener('DOMContentLoaded', async () => {
   const $ = id => document.getElementById(id);
   let key = new URLSearchParams(location.search).get('f'); if (!FORMATS[key]) key = 'dark-store';
-  const f = FORMATS[key];
+  const f = FORMATS[key], c = CAT[f.cat];
   document.title = f.name + ' at fuel stations — Infinch';
-  document.querySelectorAll('.nav a[aria-current]').forEach(a => { if (key !== 'battery-swap') a.removeAttribute('aria-current'); });
-  $('crumbName').textContent = f.name; $('fName').textContent = f.name + ' at a fuel station'; $('fSummary').textContent = f.summary;
-  $('fSize').textContent = f.size; $('fSuits').textContent = f.suits; $('formTitle').textContent = 'Enquire about a ' + f.name.toLowerCase();
+  $('catLink').textContent = c.name; $('catLink').href = '/category.html?c=' + c.key; $('fKicker').textContent = c.name;
+  $('crumbName').textContent = f.name; $('fName').textContent = f.name + ' at a fuel station'; $('fSummary').textContent = f.short + ' ' + c.blurb;
+  $('fSize').textContent = f.size; $('fCat').textContent = c.name; $('formTitle').textContent = 'Enquire about a ' + f.name.toLowerCase();
+  if (c.img) $('fBg').src = c.img;
+  $('fFlame').hidden = !f.flame;
   const sel = document.querySelector('select[name="format"]'); if (sel) sel.value = f.name;
-  $('fImg').innerHTML = f.img ? '<img src="' + f.img + '" alt="' + IF.esc(f.name) + '">' : '<div class="bay"><div class="cab"><b>A</b><span></span><span class="out"></span><span></span><span></span></div><div class="cab"><b>B</b><span></span><span></span><span class="out"></span><span></span></div><div class="cab"><b>C</b><span class="out"></span><span></span><span></span><span></span></div><div class="cab"><b>D</b><span></span><span></span><span></span><span class="out"></span></div></div>';
-  const li = (id, a) => $(id).innerHTML = a.map(t => '<li>' + IF.esc(t) + '</li>').join('');
-  li('fGives', f.gives); li('fUsers', f.users);
-  const wa = IF.waLink('Hello Infinch, I need a ' + f.name.toLowerCase() + ' at a fuel station.'); document.querySelectorAll('[data-wa]').forEach(a => a.href = wa);
+  $('fGives').innerHTML = c.gives.map(t => '<li>' + IF.esc(t) + '</li>').join('');
+  $('fSiblings').innerHTML = c.uses.filter(u => u[0] !== key).map(u => '<a href="/format.html?f=' + u[0] + '">' + IF.esc(u[1]) + '</a>').join('');
+  const wa = IF.waLink('Hello Infinch, I need space for a ' + f.name.toLowerCase() + ' at a fuel station.'); document.querySelectorAll('[data-wa]').forEach(a => a.href = wa);
   $('allLink').href = '/spaces.html?type=' + key;
-  $('others').innerHTML = Object.entries(FORMATS).filter(([k]) => k !== key).slice(0, 4).map(([k, o]) => '<a class="tile" href="/format.html?f=' + k + '">' + (o.img ? '<img src="' + o.img + '" alt="" loading="lazy">' : '<div class="swap-fill"><i></i><i></i><i></i><i></i></div>') + '<h3>' + o.name + '</h3><p>' + o.short + '</p><div class="meta"><span>' + o.size + '</span>' + IF.ICON.arrow + '</div></a>').join('');
   try {
-    let rows = await IF.listings();
-    const pri = x => key === 'battery-swap' ? x.battery_swap_feasible : key === 'ev-charging' ? x.ev_charger_existing : ['logistics-hub','fleet-parking'].includes(key) ? x.area_sqft >= 1000 : false;
-    rows = rows.filter(x => (x.suitable_uses || '').toLowerCase().includes(f.name.toLowerCase())).sort((a, b) => (pri(b) - pri(a)) || (!!b.cover_photo - !!a.cover_photo) || (b.area_sqft - a.area_sqft));
-    const n = rows.filter(pri).length;
-    $('oHead').textContent = key === 'battery-swap' ? (n + ' outlets ready for swap cabinets now, ' + (rows.length - n) + ' more can host') : key === 'ev-charging' ? (n + ' outlets with EV chargers, ' + (rows.length - n) + ' more can host') : (rows.length + ' outlets where a ' + f.name.toLowerCase() + ' fits');
+    let rows = (await IF.listings()).filter(x => IF.fits(x, key));
+    rows.sort((a, b) => (IF.priority(b, key) - IF.priority(a, key)) || (!!b.cover_photo - !!a.cover_photo) || (b.area_sqft - a.area_sqft));
+    const n = rows.filter(x => IF.priority(x, key)).length;
+    $('oHead').textContent = (key === 'battery-swap' || key === 'swap-station') ? (n + ' outlets swap-ready now, ' + (rows.length - n) + ' more can host')
+      : key === 'ev-charging' ? (n + ' outlets with EV chargers, ' + (rows.length - n) + ' more can host')
+      : (rows.length + ' outlets where a ' + f.name.toLowerCase() + ' fits');
     let shown = 9; const draw = () => { $('list').innerHTML = rows.slice(0, shown).map(IF.card).join(''); $('more').hidden = shown >= rows.length; };
     $('more').onclick = () => { shown = rows.length; draw(); }; draw();
   } catch (e) { $('list').innerHTML = '<div class="empty">Listings could not load. Refresh the page.</div>'; }
 });"""
-    write("format.html", head("Space types — Infinch", "Business space types available at fuel stations: dark stores, logistics hubs, battery swap, EV charging, fleet parking, parcel pickup, retail kiosks and quick service.") + body + footer("", js))
+    write("format.html", head("Business types — Infinch", "Business space at fuel stations for warehousing, dark stores, retail, food, offices, vehicle services, EV charging and more.") + body + footer("", js))
+
+
+# ---------------------------------------------------------------- CATEGORY
+def category():
+    body = f"""{header('cats')}
+<section class="page-hero"><img class="bgimg" id="cBg" src="/hero-1.jpg" alt=""><div class="wrap">
+  <p class="crumb"><a href="/">Home</a><span>/</span><a href="/#categories">Business types</a><span>/</span><span id="crumbName">Category</span></p>
+  <span class="cat-ic big" id="cIcon"></span>
+  <h1 id="cName">Business category</h1>
+  <p class="lede" id="cBlurb"></p>
+</div></section>
+<section class="sec"><div class="wrap">
+  <div class="sec-head"><div><span class="kicker">Business types</span><h2 id="cCount">Choose a type</h2></div><p class="lede">Open a type to see its typical size and every outlet where it fits.</p></div>
+  <div class="use-grid" id="uses"></div>
+</div></section>
+<section class="sec band"><div class="wrap two">
+  <div><h2>What every site gives you</h2><ul class="ticks" id="cGives"></ul></div>
+  <div><h2>Safety first</h2><ul class="ticks">
+    <li>All work follows the Petroleum Rules, 2002, PESO norms and the oil company's safety rules.</li>
+    <li>No open flame, smoking or welding near dispensers, tank fill points or vents.</li>
+    <li>Tank fill points, the decantation area and fire equipment always stay clear.</li>
+    <li>Your activity is verified on site before you set up.</li>
+  </ul></div>
+</div></section>
+<section class="sec" id="enquire"><div class="wrap contact-grid">
+  <div><span class="kicker">Enquire</span><h2>Tell us what you need</h2><p class="lede" style="margin-top:16px">Share the business type, city and size. The team replies with matching outlets and the licence fee for each.</p></div>
+  {enquiry_form()}
+</div></section>
+<section class="sec band"><div class="wrap">
+  <h2 style="margin-bottom:32px">Other categories</h2>
+  <div class="cats small" id="others"></div>
+</div></section>
+"""
+    js = """
+document.addEventListener('DOMContentLoaded', () => {
+  const $ = id => document.getElementById(id);
+  let key = new URLSearchParams(location.search).get('c'); if (!CAT[key]) key = 'logistics';
+  const c = CAT[key];
+  document.title = c.name + ' at fuel stations — Infinch';
+  $('crumbName').textContent = c.name; $('cName').textContent = c.name; $('cBlurb').textContent = c.blurb; $('cIcon').innerHTML = IF.ICON[c.icon];
+  if (c.img) $('cBg').src = c.img;
+  $('cCount').textContent = c.uses.length + ' business types';
+  $('uses').innerHTML = c.uses.map(u => '<a class="use reveal" href="/format.html?f=' + u[0] + '"><h3>' + IF.esc(u[1]) + '</h3><p>' + IF.esc(u[3]) + '</p><div class="meta"><span>' + IF.esc(u[2]) + '</span>' + (u[5] === 'flame' ? '<span class="tagf">Heat work: approval needed</span>' : '') + IF.ICON.arrow + '</div></a>').join('');
+  $('cGives').innerHTML = c.gives.map(t => '<li>' + IF.esc(t) + '</li>').join('');
+  $('others').innerHTML = CATEGORIES.filter(o => o.key !== key).map(o => '<a class="cat-mini" href="/category.html?c=' + o.key + '"><span class="cat-ic">' + IF.ICON[o.icon] + '</span><b>' + o.name + '</b><span>' + o.uses.length + ' types</span></a>').join('');
+  const sel = document.querySelector('select[name="format"]'); if (sel) sel.value = c.uses[0][1];
+  IF.reveal();
+});"""
+    write("category.html", head("Business categories — Infinch", "Business categories that fit at fuel stations: logistics, EV, food, retail, offices, personal and vehicle services, health and advertising.") + body + footer("", js))
 
 
 # ---------------------------------------------------------------- DEALERS
@@ -546,22 +609,22 @@ def dealers():
     body = f"""{header('dealers')}
 <section class="page-hero"><img class="bgimg" src="/zone-2.jpg" alt=""><div class="wrap">
   <p class="crumb"><a href="/">Home</a><span>/</span><span>For dealers</span></p>
-  <h1>Earn rent from the land your fuel station isn't using</h1>
-  <p class="lede">Tell us how much open or built-up area you have. Infinch works out the rent from your oil company's rate card, finds a business and handles the paperwork. You invest nothing.</p>
+  <h1>Earn a monthly licence fee from land your fuel station isn't using</h1>
+  <p class="lede">Tell us how much open or built-up area you have. Infinch works out the licence fee from your oil company's rate card, finds a verified business and handles the paperwork. You invest nothing.</p>
   <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:28px"><a class="btn btn-amber" href="#form">Submit my fuel station {ICON['arrow']}</a><a class="btn btn-wa" href="{WA}Hello%20Infinch%2C%20I%20want%20to%20list%20my%20fuel%20station." target="_blank" rel="noopener">{ICON['wa']} WhatsApp</a></div>
 </div></section>
 <section class="sec"><div class="wrap">
-  <div class="sec-head"><div><span class="kicker">How listing works</span><h2>Four steps to monthly rent</h2></div></div>
+  <div class="sec-head"><div><span class="kicker">How listing works</span><h2>Four steps to a monthly licence fee</h2></div></div>
   <ol class="steps">
     <li class="reveal"><h3>Share details</h3><p>Fill the form with your outlet and the area you can offer.</p></li>
     <li class="reveal"><h3>Get verified</h3><p>The team checks the details and collects photos of the space on WhatsApp.</p></li>
-    <li class="reveal"><h3>Go live</h3><p>Your outlet appears on the map with its rent, worked out by policy.</p></li>
-    <li class="reveal"><h3>Earn monthly</h3><p>When a business books, rent reaches you every billing cycle.</p></li>
+    <li class="reveal"><h3>Go live</h3><p>Your outlet appears on the map with its licence fee, worked out by policy.</p></li>
+    <li class="reveal"><h3>Earn monthly</h3><p>When a verified business books, your share reaches you every billing cycle.</p></li>
   </ol>
 </div></section>
 <section class="sec band"><div class="wrap values">
-  <div class="reveal"><span class="ic">{ICON['rupee']}</span><h3>Policy-based rent</h3><p>Rates come from your oil company's commercial-space rate card, so nobody haggles.</p></div>
-  <div class="reveal"><span class="ic">{ICON['shield']}</span><h3>Safe placement</h3><p>Every business is placed away from the dispensing area and follows the applicable norms.</p></div>
+  <div class="reveal"><span class="ic">{ICON['rupee']}</span><h3>Policy-based licence fee</h3><p>Rates come from your oil company's commercial-space rate card, so nobody haggles.</p></div>
+  <div class="reveal"><span class="ic">{ICON['shield']}</span><h3>Safe placement</h3><p>Every business is verified and placed outside the hazardous area, as per the Petroleum Rules, 2002 and PESO norms.</p></div>
   <div class="reveal"><span class="ic">{ICON['grid']}</span><h3>You stay in control</h3><p>You choose which area to offer, and nothing goes live without your confirmation.</p></div>
 </div></section>
 <section class="sec" id="form" style="scroll-margin-top:80px"><div class="wrap" style="max-width:920px">
@@ -588,7 +651,7 @@ def dealers():
   <p class="muted" style="margin-top:18px">Already listed and received an upload link from Infinch? Open that link to add photos and area for your outlet.</p>
 </div></section>
 """
-    write("list-your-space.html", head("List your fuel station — Infinch", "Fuel station dealers: list idle space on Infinch and earn monthly rent worked out from your oil company's rate card. Zero investment.") + body + footer())
+    write("list-your-space.html", head("List your fuel station — Infinch", "Fuel station dealers: list idle land on Infinch and earn a monthly licence fee worked out from your oil company's rate card. Zero investment.") + body + footer())
 
 
 # ---------------------------------------------------------------- ABOUT
@@ -610,7 +673,7 @@ def about():
 <section class="sec band"><div class="wrap">
   <div class="sec-head"><div><span class="kicker">What we stand for</span><h2>How Infinch works</h2></div></div>
   <div class="values">
-    <div class="reveal"><span class="ic">{ICON['rupee']}</span><h3>Fair, fixed rent</h3><p>Every rent follows the oil company's commercial-space rate card. Businesses see the final rate; nobody negotiates in the dark.</p></div>
+    <div class="reveal"><span class="ic">{ICON['rupee']}</span><h3>Fair, fixed licence fees</h3><p>Every licence fee follows the oil company's commercial-space rate card. Businesses see the final rate; nobody negotiates in the dark.</p></div>
     <div class="reveal"><span class="ic">{ICON['shield']}</span><h3>Verified outlets</h3><p>Areas and photos are checked before a listing goes live, and photos are approved one by one.</p></div>
     <div class="reveal"><span class="ic">{ICON['grid']}</span><h3>Zero capex for dealers</h3><p>Dealers invest nothing. Businesses bring their setup; Infinch handles discovery, terms and billing.</p></div>
   </div>
@@ -620,7 +683,7 @@ def about():
   <div class="actions"><a class="btn btn-amber" href="/spaces.html">Find space {ICON['arrow']}</a><a class="btn btn-ghost" href="/list-your-space.html">List your fuel station</a></div>
 </div></div></section>
 """
-    write("about.html", head("About Infinch — Business space at fuel stations", "Infinch turns idle land at India's fuel stations into ready business locations, with rent fixed by oil company policy.") + body + footer())
+    write("about.html", head("About Infinch — Business space at fuel stations", "Infinch turns idle land at India's fuel stations into ready business locations, with licence fees fixed by oil company policy.") + body + footer())
 
 
 # ---------------------------------------------------------------- CONTACT
@@ -659,14 +722,14 @@ def legal(fname, title_txt, intro, sections):
 def legal_pages():
     legal("terms.html", "Terms", "The terms for using infinch.com and enquiring about space through it.", [
         ("What Infinch is", ["Infinch is an independent listing and discovery platform for commercial space at fuel retail outlets. Infinch is not the oil company and does not own the outlets listed."]),
-        ("Listings and rent", ["Area, rent and other figures shown are indicative and follow the respective oil company's commercial-space policy. Final terms are confirmed in the lease agreement signed with the oil company and, where applicable, the dealer.", "Rents are shown excluding GST unless stated otherwise."]),
-        ("Booking fee", ["A one-time booking fee of ₹1,000 applies when you book a space. The full terms of the booking are shown before you pay."]),
+        ("Listings and licence fees", ["Area, licence fee and other figures shown are indicative and follow the respective oil company's commercial-space policy. Final terms are confirmed in the licence agreement signed with the oil company and, where applicable, the dealer.", "Licence fees are shown excluding GST unless stated otherwise."]),
+        ("Booking and verification", ["A one-time booking fee of ₹1,000 reserves a space once Infinch accepts the request. The full terms of the booking are shown before you pay.", "Before you set up, the Infinch team and the oil company verify your identity, business documents and the activity you plan to run. You may start only after this verification is cleared and the licence agreement is signed.", "You may run only the business stated in your booking. Any change needs fresh approval."]),
         ("Use of the site", ["Do not submit false information, and do not use the site to collect information about dealers or other users. Infinch may remove listings or enquiries that break these terms."]),
-        ("Safety", ["Every business placed at an outlet must follow the safety norms that apply to fuel stations, including distances from the dispensing area."]),
+        ("Safety and statutory compliance", ["Every business must follow the Petroleum Rules, 2002, the norms of the Petroleum and Explosives Safety Organisation (PESO) and the oil company's safety rules.", "No open flame, smoking, welding or heat sources inside the hazardous area around dispensers, tank fill points and vents. Cooking or heat-based work is allowed only outside this area and with the oil company's written approval.", "No storage of petroleum products, LPG cylinders, fireworks or other hazardous goods without written approval.", "Tank fill points, the decantation area, fire-safety equipment and emergency exits must stay clear at all times.", "Infinch or the oil company may stop any activity that breaks these rules."]),
     ])
     legal("privacy.html", "Privacy", "What Infinch collects when you use the site, and how it is used.", [
         ("What we collect", ["When you send an enquiry we store your name, mobile number, and the details you type, such as company, city and space needed. Dealers who list an outlet also share outlet details and photos."]),
-        ("How we use it", ["Only to reply to your enquiry, match you with outlets, and arrange the lease. We do not sell your details."]),
+        ("How we use it", ["Only to reply to your enquiry, match you with outlets, and arrange the licence. We do not sell your details."]),
         ("Dealer details", ["Infinch does not publish dealers' personal phone numbers. All public contact goes through the Infinch team."]),
         ("Your choices", [f"To see, correct or delete what we hold about you, email {EMAIL} or call {PHONE_TXT}."]),
     ])
@@ -674,7 +737,7 @@ def legal_pages():
 
 # ---------------------------------------------------------------- BOOK
 def book():
-    fopts = "".join(f"<option>{n}</option>" for _, n, _, _ in FORMATS) + "<option>Other</option>"
+    fopts = use_opts("name", other=True)
     body = f"""{header('spaces')}
 <section class="sec" style="padding-top:36px"><div class="wrap">
   <p class="crumb"><a href="/">Home</a><span>/</span><a href="/spaces.html">Find space</a><span>/</span><a id="crumbOutlet" href="/spaces.html">Outlet</a><span>/</span><span>Book</span></p>
@@ -682,7 +745,7 @@ def book():
     <div>
       <span class="kicker">Book this space</span>
       <h1 class="book-h">Tell us about your business</h1>
-      <p class="lede" style="margin-top:12px">Takes two minutes. After you confirm, pay the ₹1,000 booking fee and the space is held for you while the lease is prepared.</p>
+      <p class="lede" style="margin-top:12px">Takes two minutes. After you confirm, pay the ₹1,000 booking fee and the space is reserved for you while verification and the licence are completed.</p>
 
       <form class="book-form" id="bookForm" novalidate>
         <p style="position:absolute;left:-9999px" aria-hidden="true"><label>Leave empty <input name="website" tabindex="-1" autocomplete="off"></label></p>
@@ -713,7 +776,17 @@ def book():
             <div class="partner" id="partner"></div>
           </div>
         </fieldset>
-        <label class="agree"><input type="checkbox" id="agree" required><span>I agree to the <a class="link" href="/terms.html" target="_blank">terms</a>. The lease is signed with the oil company after verification; the booking fee holds the space until then.</span></label>
+        <fieldset class="panel conditions"><legend>4. Booking conditions</legend>
+          <ol>
+            <li><b>Booking.</b> The space is reserved once the booking fee is paid and Infinch accepts your request.</li>
+            <li><b>Verification before you start.</b> On arrival, the Infinch team and the oil company verify your identity, business documents and the activity you plan to run. You may set up only after this verification is cleared and the licence is signed with the oil company.</li>
+            <li><b>Approved activity only.</b> You may run only the business stated in this booking. Any change needs fresh approval.</li>
+            <li><b>Safety and statutory compliance.</b> All work must follow the Petroleum Rules, 2002, PESO norms and the oil company's safety rules. No open flame, smoking, welding or heat sources near dispensers, tank fill points or vents; no storage of petroleum, LPG cylinders, fireworks or other hazardous goods without written approval; tank fill points, the decantation area, fire equipment and exits stay clear at all times.</li>
+            <li><b>Right to stop work.</b> Infinch or the oil company may stop any activity that breaks these conditions.</li>
+          </ol>
+        </fieldset>
+        <label class="agree"><input type="checkbox" id="agree" required><span>I have read the booking conditions and the <a class="link" href="/terms.html" target="_blank">terms</a>, and I agree to them.</span></label>
+        <label class="agree"><input type="checkbox" id="agree2" required><span>I will run only the business stated above and follow the Petroleum Rules, 2002, PESO norms and the oil company's safety rules.</span></label>
         <div class="form-msg" id="bookMsg" role="status" aria-live="polite"></div>
         <button class="btn btn-amber btn-lg" type="submit">Confirm and continue to payment {ICON['arrow']}</button>
       </form>
@@ -724,7 +797,7 @@ def book():
         <p class="lede" style="margin:10px 0 18px">Your booking request is saved. Reference <b class="g" id="refCode"></b>. Keep it for any call or WhatsApp.</p>
         <div class="pay-amt"><span>Booking fee</span><b>₹1,000</b></div>
         <div id="payAction"></div>
-        <p class="muted" style="margin-top:16px">After payment the team calls within one working day to verify your details and prepare the lease.</p>
+        <p class="muted" style="margin-top:16px">After payment the team calls within one working day to schedule your on-site verification. You can set up only after verification is cleared and the licence is signed.</p>
       </div>
     </div>
 
@@ -755,7 +828,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   $('crumbOutlet').textContent = name; $('crumbOutlet').href = $('bsLink').href = '/outlet.html?ro=' + r.ro_code;
   $('bsName').textContent = name; $('bsAddr').textContent = IF.cleanAddr(r.address);
   $('sizeField').value = r.area_sqft; $('sizeField').placeholder = 'Up to ' + IF.fmtNum(r.area_sqft);
-  $('bsList').innerHTML = [['Area on offer', IF.fmtNum(r.area_sqft) + ' sq ft'], ['Monthly rent', IF.inr(r.monthly_fee)], ['Security deposit', IF.inr(r.security_deposit)],
+  $('bsList').innerHTML = [['Area on offer', IF.fmtNum(r.area_sqft) + ' sq ft'], ['Monthly licence fee', IF.inr(r.monthly_fee)], ['Security deposit', IF.inr(r.security_deposit)],
     ['First month', IF.inr(Math.round(r.monthly_fee * 1.25)) + ' incl. onboarding'], ['Booking fee now', '₹1,000']].map(([k, v]) => '<div><dt>' + k + '</dt><dd>' + IF.esc(v) + '</dd></div>').join('');
   try { const ph = await IF.photos(r.ro_code); const o = ph.find(p => p.category === 'OFFER') || ph[0];
     $('bsPh').innerHTML = o ? '<img src="' + IF.esc(IF.photoUrl(o.storage_path)) + '" alt="' + IF.esc(o.caption || name) + '">' : IF.placeholder(r.ro_name, 2);
@@ -782,7 +855,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (!v('name')) return msg('err', 'Enter your name.');
     if (phone.replace(/\\D/g, '').length < 10) return msg('err', 'Enter a 10-digit mobile number.');
     if (!v('duration')) return msg('err', 'Choose how long you need the space.');
-    if (!$('agree').checked) return msg('err', 'Tick the box to agree to the terms.');
+    if (!$('agree').checked || !$('agree2').checked) return msg('err', 'Tick both boxes to accept the booking conditions and safety rules.');
     const ref = 'INF-' + r.ro_code + '-' + Math.random().toString(36).slice(2, 7).toUpperCase();
     const covered = v('space_need') === 'Covered structure';
     const row = { kind: 'booking', name: v('name'), phone, email: v('email'), company: v('company'), ro_code: r.ro_code, city: r.district,
@@ -805,4 +878,4 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 
 if __name__ == "__main__":
-    home(); spaces(); outlet(); fmt_page(); dealers(); about(); contact(); legal_pages(); book()
+    home(); spaces(); outlet(); fmt_page(); category(); dealers(); about(); contact(); legal_pages(); book()

@@ -27,6 +27,15 @@
     ev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V5a2 2 0 012-2h6a2 2 0 012 2v16M3 21h14M15 9h2a2 2 0 012 2v5a1 1 0 002 0V8l-3-3"/><path d="M10.5 7l-2 4h3l-2 4"/></svg>',
     swap: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M10 2h4M12.5 8l-2 4h3l-2 4"/></svg>',
     clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    box: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8M7.5 5.5l9 5"/></svg>',
+    bolt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M10 2h4M12.5 8l-2.5 4.5h4L11.5 17"/></svg>',
+    cup: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13v5a6 6 0 01-6 6h-1a6 6 0 01-6-6z"/><path d="M17 11h1.5a2.5 2.5 0 010 5H17M8 2.5c-1 1.2 1 2.3 0 3.5M12 2.5c-1 1.2 1 2.3 0 3.5"/></svg>',
+    bag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg>',
+    brief: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2M3 13h18"/></svg>',
+    scissors: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="7" r="3"/><circle cx="6" cy="17" r="3"/><path d="M8.5 8.5L20 19M8.5 15.5L20 5"/></svg>',
+    car: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17H3v-5l2-5h14l2 5v5h-2"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/><path d="M9.5 17h5M3 12h18"/></svg>',
+    plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>',
+    screen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>',
     cctv: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l13 5-2 4L3 11zM16 12l3 1M19 9v8M14 16l-1 4H5"/></svg>'
   };
 
@@ -75,7 +84,7 @@
       <div class="ph">${img}<div class="badges">${b.join("")}</div></div>
       <div class="body"><h3>${esc(title(r.ro_name))}</h3>
         <div class="addr">${esc(cleanAddr(r.address))}</div>
-        <div class="row"><div class="rent"><span>Rent from</span><b class="num">${inr(r.monthly_fee)}<small style="font-size:.6em;color:var(--fog)">/mo</small></b></div>
+        <div class="row"><div class="rent"><span>Licence fee</span><b class="num">${inr(r.monthly_fee)}<small style="font-size:.6em;color:var(--fog)">/mo</small></b></div>
         <div class="area"><span>${esc(r.district)}</span><b class="num">${fmtNum(r.area_sqft)} sq ft</b></div></div>
       </div></a>`;
   }
@@ -174,7 +183,7 @@
       const cls = r.cover_photo ? "ph" : (r.ev_charger_existing || r.battery_swap_feasible) ? "ev" : "";
       const s = cls === "ph" ? 20 : 16;
       const mk = L.marker([+r.latitude, +r.longitude], { icon: L.divIcon({ className: "", html: `<div class="pin ${cls}"></div>`, iconSize: [s, s], iconAnchor: [s / 2, s / 2] }) }).addTo(m);
-      mk.bindPopup(`<b>${esc(title(r.ro_name))}</b>${esc(r.district)} · ${fmtNum(r.area_sqft)} sq ft<br><span class="g">${inr(r.monthly_fee)}/month</span><br><a class="go" href="/outlet.html?ro=${r.ro_code}">View outlet →</a>`);
+      mk.bindPopup(`<b>${esc(title(r.ro_name))}</b>${esc(r.district)} · ${fmtNum(r.area_sqft)} sq ft<br><span class="g">${inr(r.monthly_fee)}/month licence fee</span><br><a class="go" href="/outlet.html?ro=${r.ro_code}">View outlet →</a>`);
       pts.push([+r.latitude, +r.longitude]); markers[r.ro_code] = mk;
     });
     if (opts && opts.center) m.setView(opts.center, opts.zoom || 13);
@@ -229,7 +238,14 @@
     return n => { show(n); lb.classList.add("on"); document.body.style.overflow = "hidden"; };
   }
 
-  window.IF = { esc, inr, fmtNum, title, cleanAddr, photoUrl, smallUrl, waLink, roadType, ICON, placeholder, listings, photos, card, reveal, countUp, slider, rail, map, form, lightbox };
+  // outlets where a use fits (size rule) and priority (EV / swap ready first)
+  function fits(r, key) { const f = window.FORMATS[key]; return !f || r.area_sqft >= (f.min || 0); }
+  function priority(r, key) { return key === 'battery-swap' || key === 'swap-station' ? r.battery_swap_feasible : key === 'ev-charging' ? r.ev_charger_existing : false; }
+  function useOptions(selected) {
+    return window.CATEGORIES.map(c => '<optgroup label="' + esc(c.name) + '">' + c.uses.map(u => '<option value="' + u[0] + '"' + (u[0] === selected ? ' selected' : '') + '>' + esc(u[1]) + '</option>').join('') + '</optgroup>').join('');
+  }
+
+  window.IF = { fits, priority, useOptions, esc, inr, fmtNum, title, cleanAddr, photoUrl, smallUrl, waLink, roadType, ICON, placeholder, listings, photos, card, reveal, countUp, slider, rail, map, form, lightbox };
 
   document.addEventListener("DOMContentLoaded", () => {
     initHeader(); reveal();

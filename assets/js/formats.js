@@ -1,67 +1,116 @@
-// Infinch space types. Edit text here and every page updates.
-window.FORMATS = {
-  "dark-store": {
-    name: "Dark store", img: "/assets/img/f-darkstore.jpg", size: "500–3,000 sq ft", tag: "Most asked",
-    short: "Quick-commerce stock room a few minutes from homes.",
-    summary: "A small warehouse for quick-commerce orders on a main road, close enough to homes for 10-minute delivery.",
-    suits: "Quick-commerce and grocery apps",
-    gives: ["Road-facing plot with room for delivery bikes", "Power and water connection on site", "Staff present round the clock, lit forecourt at night", "Toilet and drinking water for riders"],
-    users: ["Grocery and quick-commerce apps", "Pharmacy delivery", "Local supermarket chains"]
-  },
-  "logistics-hub": {
-    name: "Logistics hub", img: "/assets/img/f-logistics.jpg", size: "1,000 sq ft and above",
-    short: "Sort and dispatch parcels with truck access.",
-    summary: "Space to sort, stage and dispatch parcels, with easy truck access from the highway.",
-    suits: "E-commerce and courier networks",
-    gives: ["Wide entry and exit for vans and trucks", "Open area for loading and unloading", "Someone on site day and night", "Highway and main-road frontage"],
-    users: ["Courier and parcel companies", "E-commerce last-mile partners", "Regional distributors"]
-  },
-  "battery-swap": {
-    name: "Battery swap slot", img: null, size: "1–6 cabinets per outlet", tag: "New", isNew: true,
-    short: "Power and cover for e-bike swap cabinets.",
-    summary: "A covered spot with a power point where e-bike riders swap a flat battery for a charged one in under a minute. One outlet can host several operators side by side.",
-    suits: "Battery-swap and EV rental operators",
-    gives: ["Power connection for each cabinet", "Canopy cover and CCTV", "Delivery riders already stop at fuel stations", "Cabinets placed away from the fuel dispensing area as per norms"],
-    users: ["Battery-swap networks", "EV scooter rental fleets", "Delivery fleet operators"]
-  },
-  "ev-charging": {
-    name: "EV charging bay", img: "/assets/img/f-ev.jpg", size: "2–10 bays",
-    short: "Chargers for cars, autos and fleets.",
-    summary: "Charging points for cars, autos and fleet vehicles at stops drivers already know and trust.",
-    suits: "Charge-point operators",
-    gives: ["Parking bays beside the forecourt", "Support for a power-load upgrade", "Waiting area, toilets and refreshments nearby", "Visibility on main roads and highways"],
-    users: ["EV charge-point companies", "Cab and auto fleets", "Car makers' charging networks"]
-  },
-  "fleet-parking": {
-    name: "Fleet parking", img: "/assets/img/f-parking.jpg", size: "Open land, per vehicle",
-    short: "Guarded overnight parking for trucks and buses.",
-    summary: "Secure overnight parking for trucks, buses and delivery vehicles.",
-    suits: "Transporters and fleet owners",
-    gives: ["Open land with a guarded entry", "Fuel and air on the same site", "Lighting through the night", "Rest facilities for drivers"],
-    users: ["Truck and bus operators", "School and staff transport", "Delivery van fleets"]
-  },
-  "parcel-pickup": {
-    name: "Parcel pickup point", img: "/assets/img/f-pickup.jpg", size: "50–200 sq ft",
-    short: "Lockers where customers collect orders.",
-    summary: "A locker bank or counter where customers collect and return online orders.",
-    suits: "E-commerce and courier companies",
-    gives: ["Open long hours, every day", "Easy parking for a quick stop", "Staff on hand for handovers", "Well-known local landmark"],
-    users: ["Online marketplaces", "Courier companies", "Smart-locker operators"]
-  },
-  "retail-kiosk": {
-    name: "Retail kiosk", img: "/assets/img/f-retail.jpg", size: "100–500 sq ft",
-    short: "A counter facing every customer who refuels.",
-    summary: "A shop-in-shop counter or small store facing the customers who stop to refuel.",
-    suits: "Brands and local retailers",
-    gives: ["Steady daily footfall from refuelling customers", "Power and lighting", "Road-facing visibility", "Short setup time"],
-    users: ["Electronics and mobile accessory brands", "Food and beverage outlets", "Pharmacies and daily-needs stores"]
-  },
-  "quick-service": {
-    name: "Quick service hub", img: "/assets/img/f-service.jpg", size: "Covered bay",
-    short: "Tyres, batteries, car wash, small repairs.",
-    summary: "Tyre, battery, car wash and small repair services where vehicles already stop.",
-    suits: "Vehicle service businesses",
-    gives: ["Covered or open bay beside the forecourt", "Water and power connection", "Vehicles pass all day", "Air and fuel on the same site"],
-    users: ["Tyre and battery dealers", "Car wash and detailing", "Two-wheeler service centres"]
-  }
-};
+// Infinch business categories and uses. Edit here and every page updates.
+// use: [key, name, typical size, one-line description, minimum outlet area (sq ft), flags]
+// flags: "flame" = cooking or heat, allowed only outside the hazardous area as per PESO rules
+window.CATEGORIES = [
+  { key: "logistics", name: "Logistics & Warehousing", icon: "box", img: "/assets/img/f-logistics.jpg",
+    blurb: "Storage, fulfilment and last-mile delivery from road-side sites with truck access.",
+    gives: ["Wide entry and exit for vans and trucks", "Open paved land for loading and staging", "Round-the-clock staffed premises", "Highway and main-road frontage"],
+    uses: [
+      ["warehousing", "Warehousing", "1,000+ sq ft", "Store stock close to highways and towns.", 1000],
+      ["dark-store", "Dark store", "500–1,000 sq ft", "Quick-commerce fulfilment minutes from homes."],
+      ["logistics-hub", "Logistics hub", "1,000+ sq ft", "Sort, stage and dispatch parcels with truck access.", 1000],
+      ["cross-dock", "Cross-dock & transit point", "1,000+ sq ft", "Move goods between vehicles without long storage.", 1000],
+      ["parcel-pickup", "Parcel pickup point", "50–200 sq ft", "A staffed counter to collect and return orders."],
+      ["parcel-lockers", "Smart parcel lockers", "20–60 sq ft", "Self-service lockers open round the clock."],
+      ["fleet-parking", "Truck & fleet parking", "1,000+ sq ft", "Guarded parking for trucks, buses and vans.", 1000]
+    ] },
+  { key: "ev", name: "EV & Clean Mobility", icon: "bolt", img: "/assets/img/f-ev.jpg",
+    blurb: "Charging and battery swapping where riders and drivers already stop.",
+    gives: ["Dedicated power supply with room for a load upgrade", "Canopy cover and CCTV", "Delivery riders already stop at fuel stations", "Equipment sited away from the dispensing area as per norms"],
+    uses: [
+      ["ev-charging", "EV charging bay", "2–10 bays", "Fast chargers for cars, autos and fleets."],
+      ["battery-swap", "Battery swap cabinet", "10–30 sq ft per cabinet", "Compact cabinets where e-bike riders swap batteries in a minute."],
+      ["swap-station", "Battery swap station", "100–300 sq ft", "A larger swap point for e-rickshaw and delivery fleets."],
+      ["ev-rental", "E-bike rental & service point", "100–300 sq ft", "Rent, park and service electric two-wheelers."]
+    ] },
+  { key: "food", name: "Food & Beverage", icon: "cup", img: "/assets/img/f-retail.jpg",
+    blurb: "Feed the steady stream of travellers, drivers and locals who stop every day.",
+    gives: ["Steady footfall from refuelling customers", "Drinking water and restrooms on site", "Parking right at the door", "Visibility from the main road"],
+    uses: [
+      ["cafe", "Café & coffee bar", "150–500 sq ft", "Coffee, tea and light bites for people on the move."],
+      ["tea-snacks", "Tea & snack counter", "50–150 sq ft", "A quick counter for tea, coffee and packaged snacks."],
+      ["qsr", "Quick-service restaurant", "300–1,000 sq ft", "Branded fast food with seating or takeaway.", 0, "flame"],
+      ["dhaba", "Highway dhaba", "500–1,000 sq ft", "A sit-down meal stop for drivers and families.", 500, "flame"],
+      ["bakery", "Bakery & sweet shop", "150–500 sq ft", "Fresh bakes, sweets and gift boxes."],
+      ["dessert", "Ice-cream & dessert parlour", "100–300 sq ft", "Ice-cream, shakes and desserts."],
+      ["juice-bar", "Juice & beverage bar", "50–200 sq ft", "Fresh juices, shakes and cold drinks."],
+      ["cloud-kitchen", "Cloud kitchen", "300–1,000 sq ft", "A delivery-only kitchen close to customers.", 300, "flame"]
+    ] },
+  { key: "retail", name: "Retail", icon: "bag", img: "/assets/img/f-retail.jpg",
+    blurb: "Shops and counters that face every customer who pulls in.",
+    gives: ["Daily footfall without spending on marketing", "Dedicated power supply and lighting", "Road-facing visibility", "Short setup time on ready land"],
+    uses: [
+      ["convenience-store", "Convenience store", "300–1,000 sq ft", "Daily needs, snacks and travel essentials."],
+      ["retail-kiosk", "Retail kiosk", "100–500 sq ft", "A shop-in-shop counter for any brand."],
+      ["pharmacy", "Pharmacy", "150–400 sq ft", "Medicines and health products, open long hours."],
+      ["mobile-store", "Mobile & electronics store", "100–400 sq ft", "Phones, accessories, chargers and repairs."],
+      ["agri-store", "Agri-input store", "200–750 sq ft", "Seeds, fertiliser and farm tools for villages."],
+      ["dairy-booth", "Dairy & milk booth", "50–150 sq ft", "Milk, curd and dairy products from a trusted brand."],
+      ["fresh-produce", "Fruit & vegetable kiosk", "100–300 sq ft", "Fresh produce for evening shoppers."],
+      ["florist", "Florist & gift store", "100–300 sq ft", "Flowers, gifts and greeting cards."],
+      ["brand-display", "Brand display & sampling", "50–300 sq ft", "Show, demo and sample new products."]
+    ] },
+  { key: "office", name: "Office & Business Services", icon: "brief", img: "/assets/img/f-forecourt.jpg",
+    blurb: "A professional address on the main road, easy for staff and customers to find.",
+    gives: ["Well-known local landmark that customers can find", "Parking for staff and visitors", "Dedicated power supply", "Staffed and monitored premises after hours"],
+    uses: [
+      ["site-office", "Site office", "100–500 sq ft", "A compact base for field teams and projects."],
+      ["branch-office", "Branch office", "300–1,000 sq ft", "A regional office in towns and on highways."],
+      ["sales-service", "Sales & service point", "100–300 sq ft", "Sales desk for SIM, DTH, broadband and similar."],
+      ["finance-desk", "Insurance & finance desk", "100–300 sq ft", "Insurance, loans and investment services."],
+      ["training-desk", "Recruitment & training desk", "200–750 sq ft", "Hiring drives and skill training."],
+      ["realty-office", "Real-estate site office", "100–500 sq ft", "A sales office near the project site."],
+      ["coworking", "Co-working cabin", "100–300 sq ft", "Shared desks for freelancers and small teams."]
+    ] },
+  { key: "personal", name: "Personal Services", icon: "scissors", img: "/assets/img/f-pickup.jpg",
+    blurb: "Everyday services people prefer to finish while they are out.",
+    gives: ["Steady footfall all day", "Water and restrooms on site", "Parking at the door", "Lit and staffed until late"],
+    uses: [
+      ["grooming", "Grooming studio", "100–300 sq ft", "A barber and salon for quick, quality grooming."],
+      ["laundry", "Laundry & ironing point", "50–200 sq ft", "Drop-off laundry, dry-cleaning and ironing."],
+      ["tailoring", "Tailoring studio", "50–150 sq ft", "Alterations and stitching while you wait."],
+      ["photo-studio", "Photo & print studio", "100–300 sq ft", "Passport photos, printing and photocopies."],
+      ["repair-counter", "Key, shoe & watch repair", "30–100 sq ft", "Small repairs done on the spot."],
+      ["courier-counter", "Courier counter", "50–150 sq ft", "Book and send parcels and documents."]
+    ] },
+  { key: "vehicle", name: "Vehicle Services", icon: "car", img: "/assets/img/f-service.jpg",
+    blurb: "Services drivers need, at the place their vehicle already stops.",
+    gives: ["Vehicles pass all day", "Water, air and dedicated power supply", "Open or covered bay beside the forecourt", "Easy entry and exit"],
+    uses: [
+      ["quick-service", "Quick service hub", "Covered bay", "Fast checks, top-ups and small repairs."],
+      ["tyre-service", "Tyre & puncture service", "100–300 sq ft", "Tyre sales, puncture repair and alignment."],
+      ["battery-service", "Vehicle battery sales & service", "100–200 sq ft", "Batteries for cars, bikes and trucks."],
+      ["car-wash", "Car wash & detailing", "300–1,000 sq ft", "Washing, polishing and interior cleaning.", 300],
+      ["two-wheeler-service", "Two-wheeler service", "200–500 sq ft", "Servicing and repairs for bikes and scooters."],
+      ["lube-bay", "Lube & oil-change bay", "200–500 sq ft", "Quick oil and filter changes."],
+      ["puc-centre", "Pollution check (PUC) centre", "50–150 sq ft", "Emission tests and PUC certificates."],
+      ["fastag-accessories", "FASTag & accessories counter", "50–200 sq ft", "FASTag, car accessories and fitments."],
+      ["driving-school", "Driving school office", "100–300 sq ft", "Admissions desk and practice-car base."]
+    ] },
+  { key: "health", name: "Health & Public Services", icon: "plus", img: "/assets/img/f-forecourt.jpg",
+    blurb: "Essential services closer to towns and villages.",
+    gives: ["Known landmark that people trust", "Open long hours", "Parking and restrooms", "Dedicated power supply"],
+    uses: [
+      ["clinic", "Clinic & first aid", "150–500 sq ft", "A doctor's chamber or first-aid point on the highway."],
+      ["sample-collection", "Diagnostic sample collection", "50–200 sq ft", "Blood and lab sample collection for nearby labs."],
+      ["csc-centre", "Citizen service centre", "100–300 sq ft", "CSC, Aadhaar, e-Mitra and government services."],
+      ["bank-point", "Banking correspondent & ATM", "50–200 sq ft", "Cash, deposits and banking in villages."]
+    ] },
+  { key: "media", name: "Advertising & Utilities", icon: "screen", img: "/assets/img/f-carwash.jpg",
+    blurb: "Earn from visibility and small footprints, no shop needed.",
+    gives: ["High visibility from the main road", "Dedicated power supply", "Monitored premises", "Small footprint, quick installation"],
+    uses: [
+      ["hoarding", "Hoarding & digital screen", "Frontage", "Advertising space facing passing traffic."],
+      ["vending", "Vending machines", "10–30 sq ft", "Snacks, drinks and essentials, self-service."],
+      ["water-atm", "Water ATM", "30–100 sq ft", "Purified drinking water by the litre."],
+      ["telecom-cell", "Telecom small cell", "20–100 sq ft", "Boost mobile coverage on highways and villages."]
+    ] }
+];
+
+// Flat lookup: FORMATS[key] = { name, size, short, min, flame, cat }
+window.FORMATS = {};
+window.CATEGORIES.forEach(c => c.uses.forEach(u => {
+  window.FORMATS[u[0]] = { key: u[0], name: u[1], size: u[2], short: u[3], min: u[4] || 0, flame: u[5] === "flame", cat: c.key };
+}));
+window.CAT = Object.fromEntries(window.CATEGORIES.map(c => [c.key, c]));
+window.USE_COUNT = Object.keys(window.FORMATS).length;
