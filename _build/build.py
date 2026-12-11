@@ -4,7 +4,7 @@ Run: python3 _build/build.py   (writes the .html files into the site root)"""
 import os, html, json
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V = "20261211a"  # bump to refresh browser caches
+V = "20261211b"  # bump to refresh browser caches
 PHONE, PHONE_TXT, EMAIL = "+919910325203", "+91 99103 25203", "hello@infinch.com"
 WA = "https://wa.me/919910325203?text="
 
@@ -232,15 +232,15 @@ def home():
 <section class="sec" id="spotlight"><div class="wrap spot">
   <div class="mosaic reveal">
     <a href="/outlet.html?ro=381989"><img src="/photos/381989/front.jpg" alt="Dada Dani Nath Filling Station at night" loading="lazy"></a>
-    <a href="/outlet.html?ro=381989"><img src="/photos/381989/sales-building-sm.jpg" alt="Sales building" loading="lazy"></a>
-    <a href="/outlet.html?ro=381989"><img src="/photos/381989/toilet-sm.jpg" alt="Restrooms" loading="lazy"><span class="more">+6 photos</span></a>
+    <a href="/outlet.html?ro=381989"><img src="/photos/381989/offer-area-sm.jpg" alt="Offered area marked: 1,000 sq ft" loading="lazy"></a>
+    <a href="/outlet.html?ro=381989"><img src="/photos/381989/toilet-sm.jpg" alt="Restrooms" loading="lazy"><span class="more">+8 photos</span></a>
   </div>
   <div>
     <span class="kicker">Outlet spotlight</span>
     <h2>Dada Dani Nath Filling Station, Jagsi</h2>
-    <p class="lede" style="margin-top:16px">A new IndianOil outlet on SH-11 near Gohana, with a wide paved forecourt, clean restrooms and drinking water.</p>
-    <dl id="spotFacts"><div><dt>Space offered</dt><dd>750 sq ft</dd></div><div><dt>Monthly rent</dt><dd class="g" id="spotRent">—</dd></div><div><dt>Road</dt><dd>SH-11</dd></div><div><dt>District</dt><dd>Sonipat</dd></div></dl>
-    <a class="btn btn-amber" href="/outlet.html?ro=381989">View outlet {ICON['arrow']}</a>
+    <p class="lede" style="margin-top:16px">A new IndianOil outlet on SH-11 near Gohana. The open paved land beside the boundary wall is on offer, with clean restrooms and drinking water on site.</p>
+    <dl id="spotFacts"><div><dt>Space offered</dt><dd id="spotArea">—</dd></div><div><dt>Monthly rent</dt><dd class="g" id="spotRent">—</dd></div><div><dt>Road</dt><dd>SH-11</dd></div><div><dt>District</dt><dd>Sonipat</dd></div></dl>
+    <div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn btn-amber" href="/book.html?ro=381989">Book this space {ICON['arrow']}</a><a class="btn btn-ghost" href="/outlet.html?ro=381989">View outlet</a></div>
   </div>
 </div></section>
 
@@ -326,7 +326,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     IF.countUp(document.getElementById('sOutlets'), rows.length);
     IF.countUp(document.getElementById('sArea'), rows.reduce((a, r) => a + r.area_sqft, 0));
     const min = Math.min(...rows.map(r => r.monthly_fee)); document.getElementById('sFrom').textContent = IF.inr(min);
-    const spot = rows.find(r => r.ro_code === 381989); if (spot) document.getElementById('spotRent').textContent = IF.inr(spot.monthly_fee) + '/mo';
+    const spot = rows.find(r => r.ro_code === 381989); if (spot) { document.getElementById('spotRent').textContent = IF.inr(spot.monthly_fee) + '/mo'; document.getElementById('spotArea').textContent = IF.fmtNum(spot.area_sqft) + ' sq ft'; }
     const order = [...rows].sort((a, b) => (!!b.cover_photo - !!a.cover_photo) || (b.ev_charger_existing + b.battery_swap_feasible - a.ev_charger_existing - a.battery_swap_feasible) || (b.area_sqft - a.area_sqft));
     document.getElementById('railTrack').innerHTML = order.slice(0, 14).map(IF.card).join('');
     IF.rail(document.getElementById('rail'));
@@ -405,7 +405,9 @@ def outlet():
   <div class="o-layout">
     <div>
       <div class="o-title"><span class="kicker" id="oKicker">IndianOil outlet</span><h1 id="oName">Loading…</h1><p class="addr">{ICON['pin']}<span id="oAddr"></span></p><div class="o-badges" id="oBadges"></div></div>
-      <div class="o-block"><h2>Space on offer</h2><div class="facts" id="oFacts"></div></div>
+      <div class="o-block"><h2>Space on offer</h2>
+        <figure class="offer-fig" id="offerFig" hidden><button type="button" id="offerBtn"><img id="offerImg" alt="Offered area marked on the outlet photo"></button><figcaption id="offerCap"></figcaption></figure>
+        <div class="facts" id="oFacts"></div></div>
       <div class="o-block"><h2>Already on site</h2><div class="amen" id="oAmen"></div></div>
       <div class="o-block"><h2>What you can run here</h2><div class="uses" id="oUses"></div></div>
       <div class="o-block"><h2>Location</h2><div class="omap"><div id="omap"></div></div><p style="margin-top:12px"><a class="link" id="gmaps" target="_blank" rel="noopener">Open in Google Maps {ICON['arrow']}</a></p></div>
@@ -418,10 +420,11 @@ def outlet():
       <div class="big num" id="pRent">—</div>
       <div class="per" id="pRate"></div>
       <dl id="pList"></dl>
-      <a class="btn btn-amber" href="#enquire">Enquire about this space</a>
+      <a class="btn btn-amber" id="pBook" href="/book.html">Book this space {ICON['arrow']}</a>
+      <a class="btn btn-ghost" href="#enquire">Ask a question first</a>
       <a class="btn btn-wa" id="pWa" target="_blank" rel="noopener">{ICON['wa']} WhatsApp the team</a>
       <a class="btn btn-ghost" href="tel:{PHONE}">{ICON['phone']} Call {PHONE_TXT}</a>
-      <p class="note">Rent as per the oil company's commercial-space policy, excluding GST. A one-time ₹1,000 booking fee applies when you book.</p>
+      <p class="note">Rent as per the oil company's commercial-space policy, excluding GST. Book with a one-time ₹1,000 booking fee; the lease is signed with the oil company after verification.</p>
     </aside>
   </div>
 </div></section>
@@ -441,7 +444,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.title = name + ', ' + r.district + ' — space on lease | Infinch';
   $('crumbName').textContent = name; $('oName').textContent = name; $('oAddr').textContent = IF.cleanAddr(r.address) + (r.pin_code ? ' – ' + r.pin_code : '');
   $('oKicker').textContent = 'IndianOil outlet · ' + r.district;
-  $('roField').value = r.ro_code;
+  $('roField').value = r.ro_code; $('pBook').href = '/book.html?ro=' + r.ro_code;
   const b = [];
   b.push('<span class="badge hw">' + IF.roadType(r.area_sqft) + '</span>');
   if (r.ev_charger_existing) b.push('<span class="badge ev">EV charger on site</span>');
@@ -475,6 +478,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     g.innerHTML = items.slice(0, 5).map((it, i) => '<button type="button" data-i="' + i + '"><img src="' + IF.esc(i === 0 ? it.src : IF.smallUrl(it.src)) + '" alt="' + IF.esc(it.cap) + '"><span class="cap">' + IF.esc(it.cap) + '</span>' + (i === 4 && items.length > 5 ? '<span class="more">+' + (items.length - 5) + ' photos</span>' : '') + '</button>').join('');
     if (items.length < 5) g.className = 'gallery single', g.innerHTML = g.innerHTML.split('</button>')[0] + '</button>';
     g.querySelectorAll('button').forEach(bt => bt.onclick = () => open(+bt.dataset.i));
+    const oi = ph.findIndex(p => p.category === 'OFFER');
+    if (oi >= 0) { $('offerFig').hidden = false; $('offerImg').src = items[oi].src; $('offerCap').textContent = items[oi].cap; $('offerBtn').onclick = () => open(oi); }
   }
   // nearby
   const d = x => Math.hypot(x.latitude - r.latitude, (x.longitude - r.longitude) * Math.cos(r.latitude * Math.PI / 180));
@@ -680,5 +685,137 @@ def legal_pages():
     ])
 
 
+# ---------------------------------------------------------------- BOOK
+def book():
+    fopts = "".join(f"<option>{n}</option>" for _, n, _, _ in FORMATS) + "<option>Other</option>"
+    body = f"""{header('spaces')}
+<section class="sec" style="padding-top:36px"><div class="wrap">
+  <p class="crumb"><a href="/">Home</a><span>/</span><a href="/spaces.html">Find space</a><span>/</span><a id="crumbOutlet" href="/spaces.html">Outlet</a><span>/</span><span>Book</span></p>
+  <div class="book-layout">
+    <div>
+      <span class="kicker">Book this space</span>
+      <h1 class="book-h">Tell us about your business</h1>
+      <p class="lede" style="margin-top:12px">Takes two minutes. After you confirm, pay the ₹1,000 booking fee and the space is held for you while the lease is prepared.</p>
+
+      <form class="book-form" id="bookForm" novalidate>
+        <p style="position:absolute;left:-9999px" aria-hidden="true"><label>Leave empty <input name="website" tabindex="-1" autocomplete="off"></label></p>
+        <fieldset class="panel form-grid"><legend>1. Your details</legend>
+          <label class="fld">Your name<input name="name" required autocomplete="name"></label>
+          <label class="fld">Mobile<input name="phone" type="tel" required autocomplete="tel" inputmode="tel" placeholder="10-digit mobile"></label>
+          <label class="fld">Email<input name="email" type="email" autocomplete="email" placeholder="For the booking receipt"></label>
+          <label class="fld">Company or shop name<input name="company" autocomplete="organization"></label>
+        </fieldset>
+        <fieldset class="panel form-grid"><legend>2. Your work</legend>
+          <label class="fld">What will you run here?<select name="business_type" required>{fopts}</select></label>
+          <label class="fld">How long do you need it?<select name="duration" required><option value="">Choose</option><option>1–3 months</option><option>3–6 months</option><option>6–11 months</option><option>1–3 years</option><option>3–5 years</option></select></label>
+          <label class="fld">Start from<input name="start_date" type="date"></label>
+          <label class="fld">Area you need (sq ft)<input name="size" inputmode="numeric" id="sizeField"></label>
+          <label class="fld full">Describe the work<textarea name="message" placeholder="e.g. Grocery dark store with 6 delivery bikes, open 7 am to 11 pm"></textarea></label>
+        </fieldset>
+        <fieldset class="panel"><legend>3. Space you need</legend>
+          <div class="choice">
+            <label class="opt"><input type="radio" name="space_need" value="Open space" checked><span><b>Open space</b><small>Available at this outlet. You place your own setup on the marked land.</small></span></label>
+            <label class="opt"><input type="radio" name="space_need" value="Covered structure"><span><b>Covered structure</b><small>A portacabin or container on the land, for a closed shop or store room.</small></span></label>
+          </div>
+          <div class="covered" id="covered" hidden>
+            <p class="muted" style="margin:18px 0 12px">Infinch offers the open land. For a covered structure, choose how you want it:</p>
+            <div class="choice">
+              <label class="opt"><input type="radio" name="structure_route" value="Arrange myself" checked><span><b>I will arrange it myself</b><small>Bring your own portacabin or container. The team shares placement rules.</small></span></label>
+              <label class="opt"><input type="radio" name="structure_route" value="Connect me to a structure maker"><span><b>Connect me to a structure maker</b><small>Portacabin and container fabricators who build and install on site.</small></span></label>
+            </div>
+            <div class="partner" id="partner"></div>
+          </div>
+        </fieldset>
+        <label class="agree"><input type="checkbox" id="agree" required><span>I agree to the <a class="link" href="/terms.html" target="_blank">terms</a>. The lease is signed with the oil company after verification; the booking fee holds the space until then.</span></label>
+        <div class="form-msg" id="bookMsg" role="status" aria-live="polite"></div>
+        <button class="btn btn-amber btn-lg" type="submit">Confirm and continue to payment {ICON['arrow']}</button>
+      </form>
+
+      <div class="panel pay" id="pay" hidden>
+        <span class="kicker">Step 2 of 2</span>
+        <h2>Pay the booking fee</h2>
+        <p class="lede" style="margin:10px 0 18px">Your booking request is saved. Reference <b class="g" id="refCode"></b>. Keep it for any call or WhatsApp.</p>
+        <div class="pay-amt"><span>Booking fee</span><b>₹1,000</b></div>
+        <div id="payAction"></div>
+        <p class="muted" style="margin-top:16px">After payment the team calls within one working day to verify your details and prepare the lease.</p>
+      </div>
+    </div>
+
+    <aside class="book-side">
+      <div class="bs-card">
+        <div class="bs-ph" id="bsPh"></div>
+        <div class="bs-body">
+          <h3 id="bsName">Loading…</h3>
+          <p class="muted" id="bsAddr"></p>
+          <dl id="bsList"></dl>
+          <a class="link" id="bsLink" href="/spaces.html">View outlet details {ICON['arrow']}</a>
+        </div>
+      </div>
+      <div class="bs-help"><b>Questions before booking?</b><a href="tel:{PHONE}">{ICON['phone']} {PHONE_TXT}</a><a id="bsWa" href="{WA}Hello%20Infinch" target="_blank" rel="noopener">{ICON['wa']} WhatsApp the team</a></div>
+    </aside>
+  </div>
+</div></section>
+"""
+    js = """
+document.addEventListener('DOMContentLoaded', async () => {
+  const $ = id => document.getElementById(id), C = window.INFINCH, ro = +new URLSearchParams(location.search).get('ro');
+  let rows = [];
+  try { rows = await IF.listings(); } catch (e) { $('bsName').textContent = 'Could not load the outlet'; return; }
+  const r = rows.find(x => x.ro_code === ro);
+  if (!r) { $('bsName').textContent = 'Choose an outlet first'; $('bsAddr').innerHTML = '<a class="link" href="/spaces.html">Browse live outlets</a>'; $('bookForm').hidden = true; return; }
+  const name = IF.title(r.ro_name);
+  document.title = 'Book space at ' + name + ' — Infinch';
+  $('crumbOutlet').textContent = name; $('crumbOutlet').href = $('bsLink').href = '/outlet.html?ro=' + r.ro_code;
+  $('bsName').textContent = name; $('bsAddr').textContent = IF.cleanAddr(r.address);
+  $('sizeField').value = r.area_sqft; $('sizeField').placeholder = 'Up to ' + IF.fmtNum(r.area_sqft);
+  $('bsList').innerHTML = [['Area on offer', IF.fmtNum(r.area_sqft) + ' sq ft'], ['Monthly rent', IF.inr(r.monthly_fee)], ['Security deposit', IF.inr(r.security_deposit)],
+    ['First month', IF.inr(Math.round(r.monthly_fee * 1.25)) + ' incl. onboarding'], ['Booking fee now', '₹1,000']].map(([k, v]) => '<div><dt>' + k + '</dt><dd>' + IF.esc(v) + '</dd></div>').join('');
+  try { const ph = await IF.photos(r.ro_code); const o = ph.find(p => p.category === 'OFFER') || ph[0];
+    $('bsPh').innerHTML = o ? '<img src="' + IF.esc(IF.photoUrl(o.storage_path)) + '" alt="' + IF.esc(o.caption || name) + '">' : IF.placeholder(r.ro_name, 2);
+  } catch (e) { $('bsPh').innerHTML = IF.placeholder(r.ro_name, 2); }
+  const wa = t => IF.waLink(t); $('bsWa').href = wa('Hello Infinch, I want to book space at ' + name + ' (code ' + r.ro_code + ').');
+  // covered structure options
+  const P = C.STRUCTURE_PARTNER || {};
+  const partnerHtml = (P.name || P.phone || P.website)
+    ? '<div class="partner-box"><b>' + IF.esc(P.name || 'Structure partner') + '</b>' + (P.phone ? '<a href="tel:' + IF.esc(P.phone) + '">' + IF.esc(P.phone) + '</a>' : '') + (P.website ? '<a target="_blank" rel="noopener" href="' + IF.esc(P.website) + '">' + IF.esc(P.website.replace(/^https?:\\/\\//, '')) + '</a>' : '') + '</div>'
+    : '<div class="partner-box empty"><b>Structure partner</b><span>Partner contact will be listed here soon. Until then, the Infinch team connects you to a portacabin or container maker after booking.</span></div>';
+  const sync = () => {
+    const covered = document.querySelector('input[name="space_need"]:checked').value === 'Covered structure';
+    $('covered').hidden = !covered;
+    const conn = document.querySelector('input[name="structure_route"]:checked').value.startsWith('Connect');
+    $('partner').innerHTML = covered && conn ? partnerHtml : '';
+  };
+  document.querySelectorAll('input[name="space_need"],input[name="structure_route"]').forEach(i => i.addEventListener('change', sync)); sync();
+  const msg = (cls, t) => { $('bookMsg').className = 'form-msg ' + cls; $('bookMsg').textContent = t; };
+  $('bookForm').addEventListener('submit', async e => {
+    e.preventDefault(); const f = e.target;
+    if (f.website.value) return;
+    const fd = new FormData(f), v = k => (fd.get(k) || '').toString().trim() || null;
+    const phone = (v('phone') || '').replace(/[^\\d+]/g, '');
+    if (!v('name')) return msg('err', 'Enter your name.');
+    if (phone.replace(/\\D/g, '').length < 10) return msg('err', 'Enter a 10-digit mobile number.');
+    if (!v('duration')) return msg('err', 'Choose how long you need the space.');
+    if (!$('agree').checked) return msg('err', 'Tick the box to agree to the terms.');
+    const ref = 'INF-' + r.ro_code + '-' + Math.random().toString(36).slice(2, 7).toUpperCase();
+    const covered = v('space_need') === 'Covered structure';
+    const row = { kind: 'booking', name: v('name'), phone, email: v('email'), company: v('company'), ro_code: r.ro_code, city: r.district,
+      space_format: v('business_type'), business_type: v('business_type'), duration: v('duration'), start_date: v('start_date'), size_needed: v('size'),
+      space_need: v('space_need'), structure_route: covered ? v('structure_route') : null, message: v('message'),
+      details: { ref, outlet: name, monthly_fee: r.monthly_fee, area_sqft: r.area_sqft }, page: location.pathname + location.search };
+    const btn = f.querySelector('button[type="submit"]'); btn.disabled = true;
+    const { error } = await window.sb.from('enquiries').insert(row);
+    btn.disabled = false;
+    if (error) return msg('err', 'Could not save the booking right now. Send it on WhatsApp instead, or call +91 99103 25203.');
+    f.hidden = true; $('pay').hidden = false; $('refCode').textContent = ref;
+    const waText = 'Hello Infinch, booking reference ' + ref + ' for ' + name + '. Name: ' + row.name + ', mobile: ' + phone + '.';
+    $('payAction').innerHTML = C.PAYMENT_LINK
+      ? '<a class="btn btn-amber btn-lg" target="_blank" rel="noopener" href="' + IF.esc(C.PAYMENT_LINK) + '">Pay ₹1,000 now</a><p class="muted" style="margin-top:10px">Write reference ' + ref + ' in the payment note.</p>'
+      : '<div class="partner-box empty"><b>Online payment opens shortly</b><span>The team will call you with the payment link. To speed it up, send your reference on WhatsApp.</span></div><a class="btn btn-wa btn-lg" style="margin-top:14px" target="_blank" rel="noopener" href="' + wa(waText) + '">Send reference on WhatsApp</a>';
+    $('pay').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+});"""
+    write("book.html", head("Book space — Infinch", "Book business space at a fuel station: share your details, choose open space or a covered structure, and pay the booking fee.") + body + footer("", js))
+
+
 if __name__ == "__main__":
-    home(); spaces(); outlet(); fmt_page(); dealers(); about(); contact(); legal_pages()
+    home(); spaces(); outlet(); fmt_page(); dealers(); about(); contact(); legal_pages(); book()

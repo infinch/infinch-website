@@ -59,7 +59,8 @@
   async function photos(ro) {
     const { data, error } = await sb.from("public_photos").select("*").eq("ro_code", ro).order("is_cover", { ascending: false }).order("category").order("slot_no");
     if (error) throw error;
-    return data || [];
+    const rank = { FRONT: 0, OFFER: 1, ROAD: 2, EXTRA: 3, PARKING: 4, EV: 5, DRONE: 6, WATER: 7, TOILET: 8 };
+    return (data || []).sort((a, b) => (b.is_cover - a.is_cover) || ((rank[a.category] ?? 9) - (rank[b.category] ?? 9)) || (a.slot_no - b.slot_no));
   }
 
   /* ---------- cards ---------- */

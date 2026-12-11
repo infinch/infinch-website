@@ -17,7 +17,7 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/site.css?v=20261211a">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261211b">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 </head>
 <body>
@@ -92,15 +92,15 @@
 <section class="sec" id="spotlight"><div class="wrap spot">
   <div class="mosaic reveal">
     <a href="/outlet.html?ro=381989"><img src="/photos/381989/front.jpg" alt="Dada Dani Nath Filling Station at night" loading="lazy"></a>
-    <a href="/outlet.html?ro=381989"><img src="/photos/381989/sales-building-sm.jpg" alt="Sales building" loading="lazy"></a>
-    <a href="/outlet.html?ro=381989"><img src="/photos/381989/toilet-sm.jpg" alt="Restrooms" loading="lazy"><span class="more">+6 photos</span></a>
+    <a href="/outlet.html?ro=381989"><img src="/photos/381989/offer-area-sm.jpg" alt="Offered area marked: 1,000 sq ft" loading="lazy"></a>
+    <a href="/outlet.html?ro=381989"><img src="/photos/381989/toilet-sm.jpg" alt="Restrooms" loading="lazy"><span class="more">+8 photos</span></a>
   </div>
   <div>
     <span class="kicker">Outlet spotlight</span>
     <h2>Dada Dani Nath Filling Station, Jagsi</h2>
-    <p class="lede" style="margin-top:16px">A new IndianOil outlet on SH-11 near Gohana, with a wide paved forecourt, clean restrooms and drinking water.</p>
-    <dl id="spotFacts"><div><dt>Space offered</dt><dd>750 sq ft</dd></div><div><dt>Monthly rent</dt><dd class="g" id="spotRent">—</dd></div><div><dt>Road</dt><dd>SH-11</dd></div><div><dt>District</dt><dd>Sonipat</dd></div></dl>
-    <a class="btn btn-amber" href="/outlet.html?ro=381989">View outlet <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    <p class="lede" style="margin-top:16px">A new IndianOil outlet on SH-11 near Gohana. The open paved land beside the boundary wall is on offer, with clean restrooms and drinking water on site.</p>
+    <dl id="spotFacts"><div><dt>Space offered</dt><dd id="spotArea">—</dd></div><div><dt>Monthly rent</dt><dd class="g" id="spotRent">—</dd></div><div><dt>Road</dt><dd>SH-11</dd></div><div><dt>District</dt><dd>Sonipat</dd></div></dl>
+    <div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn btn-amber" href="/book.html?ro=381989">Book this space <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn btn-ghost" href="/outlet.html?ro=381989">View outlet</a></div>
   </div>
 </div></section>
 
@@ -214,9 +214,9 @@
 <a class="wa-float" href="https://wa.me/919910325203?text=Hello%20Infinch%2C%20I%20have%20a%20question." target="_blank" rel="noopener" aria-label="Chat with Infinch on WhatsApp"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.2z"/></svg></a>
 <button class="to-top" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="/config.js?v=20261211a"></script>
-<script src="/assets/js/formats.js?v=20261211a"></script>
-<script src="/assets/js/core.js?v=20261211a"></script>
+<script src="/config.js?v=20261211b"></script>
+<script src="/assets/js/formats.js?v=20261211b"></script>
+<script src="/assets/js/core.js?v=20261211b"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
@@ -232,7 +232,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     IF.countUp(document.getElementById('sOutlets'), rows.length);
     IF.countUp(document.getElementById('sArea'), rows.reduce((a, r) => a + r.area_sqft, 0));
     const min = Math.min(...rows.map(r => r.monthly_fee)); document.getElementById('sFrom').textContent = IF.inr(min);
-    const spot = rows.find(r => r.ro_code === 381989); if (spot) document.getElementById('spotRent').textContent = IF.inr(spot.monthly_fee) + '/mo';
+    const spot = rows.find(r => r.ro_code === 381989); if (spot) { document.getElementById('spotRent').textContent = IF.inr(spot.monthly_fee) + '/mo'; document.getElementById('spotArea').textContent = IF.fmtNum(spot.area_sqft) + ' sq ft'; }
     const order = [...rows].sort((a, b) => (!!b.cover_photo - !!a.cover_photo) || (b.ev_charger_existing + b.battery_swap_feasible - a.ev_charger_existing - a.battery_swap_feasible) || (b.area_sqft - a.area_sqft));
     document.getElementById('railTrack').innerHTML = order.slice(0, 14).map(IF.card).join('');
     IF.rail(document.getElementById('rail'));
