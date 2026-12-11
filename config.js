@@ -8,4 +8,4 @@ window.INFINCH = {
 window.sb = window.supabase.createClient(INFINCH.SUPABASE_URL, INFINCH.SUPABASE_ANON_KEY);
 window.esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 window.inr = n => (n == null || n === "") ? "" : "₹" + Number(n).toLocaleString("en-IN", {maximumFractionDigits: 0});
-window.photoUrl = p => sb.storage.from(INFINCH.PHOTO_BUCKET).getPublicUrl(p).data.publicUrl;
+window.photoUrl = p => !p ? "" : (p.startsWith("/") || p.startsWith("http")) ? p : sb.storage.from(INFINCH.PHOTO_BUCKET).getPublicUrl(p).data.publicUrl;
