@@ -1,0 +1,75 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>NFR Rent Agreement — Infinch</title><link rel="icon" href="/favicon.ico"><style>
+:root{--ink:#14181f;--fog:#5b6474;--line:#d9dde4;--amber:#E8731C}
+*{box-sizing:border-box}html,body{margin:0;background:#eef0f3;color:var(--ink);font-family:"Times New Roman",Georgia,serif;font-size:12pt;line-height:1.55}
+.bar{position:sticky;top:0;z-index:5;background:#101C36;color:#fff;font-family:system-ui,sans-serif;font-size:14px;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px 16px}
+.bar button,.bar label{font:600 14px system-ui,sans-serif;background:#E8731C;color:#fff;border:0;border-radius:8px;padding:9px 14px;cursor:pointer}
+.bar label{background:#2a3a5e}.bar input{display:none}
+.page{width:210mm;min-height:297mm;margin:18px auto;background:#fff;padding:22mm 22mm 24mm;box-shadow:0 4px 24px rgba(0,0,0,.12)}
+.lh{height:38mm;border:1.5px dashed #c7ccd5;border-radius:6px;display:grid;place-items:center;color:#8a93a3;font:13px system-ui,sans-serif;margin-bottom:8mm}
+h1{font-size:15pt;text-align:center;margin:0 0 4mm;letter-spacing:.3px}h2{font-size:12pt;margin:6mm 0 2mm}
+p{margin:0 0 3mm}ol{margin:0 0 3mm;padding-left:6mm}li{margin:0 0 2mm}
+table{width:100%;border-collapse:collapse;margin:2mm 0 4mm;font-size:11pt}td,th{border:1px solid #9aa2ae;padding:5px 8px;text-align:left;vertical-align:top}th{width:38%;background:#f4f5f7;font-weight:600}
+.blank{display:inline-block;min-width:40mm;border-bottom:1px solid #444}
+.sigs{display:grid;grid-template-columns:repeat(3,1fr);gap:8mm;margin-top:14mm}.sig{border-top:1px solid #333;padding-top:2mm;font-size:10.5pt}.sig .img{height:18mm;display:flex;align-items:flex-end}.sig img{max-height:18mm;max-width:100%}
+.two .sigs{grid-template-columns:1fr 1fr}.small{font-size:10pt;color:var(--fog)}
+@media screen and (max-width:820px){.page{width:auto;margin:10px;padding:18px}.sigs{grid-template-columns:1fr}}
+@media print{@page{size:A4;margin:0}html,body{background:#fff}.bar{display:none}.page{margin:0;box-shadow:none;width:auto;min-height:0}.lh{border:0;color:transparent}}
+</style></head><body>
+<div class="bar"><span>Draft for review. Final copy is issued after acceptance by Indian Oil Corporation Limited.</span><label>Add tenant signature<input type="file" accept="image/*" id="sigIn"></label><button onclick="print()">Print or save as PDF</button></div>
+<div class="page">
+  <h1>NFR RENT AGREEMENT</h1>
+  <p class="small" style="text-align:center">Reference <span data-f="ref"></span> &nbsp;·&nbsp; Prepared through Infinch (infinch.com)</p>
+  <p>This NFR Rent Agreement is made on the date of acceptance stated below, between:</p>
+  <p><b>Indian Oil Corporation Limited</b>, a Government of India undertaking, acting through its authorised signatory (the <b>“Corporation”</b>); and</p>
+  <p><b><span data-f="name"></span></b> <span data-f="company"></span>, <span data-f="entity"></span>, PAN <span data-f="pan"></span>, residing at / having its office at <span data-f="address"></span> (the <b>“Tenant”</b>).</p>
+  <p><b>Infinch</b> (infinch.com) signs this agreement only as the facilitator that introduced the parties and recorded their acceptance. Infinch is not a party to the tenancy.</p>
+
+  <h2>Schedule</h2>
+  <table>
+    <tr><th>Retail outlet</th><td><span data-f="outlet"></span> (RO code <span data-f="ro"></span>), <span data-f="address_outlet"></span></td></tr>
+    <tr><th>Space</th><td><span data-f="area"></span>, as marked on the outlet photograph attached (<span data-f="space_need"></span>)</td></tr>
+    <tr><th>Permitted business</th><td><span data-f="business"></span>: <span data-f="work"></span></td></tr>
+    <tr><th>Date of acceptance (start date)</th><td><span class="blank">&nbsp;</span> — the Tenant may occupy the space from this date</td></tr>
+    <tr><th>Term</th><td>11 months 29 days from the start date, renewable by mutual consent</td></tr>
+    <tr><th>Monthly space rent</th><td><span data-f="rent"></span>, excluding GST</td></tr>
+    <tr><th>Paid at booking</th><td>Half a month's space rent: <span data-f="half"></span></td></tr>
+    <tr><th>Due within 5 days of acceptance</th><td>Balance 2½ months: <span data-f="bal"></span> (first month's space rent and 2 months' advance)</td></tr>
+    <tr><th>Advance held</th><td>2 months' space rent: <span data-f="adv"></span>, adjusted against the last 2 months of occupation</td></tr>
+    <tr><th>Rent due date</th><td>The same date each month as the start date (the last day of the month where that date does not exist), with 5 days to pay</td></tr>
+    <tr><th>Lock-in</th><td>First 3 months</td></tr>
+    <tr><th>Notice</th><td>2 months</td></tr>
+    <tr><th>Increase</th><td>10% at each renewal</td></tr>
+  </table>
+
+  <h2>Terms</h2>
+  <ol>
+    <li><b>Use.</b> The Tenant uses the space only for the permitted business. Any change needs the Corporation's written approval. The Tenant may not sublet, assign or share the space.</li>
+    <li><b>Payment.</b> Space rent is paid in advance through Infinch on or before the due date, and Infinch remits it to the Corporation. A platform fee of 5% on each payment and the booking fee of Rs. 999 are payable to Infinch and are not part of the space rent. GST applies as per law.</li>
+    <li><b>Late payment.</b> If rent is not paid within 5 days of the due date, a late fee of 1% of the amount due is added for each further day, up to 25%. If the next month's rent also falls due, the late fee runs on the full amount due.</li>
+    <li><b>Default.</b> If rent remains unpaid into the third month, this agreement ends automatically and the Tenant vacates within that month, unless the full amount due, with late fees, is paid first. Amounts still due remain recoverable from the Tenant.</li>
+    <li><b>Lock-in and notice.</b> The Tenant may not leave during the first 3 months. After that, the Tenant may end this agreement by giving 2 months' written notice; the advance is adjusted against those months. Non-payment does not count as notice.</li>
+    <li><b>Safety.</b> The Tenant complies with the Petroleum Rules, 2002, the norms of the Petroleum and Explosives Safety Organisation (PESO) and the Corporation's safety rules. No open flame, smoking, welding or heat source is allowed; any cooking is on electric appliances only, with no LPG, PNG, coal or wood. No hazardous goods are stored without written approval. Tank fill points, the decantation area, tanker movement, fire equipment and exits are kept clear at all times.</li>
+    <li><b>Structures and utilities.</b> Only removable structures such as portacabins, containers and kiosks are allowed, with prior approval of size and position. No permanent construction or digging is allowed. Electricity is taken through a separate meter or sub-meter, and running charges are paid by the Tenant.</li>
+    <li><b>Licences and conduct.</b> The Tenant holds every licence its business needs, and is responsible for its goods, staff, customers and insurance. The Tenant indemnifies the Corporation and the dealer against any loss caused by its business.</li>
+    <li><b>Inspection and stoppage.</b> The Corporation may inspect the space at any time and stop any activity that is unsafe or breaks this agreement, without notice where safety requires it.</li>
+    <li><b>Handover.</b> When this agreement ends, the Tenant removes its structures and belongings and hands back the space in the condition received.</li>
+    <li><b>Corporation's NFR terms.</b> The Corporation's terms for non-fuel-retail space, as issued from time to time, form part of this agreement and prevail over any conflicting term above.</li>
+    <li><b>Stamp duty and registration.</b> This agreement is executed electronically. A party that needs a stamped copy may print this agreement on stamp paper of the value required in the state where the outlet is located and have it signed at the Corporation's office. A term longer than 11 months 29 days requires registration with the Sub-Registrar, arranged and paid for by the Tenant.</li>
+    <li><b>Law.</b> This agreement is governed by the laws of India. Courts having jurisdiction over the outlet's location decide any dispute.</li>
+  </ol>
+
+  <div class="sigs">
+    <div class="sig"><div class="img" id="sigTenant"></div>For the Tenant<br><span data-f="name"></span></div>
+    <div class="sig"><div class="img"></div>For Indian Oil Corporation Limited<br>Authorised signatory<br>Name, designation, office</div>
+    <div class="sig"><div class="img"></div>Infinch (facilitator)<br>Authorised signatory</div>
+  </div>
+</div>
+<script>
+const D = (() => { try { return JSON.parse(localStorage.getItem('infinch_booking') || 'null'); } catch (e) { return null; } })() || {};
+const B = '<span class="blank">&nbsp;</span>';
+const e = v => v ? String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])) : B;
+const money = n => n ? 'Rs. ' + Math.round(n).toLocaleString('en-IN') : B;
+document.querySelectorAll('[data-f]').forEach(el => { const k = el.dataset.f; el.innerHTML = k === 'rent' ? money(D.rent) : k === 'half' ? money(D.rent / 2) : k === 'adv' ? money(D.rent * 2) : k === 'bal' ? money(D.rent * 2.5) : k === 'area' ? (D.area ? Number(D.area).toLocaleString('en-IN') + ' sq ft' : B) : k === 'date' ? (D.date ? new Date(D.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) : B) : e(D[k]); });
+
+document.getElementById('sigIn').addEventListener('change', ev => { const f = ev.target.files[0]; if (!f) return; const u = URL.createObjectURL(f); document.getElementById('sigTenant').innerHTML = '<img alt="Tenant signature" src="' + u + '">'; });</script></body></html>

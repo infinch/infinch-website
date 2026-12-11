@@ -1,0 +1,59 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Proposal letter — Infinch</title><link rel="icon" href="/favicon.ico"><style>
+:root{--ink:#14181f;--fog:#5b6474;--line:#d9dde4;--amber:#E8731C}
+*{box-sizing:border-box}html,body{margin:0;background:#eef0f3;color:var(--ink);font-family:"Times New Roman",Georgia,serif;font-size:12pt;line-height:1.55}
+.bar{position:sticky;top:0;z-index:5;background:#101C36;color:#fff;font-family:system-ui,sans-serif;font-size:14px;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px 16px}
+.bar button,.bar label{font:600 14px system-ui,sans-serif;background:#E8731C;color:#fff;border:0;border-radius:8px;padding:9px 14px;cursor:pointer}
+.bar label{background:#2a3a5e}.bar input{display:none}
+.page{width:210mm;min-height:297mm;margin:18px auto;background:#fff;padding:22mm 22mm 24mm;box-shadow:0 4px 24px rgba(0,0,0,.12)}
+.lh{height:38mm;border:1.5px dashed #c7ccd5;border-radius:6px;display:grid;place-items:center;color:#8a93a3;font:13px system-ui,sans-serif;margin-bottom:8mm}
+h1{font-size:15pt;text-align:center;margin:0 0 4mm;letter-spacing:.3px}h2{font-size:12pt;margin:6mm 0 2mm}
+p{margin:0 0 3mm}ol{margin:0 0 3mm;padding-left:6mm}li{margin:0 0 2mm}
+table{width:100%;border-collapse:collapse;margin:2mm 0 4mm;font-size:11pt}td,th{border:1px solid #9aa2ae;padding:5px 8px;text-align:left;vertical-align:top}th{width:38%;background:#f4f5f7;font-weight:600}
+.blank{display:inline-block;min-width:40mm;border-bottom:1px solid #444}
+.sigs{display:grid;grid-template-columns:repeat(3,1fr);gap:8mm;margin-top:14mm}.sig{border-top:1px solid #333;padding-top:2mm;font-size:10.5pt}.sig .img{height:18mm;display:flex;align-items:flex-end}.sig img{max-height:18mm;max-width:100%}
+.two .sigs{grid-template-columns:1fr 1fr}.small{font-size:10pt;color:var(--fog)}
+@media screen and (max-width:820px){.page{width:auto;margin:10px;padding:18px}.sigs{grid-template-columns:1fr}}
+@media print{@page{size:A4;margin:0}html,body{background:#fff}.bar{display:none}.page{margin:0;box-shadow:none;width:auto;min-height:0}.lh{border:0;color:transparent}}
+</style></head><body>
+<div class="bar"><span>Print this on your letterhead. The top of the page is left blank for it.</span><button onclick="print()">Print or save as PDF</button></div>
+<div class="page">
+  <div class="lh">Your letterhead prints here</div>
+  <p style="text-align:right">Date: <span data-f="date"></span></p>
+  <p>To<br>The Authorised Signatory<br>Indian Oil Corporation Limited<br>(Through Infinch, infinch.com)</p>
+  <p><b>Subject: Proposal to use space at <span data-f="outlet"></span> (RO code <span data-f="ro"></span>) — booking reference <span data-f="ref"></span></b></p>
+  <p>Dear Sir / Madam,</p>
+  <p>I / we propose to use the space offered at the above retail outlet on the terms of the NFR Rent Agreement, for the business described below.</p>
+  <table>
+    <tr><th>Name of applicant</th><td data-f="name"></td></tr>
+    <tr><th>Firm / company</th><td data-f="company"></td></tr>
+    <tr><th>Constitution</th><td data-f="entity"></td></tr>
+    <tr><th>PAN</th><td data-f="pan"></td></tr>
+    <tr><th>GSTIN</th><td data-f="gstin"></td></tr>
+    <tr><th>Address</th><td data-f="address"></td></tr>
+    <tr><th>Mobile / email</th><td><span data-f="phone"></span> / <span data-f="email"></span></td></tr>
+    <tr><th>Retail outlet</th><td><span data-f="outlet"></span>, <span data-f="address_outlet"></span></td></tr>
+    <tr><th>Area</th><td><span data-f="area"></span> (<span data-f="space_need"></span>)</td></tr>
+    <tr><th>Type of business</th><td data-f="business"></td></tr>
+    <tr><th>Work to be carried out</th><td data-f="work"></td></tr>
+    <tr><th>Term</th><td>11 months 29 days, renewable</td></tr>
+    <tr><th>Monthly space rent</th><td data-f="rent"></td></tr>
+  </table>
+  <p><b>Declaration.</b> I / we declare that:</p>
+  <ol>
+    <li>The details above are true, and only the business stated above will be carried out on the space.</li>
+    <li>All work will follow the Petroleum Rules, 2002, PESO norms and the safety rules of Indian Oil Corporation Limited. No open flame, smoking, welding, LPG, coal or wood fire will be used on the premises; any cooking will be on electric appliances only.</li>
+    <li>No petroleum products, gas cylinders, fireworks, chemicals or other hazardous goods will be stored without written approval.</li>
+    <li>Tank fill points, the decantation area, tanker movement, fire equipment and exits will be kept clear at all times.</li>
+    <li>I / we consent to verification of identity, documents and activity by the Corporation and Infinch, on site and otherwise.</li>
+  </ol>
+  <p>Copies of PAN and Aadhaar are enclosed.</p>
+  <div class="sigs" style="grid-template-columns:1fr 1fr"><div class="sig"><div class="img"></div>Signature of applicant<br>Name: <span data-f="name"></span><br>Seal (if any)</div><div></div></div>
+</div>
+<script>
+const D = (() => { try { return JSON.parse(localStorage.getItem('infinch_booking') || 'null'); } catch (e) { return null; } })() || {};
+const B = '<span class="blank">&nbsp;</span>';
+const e = v => v ? String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])) : B;
+const money = n => n ? 'Rs. ' + Math.round(n).toLocaleString('en-IN') : B;
+document.querySelectorAll('[data-f]').forEach(el => { const k = el.dataset.f; el.innerHTML = k === 'rent' ? money(D.rent) : k === 'half' ? money(D.rent / 2) : k === 'adv' ? money(D.rent * 2) : k === 'bal' ? money(D.rent * 2.5) : k === 'area' ? (D.area ? Number(D.area).toLocaleString('en-IN') + ' sq ft' : B) : k === 'date' ? (D.date ? new Date(D.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) : B) : e(D[k]); });
+</script></body></html>

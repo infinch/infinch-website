@@ -4,7 +4,7 @@ Run: python3 _build/build.py   (writes the .html files into the site root)"""
 import os, html, json, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V = "20261211g"  # bump to refresh browser caches
+V = "20261212a"  # bump to refresh browser caches
 PHONE, PHONE_TXT, EMAIL = "+919910325203", "+91 99103 25203", "hello@infinch.com"
 WA = "https://wa.me/919910325203?text="
 
@@ -291,8 +291,8 @@ def home():
   <ol class="steps">
     <li class="reveal"><h3>Find</h3><p>Search outlets by district, pin code, business type and features like EV charging.</p></li>
     <li class="reveal"><h3>Ask</h3><p>Send an enquiry or WhatsApp. No sign-up needed to browse or ask.</p></li>
-    <li class="reveal"><h3>Book</h3><p>Reserve the space with a one-time ₹1,000 booking fee. Full terms are shown before you pay.</p></li>
-    <li class="reveal"><h3>Verify and open</h3><p>Your documents and planned activity are verified on site, the space agreement is signed with the oil company, and you open.</p></li>
+    <li class="reveal"><h3>Book</h3><p>Reserve with a ₹999 booking fee and half a month's space rent. Full terms are shown before you pay.</p></li>
+    <li class="reveal"><h3>Verify and open</h3><p>Your documents and planned activity are verified on site, the NFR Rent Agreement is signed with the oil company, and you open.</p></li>
   </ol>
 </div></section>
 
@@ -431,9 +431,22 @@ def outlet():
       <dl id="pList"></dl>
       <a class="btn btn-amber" id="pBook" href="/book.html">Book this space {ICON['arrow']}</a>
       <a class="btn btn-ghost" href="#enquire">Ask a question first</a>
+      <button class="btn btn-ghost" type="button" id="callDealer">{ICON['phone']} Call RO Dealer <span class="tier">Prime</span></button>
+      <div class="connect" id="connectBox" hidden>
+        <p><b>Call RO Dealer is a Prime feature.</b> Until sign-in opens, the Infinch team connects you: call {PHONE_TXT}, or leave your number and email below.</p>
+        <form data-enquiry data-kind="contact" novalidate>
+          <p style="position:absolute;left:-9999px" aria-hidden="true"><label>Leave empty <input name="website" tabindex="-1" autocomplete="off"></label></p>
+          <input type="hidden" name="format" value="Call RO Dealer request"><input type="hidden" name="ro_code" id="roField2">
+          <label class="fld">Name<input name="name" required autocomplete="name"></label>
+          <label class="fld">Mobile<input name="phone" type="tel" required inputmode="tel" autocomplete="tel"></label>
+          <label class="fld">Email<input name="email" type="email" autocomplete="email"></label>
+          <div class="form-msg" role="status" aria-live="polite"></div>
+          <button class="btn btn-amber" type="submit">Connect me</button>
+        </form>
+      </div>
       <a class="btn btn-wa" id="pWa" target="_blank" rel="noopener">{ICON['wa']} WhatsApp the team</a>
       <a class="btn btn-ghost" href="tel:{PHONE}">{ICON['phone']} Call {PHONE_TXT}</a>
-      <p class="note">Space rent as per the oil company's commercial-space policy, excluding GST. Reserve with a one-time ₹1,000 booking fee; you can set up only after on-site verification and signing of the space agreement with the oil company.</p>
+      <p class="note">Space rent as per the oil company's commercial-space policy, excluding GST. A 5% platform fee applies on every payment. The space is yours from the day the oil company accepts your booking.</p>
     </aside>
   </div>
 </div></section>
@@ -453,7 +466,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.title = name + ', ' + r.district + ' — business space | Infinch';
   $('crumbName').textContent = name; $('oName').textContent = name; $('oAddr').textContent = IF.cleanAddr(r.address) + (r.pin_code ? ' – ' + r.pin_code : '');
   $('oKicker').textContent = 'IndianOil outlet · ' + r.district;
-  $('roField').value = r.ro_code; $('pBook').href = '/book.html?ro=' + r.ro_code;
+  $('roField').value = r.ro_code; $('roField2').value = r.ro_code; $('callDealer').onclick = () => { $('connectBox').hidden = !$('connectBox').hidden; }; $('pBook').href = '/book.html?ro=' + r.ro_code;
   const b = [];
   b.push('<span class="badge hw">' + IF.roadType(r.area_sqft) + '</span>');
   if (r.ev_charger_existing) b.push('<span class="badge ev">EV charger on site</span>');
@@ -470,8 +483,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   $('oUses').innerHTML = CATEGORIES.map(c => '<a href="/category.html?c=' + c.key + '">' + IF.ICON[c.icon] + c.name + ' <small>' + c.uses.filter(u => r.area_sqft >= (u[4] || 0)).length + '</small></a>').join('');
   $('pRent').innerHTML = IF.inr(r.monthly_fee) + '<small style="font-size:.4em;color:var(--fog)"> /month</small>';
   $('pRate').textContent = IF.fmtNum(r.area_sqft) + ' sq ft at ' + IF.inr(r.rate_per_sqft) + ' per sq ft';
-  $('pList').innerHTML = [['Billing', r.billing_cycle], ['Bill per cycle', IF.inr(r.bill_amount)], ['Security deposit', IF.inr(r.security_deposit)], ['Booking fee (platform fee)', '₹1,000 one time']]
-    .map(([k, v]) => '<div><dt>' + k + '</dt><dd>' + IF.esc(v) + '</dd></div>').join('');
+  const P = IF.plan(r.monthly_fee);
+  $('pList').innerHTML = [['Pay to book', IF.inr(P.now)], ['', 'Half month ' + IF.inr(P.half) + ' + booking fee ₹999 + 5% platform fee'], ['Within 5 days of acceptance', IF.inr(P.balanceTotal)], ['', 'First month + 2 months advance, with platform fee'], ['Monthly from month 2', IF.inr(P.monthly) + ' incl. platform fee']]
+    .map(([k, v]) => k ? '<div><dt>' + k + '</dt><dd>' + IF.esc(v) + '</dd></div>' : '<div class="sub"><dd>' + IF.esc(v) + '</dd></div>').join('');
   const wa = IF.waLink('Hello Infinch, I am interested in space at ' + name + ' (' + r.district + ', code ' + r.ro_code + ').');
   $('pWa').href = wa; document.querySelectorAll('[data-wa]').forEach(a => a.href = wa);
   $('gmaps').href = 'https://www.google.com/maps/search/?api=1&query=' + r.latitude + ',' + r.longitude;
@@ -616,14 +630,14 @@ def dealers():
 <section class="page-hero"><img class="bgimg" src="/zone-2.jpg" alt=""><div class="wrap">
   <p class="crumb"><a href="/">Home</a><span>/</span><span>For dealers</span></p>
   <h1>Earn monthly space rent from land your fuel station isn't using</h1>
-  <p class="lede">Tell us how much open or built-up area you have. Infinch works out the space rent from your oil company's rate card, finds a verified business and handles the paperwork. You invest nothing.</p>
-  <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:28px"><a class="btn btn-amber" href="#form">Submit my fuel station {ICON['arrow']}</a><a class="btn btn-wa" href="{WA}Hello%20Infinch%2C%20I%20want%20to%20list%20my%20fuel%20station." target="_blank" rel="noopener">{ICON['wa']} WhatsApp</a></div>
+  <p class="lede">The Infinch team registers your outlet for you: drone and ground photography, area marking and a live listing, for a one-time fee of ₹4,999. Space rent follows your oil company's rate card, and Infinch finds a verified business.</p>
+  <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:28px"><a class="btn btn-amber" href="#form">Request registration {ICON['arrow']}</a><a class="btn btn-wa" href="{WA}Hello%20Infinch%2C%20I%20want%20to%20list%20my%20fuel%20station." target="_blank" rel="noopener">{ICON['wa']} WhatsApp</a></div>
 </div></section>
 <section class="sec"><div class="wrap">
-  <div class="sec-head"><div><span class="kicker">How listing works</span><h2>Four steps to a monthly space rent</h2></div></div>
+  <div class="sec-head"><div><span class="kicker">How registration works</span><h2>Four steps to a monthly space rent</h2></div><p class="lede">Only the Infinch team registers outlets, so every listing has the same photo quality and checked area.</p></div>
   <ol class="steps">
-    <li class="reveal"><h3>Share details</h3><p>Fill the form with your outlet and the area you can offer.</p></li>
-    <li class="reveal"><h3>Get verified</h3><p>The team checks the details and collects photos of the space on WhatsApp.</p></li>
+    <li class="reveal"><h3>Request</h3><p>Send the form with your outlet details. Registration costs ₹4,999, one time.</p></li>
+    <li class="reveal"><h3>Site visit</h3><p>The team visits with a drone and camera, measures the offered area and marks it on the photos.</p></li>
     <li class="reveal"><h3>Go live</h3><p>Your outlet appears on the map with its space rent, worked out by policy.</p></li>
     <li class="reveal"><h3>Earn monthly</h3><p>When a verified business books, your share reaches you every billing cycle.</p></li>
   </ol>
@@ -634,7 +648,7 @@ def dealers():
   <div class="reveal"><span class="ic">{ICON['grid']}</span><h3>You stay in control</h3><p>You choose which area to offer, and nothing goes live without your confirmation.</p></div>
 </div></section>
 <section class="sec" id="form" style="scroll-margin-top:80px"><div class="wrap" style="max-width:920px">
-  <span class="kicker">Takes two minutes</span><h2 style="margin-bottom:28px">Your fuel station details</h2>
+  <span class="kicker">Registration ₹4,999, one time</span><h2 style="margin-bottom:12px">Request registration of your fuel station</h2><p class="muted" style="margin-bottom:28px">The team calls you to fix the site visit. The fee is paid at the visit.</p>
   <form class="panel form-grid" data-enquiry data-kind="dealer" novalidate>
     <p style="position:absolute;left:-9999px" aria-hidden="true"><label>Leave empty <input name="website" tabindex="-1" autocomplete="off"></label></p>
     <label class="fld">Dealer name<input name="name" required autocomplete="name"></label>
@@ -652,9 +666,8 @@ def dealers():
     </div></div>
     <label class="fld full">Anything else<textarea name="message"></textarea></label>
     <div class="form-msg" role="status" aria-live="polite"></div>
-    <div class="full form-actions"><button class="btn btn-amber" type="submit">Submit my fuel station</button><a class="btn btn-wa" href="{WA}Hello%20Infinch%2C%20I%20want%20to%20list%20my%20fuel%20station." target="_blank" rel="noopener">{ICON['wa']} Send on WhatsApp instead</a></div>
+    <div class="full form-actions"><button class="btn btn-amber" type="submit">Request registration</button><a class="btn btn-wa" href="{WA}Hello%20Infinch%2C%20I%20want%20to%20list%20my%20fuel%20station." target="_blank" rel="noopener">{ICON['wa']} Send on WhatsApp instead</a></div>
   </form>
-  <p class="muted" style="margin-top:18px">Already listed and received an upload link from Infinch? Open that link to add photos and area for your outlet.</p>
 </div></section>
 """
     write("list-your-space.html", head("List your fuel station — Infinch", "Fuel station dealers: list idle land on Infinch and earn monthly space rent worked out from your oil company's rate card. Zero investment.") + body + footer())
@@ -717,7 +730,7 @@ def contact():
 
 # ---------------------------------------------------------------- LEGAL
 def legal(fname, title_txt, intro, sections):
-    s = "".join(f"<h2>{h}</h2>" + "".join(f"<p>{p}</p>" for p in ps) for h, ps in sections)
+    s = "".join(f"<h2>{h}</h2>" + "".join(p if p.startswith("<") else f"<p>{p}</p>" for p in ps) for h, ps in sections)
     body = f"""{header('')}
 <section class="page-hero"><div class="wrap"><p class="crumb"><a href="/">Home</a><span>/</span><span>{title_txt}</span></p><h1>{title_txt}</h1><p class="lede">{intro}</p></div></section>
 <section class="sec"><div class="wrap prose">{s}<p class="muted" style="margin-top:40px">Last updated: December 2026. Questions: <a class="link" href="mailto:{EMAIL}">{EMAIL}</a></p></div></section>
@@ -729,25 +742,38 @@ def legal_pages():
     legal("terms.html", "Terms and conditions", "The terms for using infinch.com, joining a plan, bidding for and booking space at a fuel station.", [
         ("1. About these terms", ["These terms apply to everyone who uses infinch.com: visitors, businesses looking for space (\"members\"), and fuel station dealers who list space (\"dealers\"). By using the site, sending an enquiry, joining a plan, placing a bid or paying a booking fee, you accept these terms.", "\"Space\" means the open land or covered area at a fuel retail outlet that is offered on Infinch. \"Space rent\" means the monthly amount payable for using that space. \"Space agreement\" means the written agreement under which a business uses the space."]),
         ("2. What Infinch is", ["Infinch is an independent platform that lists commercial space at fuel retail outlets and connects businesses with that space. Infinch is not an oil company and does not own the outlets listed. Each outlet stays under the control of its oil company and dealer."]),
-        ("3. Accounts and plans", ["Infinch offers a Free plan and a paid Pro plan. The features of each plan are listed on the Plans page.", "Sign-in with email or Google will be needed to use member features. You must give true details and keep your sign-in private. One account is for one person or one business.", "Pro is billed in advance for the period you choose. Pro features, limits and price may change; any change applies from your next billing period, and we tell you before it does."]),
-        ("4. Listings and space rent", ["Area, space rent, security deposit and other figures shown are indicative and follow the respective oil company's commercial-space policy. Final figures are those written in the space agreement.", "Space rent is shown excluding GST and other taxes, which are payable in addition.", "Photos, maps, due dates and other data are shown as received from dealers and field checks. Infinch updates them regularly but does not guarantee that every detail is current."]),
-        ("5. Booking fee and payments", ["A one-time booking fee (platform fee) of ₹1,000 is payable when you book a space. It reserves the space for you once Infinch accepts your request.", "The booking fee is refunded in full if Infinch does not accept your request or the space turns out not to be available. It is not refunded if you withdraw after acceptance, or if verification fails because of false information or an activity that is not allowed.", "Before you start, you pay the first month's space rent (including a one-time onboarding charge, shown before you pay) and the security deposit shown for the outlet. Later space rent is paid in advance for each billing cycle.", "Payments are made only through the payment link or account shared by Infinch. Never pay a dealer or any person in cash on Infinch's behalf."]),
-        ("6. Verification before you start", ["Booking and acceptance reserve the space; they do not allow you to start. On arrival, the Infinch team and the oil company verify your identity, business documents and the activity you plan to run.", "You may set up only after this verification is cleared and the space agreement is signed. Infinch or the oil company may refuse an activity that is not safe or not allowed at a fuel station."]),
-        ("7. Bidding", ["When more than one business wants the same space, or a space comes up for renewal, Infinch may open a bid round for that space. Bidding is open to verified Pro members.", "The opening amount is the monthly space rent under oil company policy. Each bid is an offer of monthly space rent at or above that amount, and must be higher than the current highest bid.", "A bid round closes at the time shown. The highest valid bid at closing wins, subject to verification and the oil company's approval. Its amount becomes the monthly space rent in the space agreement.", "A bid is binding. The winner must pay the booking fee within 48 hours of the result; if not, the space may be offered to the next highest bidder. Infinch may cancel or restart a bid round that shows errors or unfair bidding."]),
-        ("8. Space agreement, due dates and renewal", ["Every space agreement has a start date and an end date. Due dates shown on Infinch are taken from these agreements.", "Near the end date, the current occupant may be offered renewal first, as the oil company's policy allows. A space not renewed may be listed again or put to bidding."]),
-        ("9. Permitted use and safety", ["You may run only the business stated in your booking and space agreement. Any change needs fresh written approval.", "Every business must follow the Petroleum Rules, 2002, the norms of the Petroleum and Explosives Safety Organisation (PESO), the oil company's safety rules, and all local laws and licences that apply to the business.", "No open flame, smoking, welding or heat sources inside the hazardous area around dispensers, tank fill points and vents.", "Food businesses (restaurants, dhabas, cloud kitchens and similar) cook on electric appliances only: induction plates, electric griddles and tandoors, microwave ovens, air fryers and electric fryers. LPG, PNG, coal, wood and any open flame are not allowed anywhere on the premises.", "No storage of petroleum products, gas cylinders, fireworks, chemicals or other hazardous goods without written approval.", "Tank fill points, the decantation area, tanker movement, fire-safety equipment and emergency exits must stay clear at all times.", "Infinch or the oil company may stop any activity that breaks these rules, without notice where safety requires it."]),
-        ("10. Structures, power and fit-out", ["Only removable structures such as portacabins, containers and kiosks are allowed, with prior approval of their size and position. No permanent construction, digging or change to the outlet is allowed.", "Electrical connections are made only by a licensed electrician through a separate meter or sub-meter approved by the dealer. Electricity, water and other running charges are paid by the business unless the space agreement says otherwise.", "At the end of the agreement, the business removes its structure and returns the space in the condition it was given."]),
-        ("11. Dealers", ["Dealers list only space they are entitled to offer under their oil company's policy, and give accurate area, photos and facility details.", "Infinch does not publish dealers' personal phone numbers. All public contact goes through the Infinch team."]),
-        ("12. Use of the site", ["Do not give false information, place bids you do not mean to honour, copy or scrape listings, or use the site to contact dealers or members directly to avoid Infinch. Infinch may remove listings, enquiries, bids or accounts that break these terms."]),
-        ("13. Content and brand", ["The Infinch name, logo, site design, photos and data belong to Infinch or its partners. You may not reuse them without written permission. Oil company names and marks belong to their owners and are used only to identify outlets."]),
-        ("14. Liability", ["Infinch connects businesses with space and supports the paperwork. Each business is responsible for its own goods, staff, customers, licences and insurance at the outlet.", "To the extent the law allows, Infinch is not liable for indirect losses or loss of business, and its total liability for any claim is limited to the fees you paid to Infinch in the three months before the claim."]),
-        ("15. Suspension and ending", ["Infinch may suspend an account, plan or booking for a breach of these terms. You may close your account at any time; fees already paid for a running Pro period are not refunded."]),
-        ("16. Changes to these terms", ["Infinch may update these terms. The date below shows the latest version. Changes that affect a running booking or space agreement apply only with your consent."]),
-        ("17. Law and disputes", ["These terms are governed by the laws of India. Disputes are first raised with Infinch at the contact below; if unresolved, the courts at Sonipat, Haryana have jurisdiction."]),
+        ("3. Membership plans", ["Infinch offers three plans: Basic (free), Pro (₹999) and Prime (₹1,999). Pro and Prime are a one-time fee, valid for one year from activation. The features of each plan are listed on the Plans page.", "Basic shows two photos of each outlet and lets you search and save up to 5 pin codes. Pro adds the road, entry and exit and facility photos, up to 25 pin codes and the due dates of occupied spaces. Prime adds drone photos, unlimited pin codes, Call RO Dealer, and the queue and quote for upcoming spaces.", "Sign-in with email or Google is needed to use plan features. You must give true details and keep your sign-in private. One account is for one person or one business. Plan fees are not refunded once the plan is active."]),
+        ("4. Listings and space rent", ["Area, space rent and other figures shown follow the respective oil company's commercial-space policy. Final figures are those written in the NFR Rent Agreement.", "Space rent is shown excluding GST and other taxes, which are payable in addition.", "Photos, maps, due dates and other data are shown as received from field checks. Infinch updates them regularly but does not guarantee that every detail is current."]),
+        ("5. Booking and acceptance", ["To book, you fill the booking form, print the proposal letter on your letterhead, sign it, and upload it with your PAN, Aadhaar and signature. You then pay half a month's space rent, the booking fee of ₹999 and the platform fee.", "Infinch sends your proposal to the oil company at once. The oil company accepts or declines within 2 working days; Saturdays, Sundays and holidays are not counted.", "If the oil company declines, everything you paid is refunded except the ₹999 booking fee.", "The date of acceptance is your start date. The space is yours from that day, and every date in the agreement, every due date and every late fee counts from it."]),
+        ("6. Payments, advance and platform fee", ["Within 5 days of acceptance you pay the balance 2½ months of space rent. With the half month paid at booking, this makes 3 months: the first month's space rent and 2 months' advance. If the balance is not paid within 5 days, the booking is cancelled and the half month paid at booking is forfeited.", "From the second month, space rent is due on the same date each month as the acceptance date. Where a month has no such date, it is due on the last day of that month. You have 5 days from the due date to pay without a late fee.", "The 2 months' advance stays with Infinch for the whole term and is adjusted against the last 2 months of occupation.", "A platform fee of 5% is added to every space-rent payment and goes to Infinch. The booking fee is ₹999, one time per booking.", "Infinch remits the space rent to the oil company within one working day of receiving it, and no later than the third working day after acceptance for the first payment.", "Payments are made only through the payment link or account shared by Infinch. Never pay a dealer or any person in cash on Infinch's behalf."]),
+        ("7. Late payment, default and termination", ["After the 5 free days, a late fee of 1% of the amount due is added for each day, up to 25% (25 days).", "If the next month's rent falls due while a month is unpaid, it is added to the amount due. After its own 5 free days, the late fee of 1% a day runs on the full amount due, again up to 25%.", "If rent remains unpaid into the third month, the agreement ends automatically, and the space must be vacated within that month. A business that wants to stay must first pay the full amount due, with late fees.", "Amounts still due after the agreement ends remain payable. Infinch may refuse further bookings in the same name or PAN until they are paid.", "Non-payment is not notice. Notice must be given in writing."]),
+        ("8. Worked example", ["Space rent ₹20,000 a month. The business books on 29 December and the oil company accepts on 31 December.",
+            '<div class="tbl-wrap"><table class="compare"><thead><tr><th>Date</th><th>What happens</th><th>Amount</th></tr></thead><tbody>'
+            '<tr><td>29 Dec</td><td>Booking: half month ₹10,000 + booking fee ₹999 + platform fee ₹500</td><td>₹11,499</td></tr>'
+            '<tr><td>31 Dec</td><td>Oil company accepts. The space is yours from today.</td><td></td></tr>'
+            '<tr><td>By 5 Jan</td><td>Balance 2½ months ₹50,000 + platform fee ₹2,500 (first month and 2 months advance)</td><td>₹52,500</td></tr>'
+            '<tr><td>31 Jan, pay by 5 Feb</td><td>Second month: space rent + platform fee</td><td>₹21,000</td></tr>'
+            '<tr><td>6 Feb</td><td>If unpaid: late fee 1% of ₹20,000</td><td>+ ₹200</td></tr>'
+            '<tr><td>2 Mar</td><td>If still unpaid: late fee reaches the 25% cap</td><td>+ ₹5,000</td></tr>'
+            '<tr><td>28 Feb, pay by 5 Mar</td><td>Third month falls due (February has no 31st); it is added to the amount due, and the late fee then runs on the full amount</td><td>₹20,000 + ₹1,000</td></tr>'
+            '<tr><td>31 Mar</td><td>If the account is still unpaid: the agreement ends and the space is vacated within the month, unless the full amount is paid</td><td></td></tr>'
+            '</tbody></table></div>',
+            "Platform fee is shown on space rent only; GST applies in addition as per law."]),
+        ("9. NFR Rent Agreement", ["The tenancy is between the oil company and the business, in the name on the PAN or the company's records. Infinch signs only as the facilitator that introduced the parties; it is not a party to the tenancy.", "The agreement runs for 11 months 29 days and renews by mutual consent. The space rent rises by 10% at each renewal.", "The first 3 months are a lock-in period. After that, the business may leave by giving 2 months' written notice; the 2 months' advance covers those months.", "The agreement is signed electronically by the business, the oil company's authorised signatory and Infinch, and a copy goes to all three by email.", "A party that needs a stamped copy may print the agreement on stamp paper of the value required in the state where the outlet is located and have it signed at the oil company's office. A term longer than 11 months 29 days needs registration with the Sub-Registrar, arranged and paid for by the business.", "The oil company's own terms for non-fuel-retail space form part of the agreement and prevail over any conflicting term."]),
+        ("10. Queue, quote and bidding", ["Prime members may join the queue for a space that is about to fall free. The queue is first come, first served.", "A Prime member may also quote a monthly space rent for such a space. If no other quote arrives before the quote window closes, the quote goes forward to the oil company automatically for consideration.", "Where a space is marked for bidding, the highest valid bid at closing wins, subject to verification and the oil company's approval. A bid is binding, and the winner books within 48 hours of the result or the space may go to the next bidder."]),
+        ("11. Permitted use and safety", ["You may run only the business stated in your booking and NFR Rent Agreement. Any change needs fresh written approval.", "Every business must follow the Petroleum Rules, 2002, the norms of the Petroleum and Explosives Safety Organisation (PESO), the oil company's safety rules, and all local laws and licences that apply to the business.", "No open flame, smoking, welding or heat sources inside the hazardous area around dispensers, tank fill points and vents.", "Food businesses (restaurants, dhabas, cloud kitchens and similar) cook on electric appliances only: induction plates, electric griddles and tandoors, microwave ovens, air fryers and electric fryers. LPG, PNG, coal, wood and any open flame are not allowed anywhere on the premises.", "No storage of petroleum products, gas cylinders, fireworks, chemicals or other hazardous goods without written approval.", "Tank fill points, the decantation area, tanker movement, fire-safety equipment and emergency exits must stay clear at all times.", "Infinch or the oil company may stop any activity that breaks these rules, without notice where safety requires it."]),
+        ("12. Structures, power and fit-out", ["Only removable structures such as portacabins, containers and kiosks are allowed, with prior approval of their size and position. No permanent construction, digging or change to the outlet is allowed.", "Electrical connections are made only by a licensed electrician through a separate meter or sub-meter approved by the dealer. Electricity, water and other running charges are paid by the business unless the NFR Rent Agreement says otherwise.", "At the end of the agreement, the business removes its structure and returns the space in the condition it was given."]),
+        ("13. Dealers", ["Only the Infinch team registers outlets. Registration costs ₹4,999, one time, and covers the site visit, drone and ground photography, area marking and the listing.", "Dealers offer only space they are entitled to offer under their oil company's policy.", "A dealer's phone number is shown only to Prime members, and only if the dealer agrees to it."]),
+        ("14. Use of the site", ["Do not give false information, place bids you do not mean to honour, copy or scrape listings, or use the site to contact dealers or members directly to avoid Infinch. Infinch may remove listings, enquiries, bids or accounts that break these terms."]),
+        ("15. Content and brand", ["The Infinch name, logo, site design, photos and data belong to Infinch or its partners. You may not reuse them without written permission. Oil company names and marks belong to their owners and are used only to identify outlets."]),
+        ("16. Liability", ["Infinch connects businesses with space and supports the paperwork. Each business is responsible for its own goods, staff, customers, licences and insurance at the outlet.", "To the extent the law allows, Infinch is not liable for indirect losses or loss of business, and its total liability for any claim is limited to the fees you paid to Infinch in the three months before the claim."]),
+        ("17. Suspension and ending", ["Infinch may suspend an account, plan or booking for a breach of these terms. You may close your account at any time; fees already paid for a running Pro period are not refunded."]),
+        ("18. Changes to these terms", ["Infinch may update these terms. The date below shows the latest version. Changes that affect a running booking or NFR Rent Agreement apply only with your consent."]),
+        ("19. Law and disputes", ["These terms are governed by the laws of India. Disputes are first raised with Infinch at the contact below; if unresolved, the courts at Sonipat, Haryana have jurisdiction."]),
     ])
     legal("privacy.html", "Privacy", "What Infinch collects when you use the site, and how it is used.", [
-        ("What we collect", ["When you send an enquiry or book a space we store your name, mobile number, email, and the details you type, such as company, business type, city and space needed. Dealers who list an outlet also share outlet details and photos.", "When sign-in launches, we will also store your account email, your plan, saved locations and pin codes, and any bids you place."]),
-        ("How we use it", ["To reply to your enquiry, match you with outlets, run bookings and bid rounds, verify businesses with the oil company, and arrange the space agreement. Payments are processed by the payment provider; Infinch does not store card or bank details. We do not sell your details."]),
+        ("What we collect", ["When you send an enquiry or book a space we store your name, mobile number, email, and the details you type, such as company, business type, city and space needed. When you book, we also store your PAN, address and the documents you upload (proposal letter, PAN, Aadhaar and signature) in a private store that only the Infinch team can open, and share them with the oil company for acceptance and verification. Dealers who list an outlet also share outlet details and photos.", "When sign-in launches, we will also store your account email, your plan, saved locations and pin codes, and any bids you place."]),
+        ("How we use it", ["To reply to your enquiry, match you with outlets, run bookings and bid rounds, verify businesses with the oil company, and arrange the NFR Rent Agreement. Payments are processed by the payment provider; Infinch does not store card or bank details. We do not sell your details."]),
         ("Dealer details", ["Infinch does not publish dealers' personal phone numbers. All public contact goes through the Infinch team."]),
         ("Your choices", [f"To see, correct or delete what we hold about you, email {EMAIL} or call {PHONE_TXT}."]),
     ])
@@ -756,44 +782,184 @@ def legal_pages():
 
 # ---------------------------------------------------------------- PLANS
 def plans():
-    free = ["Browse every live outlet on the map", "Search by district, business type and pin code", "Save up to 10 locations and 10 pin codes", "Send enquiries and book a space", "Space rent and photos for each outlet"]
-    pro = ["Everything in Free", "Unlimited saved locations and pin codes", "Due-date calendar: when every occupied space's agreement ends", "Alerts when a space in your pin codes falls free or comes up for renewal", "Bid for spaces when several businesses want the same site", "Updated occupancy data for every outlet", "Priority site visits and one account manager for multi-location rollouts"]
-    li = lambda xs: "".join(f"<li>{x}</li>" for x in xs)
+    rows = [
+        ("Pin codes you can search and save", "5", "25", "Unlimited"),
+        ("Photos of each outlet", "2: offered space and pump front", "Offered space, road, entry and exit, facilities", "All, including drone photos"),
+        ("Book a space", "Yes", "Yes", "Yes"),
+        ("Due dates: when each occupied space falls free", "—", "Yes", "Yes"),
+        ("Call RO Dealer", "—", "—", "Yes"),
+        ("Queue and quote for upcoming spaces", "—", "—", "Yes"),
+    ]
+    def cell(v):
+        return '<td class="no">—</td>' if v == "—" else f"<td>{v}</td>"
+    table = "".join(f"<tr><th scope=\"row\">{r[0]}</th>{cell(r[1])}{cell(r[2])}{cell(r[3])}</tr>" for r in rows)
     body = f"""{header('plans')}
 <section class="page-hero"><div class="wrap">
   <p class="crumb"><a href="/">Home</a><span>/</span><span>Plans</span></p>
-  <span class="kicker">Plans</span>
-  <h1>Start free. Go Pro to bid and plan ahead.</h1>
-  <p class="lede">Free covers finding and booking a space. Pro is for businesses opening several locations: see when spaces fall due, track more pin codes, and bid when a site is in demand.</p>
+  <span class="kicker">Membership</span>
+  <h1>Basic is free. Pro and Prime show more.</h1>
+  <p class="lede">Every plan lets you find and book space. Pro adds full photos and due dates. Prime adds drone photos, a direct line to the RO dealer and a place in the queue for spaces about to fall free. Pro and Prime are a one-time fee, valid for one year.</p>
 </div></section>
 <section class="sec"><div class="wrap">
-  <div class="plans">
-    <article class="plan"><h2>Free</h2><p class="plan-price">₹0</p><p class="muted">For a business looking for one or a few spaces.</p><ul class="ticks">{li(free)}</ul><a class="btn btn-ghost" href="/spaces.html">Find space</a></article>
-    <article class="plan pro"><span class="plan-tag">Launching soon</span><h2>Pro</h2><p class="plan-price">Price at launch</p><p class="muted">For chains, fleets and brands rolling out across many locations.</p><ul class="ticks">{li(pro)}</ul><a class="btn btn-amber" href="#waitlist">Join the Pro waitlist</a></article>
+  <div class="plans three">
+    <article class="plan"><h2>Basic</h2><p class="plan-price">Free</p><p class="muted">Look around and book a space.</p><a class="btn btn-ghost" href="/spaces.html">Find space</a></article>
+    <article class="plan pro"><h2>Pro</h2><p class="plan-price">₹999 <small>for 1 year</small></p><p class="muted">For a business choosing between a few towns.</p><a class="btn btn-amber" href="#waitlist" data-plan="Pro plan (₹999)">Join Pro</a></article>
+    <article class="plan prime"><span class="plan-tag">Most complete</span><h2>Prime</h2><p class="plan-price">₹1,999 <small>for 1 year</small></p><p class="muted">For chains and fleets opening many locations.</p><a class="btn btn-amber" href="#waitlist" data-plan="Prime plan (₹1,999)">Join Prime</a></article>
   </div>
-  <p class="muted" style="margin-top:24px">Booking any space carries a one-time booking fee (platform fee) of ₹1,000. Sign-in with email or Google is coming soon; until then, every Free feature is open without an account.</p>
+  <div class="tbl-wrap"><table class="compare"><thead><tr><th></th><th>Basic</th><th>Pro</th><th>Prime</th></tr></thead><tbody>{table}</tbody></table></div>
+  <p class="muted" style="margin-top:20px">Booking any space carries a ₹999 booking fee, and a 5% platform fee applies on every space-rent payment. Sign-in with email or Google is coming soon; plans activate with it.</p>
 </div></section>
 <section class="sec band"><div class="wrap two">
-  <div><h2>How bidding works</h2><ol class="steps-list">
-    <li>A space gets interest from more than one business, or comes up for renewal.</li>
-    <li>Infinch opens a timed bid round. The opening amount is the space rent under oil company policy.</li>
-    <li>Verified Pro members bid monthly space rent at or above that amount.</li>
-    <li>The highest valid bid at closing wins, after verification and oil company approval.</li>
-    <li>The winner pays the booking fee within 48 hours and the space agreement is signed.</li>
+  <div><h2>Queue and quote</h2><ol class="steps-list">
+    <li>Prime members join the queue for a space that is about to fall free, such as one whose agreement ends next year.</li>
+    <li>The queue is first come, first served: the first member in line gets the first offer.</li>
+    <li>A member may also quote a monthly space rent. If no other quote arrives before the quote window closes, the quote goes forward to the oil company automatically.</li>
+    <li>Spaces marked for bidding go to the highest valid bid instead.</li>
   </ol></div>
-  <div><h2>Due dates</h2><p class="lede" style="margin-top:16px">Every space agreement has an end date. Pro shows these dates for all occupied spaces in your pin codes, so you can plan your next location before it falls free.</p><p style="margin-top:16px"><a class="link" href="/terms.html">Read the full terms</a></p></div>
+  <div><h2>Call RO Dealer</h2><p class="lede" style="margin-top:16px">Prime members can call the dealer of an outlet directly to ask about the site. Numbers are shown only for dealers who agree to it.</p><p style="margin-top:16px"><a class="link" href="/terms.html">Read the full terms</a></p></div>
 </div></section>
 <section class="sec" id="waitlist" style="scroll-margin-top:110px"><div class="wrap contact-grid">
-  <div><span class="kicker">Pro waitlist</span><h2>Get Pro first</h2><p class="lede" style="margin-top:16px">Tell us how many locations you plan. The team calls you before Pro opens.</p></div>
+  <div><span class="kicker">Get Pro or Prime first</span><h2>Join before sign-in opens</h2><p class="lede" style="margin-top:16px">Tell us the plan you want. The team calls you to activate it as soon as sign-in opens.</p></div>
   {enquiry_form()}
 </div></section>
 """
     js = """
 document.addEventListener('DOMContentLoaded', () => {
   const sel = document.querySelector('select[name="format"]');
-  if (sel) { const o = document.createElement('option'); o.textContent = 'Pro plan waitlist'; sel.prepend(o); sel.value = 'Pro plan waitlist'; }
+  const add = t => { const o = document.createElement('option'); o.textContent = t; sel.prepend(o); };
+  if (sel) { add('Basic plan (free)'); add('Prime plan (₹1,999)'); add('Pro plan (₹999)'); sel.value = 'Prime plan (₹1,999)'; }
+  document.querySelectorAll('[data-plan]').forEach(a => a.addEventListener('click', () => { if (sel) sel.value = a.dataset.plan; }));
 });"""
-    write("plans.html", head("Plans — Infinch", "Free and Pro plans on Infinch: find and book space free, or go Pro for unlimited pin codes, due-date calendar and bidding.") + body + footer("", js))
+    write("plans.html", head("Plans — Infinch", "Basic (free), Pro (₹999) and Prime (₹1,999) membership on Infinch: photos, pin codes, due dates, Call RO Dealer, queue and quote.") + body + footer("", js))
+
+
+
+# ---------------------------------------------------------------- PRINTABLE DOCUMENTS
+DOC_CSS = """
+:root{--ink:#14181f;--fog:#5b6474;--line:#d9dde4;--amber:#E8731C}
+*{box-sizing:border-box}html,body{margin:0;background:#eef0f3;color:var(--ink);font-family:"Times New Roman",Georgia,serif;font-size:12pt;line-height:1.55}
+.bar{position:sticky;top:0;z-index:5;background:#101C36;color:#fff;font-family:system-ui,sans-serif;font-size:14px;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px 16px}
+.bar button,.bar label{font:600 14px system-ui,sans-serif;background:#E8731C;color:#fff;border:0;border-radius:8px;padding:9px 14px;cursor:pointer}
+.bar label{background:#2a3a5e}.bar input{display:none}
+.page{width:210mm;min-height:297mm;margin:18px auto;background:#fff;padding:22mm 22mm 24mm;box-shadow:0 4px 24px rgba(0,0,0,.12)}
+.lh{height:38mm;border:1.5px dashed #c7ccd5;border-radius:6px;display:grid;place-items:center;color:#8a93a3;font:13px system-ui,sans-serif;margin-bottom:8mm}
+h1{font-size:15pt;text-align:center;margin:0 0 4mm;letter-spacing:.3px}h2{font-size:12pt;margin:6mm 0 2mm}
+p{margin:0 0 3mm}ol{margin:0 0 3mm;padding-left:6mm}li{margin:0 0 2mm}
+table{width:100%;border-collapse:collapse;margin:2mm 0 4mm;font-size:11pt}td,th{border:1px solid #9aa2ae;padding:5px 8px;text-align:left;vertical-align:top}th{width:38%;background:#f4f5f7;font-weight:600}
+.blank{display:inline-block;min-width:40mm;border-bottom:1px solid #444}
+.sigs{display:grid;grid-template-columns:repeat(3,1fr);gap:8mm;margin-top:14mm}.sig{border-top:1px solid #333;padding-top:2mm;font-size:10.5pt}.sig .img{height:18mm;display:flex;align-items:flex-end}.sig img{max-height:18mm;max-width:100%}
+.two .sigs{grid-template-columns:1fr 1fr}.small{font-size:10pt;color:var(--fog)}
+@media screen and (max-width:820px){.page{width:auto;margin:10px;padding:18px}.sigs{grid-template-columns:1fr}}
+@media print{@page{size:A4;margin:0}html,body{background:#fff}.bar{display:none}.page{margin:0;box-shadow:none;width:auto;min-height:0}.lh{border:0;color:transparent}}
+"""
+
+DOC_JS_COMMON = """
+const D = (() => { try { return JSON.parse(localStorage.getItem('infinch_booking') || 'null'); } catch (e) { return null; } })() || {};
+const B = '<span class="blank">&nbsp;</span>';
+const e = v => v ? String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])) : B;
+const money = n => n ? 'Rs. ' + Math.round(n).toLocaleString('en-IN') : B;
+document.querySelectorAll('[data-f]').forEach(el => { const k = el.dataset.f; el.innerHTML = k === 'rent' ? money(D.rent) : k === 'half' ? money(D.rent / 2) : k === 'adv' ? money(D.rent * 2) : k === 'bal' ? money(D.rent * 2.5) : k === 'area' ? (D.area ? Number(D.area).toLocaleString('en-IN') + ' sq ft' : B) : k === 'date' ? (D.date ? new Date(D.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) : B) : e(D[k]); });
+"""
+
+def doc_page(fname, title, body, js=""):
+    html = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>{title} — Infinch</title><link rel="icon" href="/favicon.ico"><style>{DOC_CSS}</style></head><body>
+{body}
+<script>{DOC_JS_COMMON}{js}</script></body></html>"""
+    write(fname, html)
+
+
+def letter():
+    body = """<div class="bar"><span>Print this on your letterhead. The top of the page is left blank for it.</span><button onclick="print()">Print or save as PDF</button></div>
+<div class="page">
+  <div class="lh">Your letterhead prints here</div>
+  <p style="text-align:right">Date: <span data-f="date"></span></p>
+  <p>To<br>The Authorised Signatory<br>Indian Oil Corporation Limited<br>(Through Infinch, infinch.com)</p>
+  <p><b>Subject: Proposal to use space at <span data-f="outlet"></span> (RO code <span data-f="ro"></span>) — booking reference <span data-f="ref"></span></b></p>
+  <p>Dear Sir / Madam,</p>
+  <p>I / we propose to use the space offered at the above retail outlet on the terms of the NFR Rent Agreement, for the business described below.</p>
+  <table>
+    <tr><th>Name of applicant</th><td data-f="name"></td></tr>
+    <tr><th>Firm / company</th><td data-f="company"></td></tr>
+    <tr><th>Constitution</th><td data-f="entity"></td></tr>
+    <tr><th>PAN</th><td data-f="pan"></td></tr>
+    <tr><th>GSTIN</th><td data-f="gstin"></td></tr>
+    <tr><th>Address</th><td data-f="address"></td></tr>
+    <tr><th>Mobile / email</th><td><span data-f="phone"></span> / <span data-f="email"></span></td></tr>
+    <tr><th>Retail outlet</th><td><span data-f="outlet"></span>, <span data-f="address_outlet"></span></td></tr>
+    <tr><th>Area</th><td><span data-f="area"></span> (<span data-f="space_need"></span>)</td></tr>
+    <tr><th>Type of business</th><td data-f="business"></td></tr>
+    <tr><th>Work to be carried out</th><td data-f="work"></td></tr>
+    <tr><th>Term</th><td>11 months 29 days, renewable</td></tr>
+    <tr><th>Monthly space rent</th><td data-f="rent"></td></tr>
+  </table>
+  <p><b>Declaration.</b> I / we declare that:</p>
+  <ol>
+    <li>The details above are true, and only the business stated above will be carried out on the space.</li>
+    <li>All work will follow the Petroleum Rules, 2002, PESO norms and the safety rules of Indian Oil Corporation Limited. No open flame, smoking, welding, LPG, coal or wood fire will be used on the premises; any cooking will be on electric appliances only.</li>
+    <li>No petroleum products, gas cylinders, fireworks, chemicals or other hazardous goods will be stored without written approval.</li>
+    <li>Tank fill points, the decantation area, tanker movement, fire equipment and exits will be kept clear at all times.</li>
+    <li>I / we consent to verification of identity, documents and activity by the Corporation and Infinch, on site and otherwise.</li>
+  </ol>
+  <p>Copies of PAN and Aadhaar are enclosed.</p>
+  <div class="sigs" style="grid-template-columns:1fr 1fr"><div class="sig"><div class="img"></div>Signature of applicant<br>Name: <span data-f="name"></span><br>Seal (if any)</div><div></div></div>
+</div>"""
+    doc_page("letter.html", "Proposal letter", body)
+
+
+def agreement():
+    body = """<div class="bar"><span>Draft for review. Final copy is issued after acceptance by Indian Oil Corporation Limited.</span><label>Add tenant signature<input type="file" accept="image/*" id="sigIn"></label><button onclick="print()">Print or save as PDF</button></div>
+<div class="page">
+  <h1>NFR RENT AGREEMENT</h1>
+  <p class="small" style="text-align:center">Reference <span data-f="ref"></span> &nbsp;·&nbsp; Prepared through Infinch (infinch.com)</p>
+  <p>This NFR Rent Agreement is made on the date of acceptance stated below, between:</p>
+  <p><b>Indian Oil Corporation Limited</b>, a Government of India undertaking, acting through its authorised signatory (the <b>“Corporation”</b>); and</p>
+  <p><b><span data-f="name"></span></b> <span data-f="company"></span>, <span data-f="entity"></span>, PAN <span data-f="pan"></span>, residing at / having its office at <span data-f="address"></span> (the <b>“Tenant”</b>).</p>
+  <p><b>Infinch</b> (infinch.com) signs this agreement only as the facilitator that introduced the parties and recorded their acceptance. Infinch is not a party to the tenancy.</p>
+
+  <h2>Schedule</h2>
+  <table>
+    <tr><th>Retail outlet</th><td><span data-f="outlet"></span> (RO code <span data-f="ro"></span>), <span data-f="address_outlet"></span></td></tr>
+    <tr><th>Space</th><td><span data-f="area"></span>, as marked on the outlet photograph attached (<span data-f="space_need"></span>)</td></tr>
+    <tr><th>Permitted business</th><td><span data-f="business"></span>: <span data-f="work"></span></td></tr>
+    <tr><th>Date of acceptance (start date)</th><td><span class="blank">&nbsp;</span> — the Tenant may occupy the space from this date</td></tr>
+    <tr><th>Term</th><td>11 months 29 days from the start date, renewable by mutual consent</td></tr>
+    <tr><th>Monthly space rent</th><td><span data-f="rent"></span>, excluding GST</td></tr>
+    <tr><th>Paid at booking</th><td>Half a month's space rent: <span data-f="half"></span></td></tr>
+    <tr><th>Due within 5 days of acceptance</th><td>Balance 2½ months: <span data-f="bal"></span> (first month's space rent and 2 months' advance)</td></tr>
+    <tr><th>Advance held</th><td>2 months' space rent: <span data-f="adv"></span>, adjusted against the last 2 months of occupation</td></tr>
+    <tr><th>Rent due date</th><td>The same date each month as the start date (the last day of the month where that date does not exist), with 5 days to pay</td></tr>
+    <tr><th>Lock-in</th><td>First 3 months</td></tr>
+    <tr><th>Notice</th><td>2 months</td></tr>
+    <tr><th>Increase</th><td>10% at each renewal</td></tr>
+  </table>
+
+  <h2>Terms</h2>
+  <ol>
+    <li><b>Use.</b> The Tenant uses the space only for the permitted business. Any change needs the Corporation's written approval. The Tenant may not sublet, assign or share the space.</li>
+    <li><b>Payment.</b> Space rent is paid in advance through Infinch on or before the due date, and Infinch remits it to the Corporation. A platform fee of 5% on each payment and the booking fee of Rs. 999 are payable to Infinch and are not part of the space rent. GST applies as per law.</li>
+    <li><b>Late payment.</b> If rent is not paid within 5 days of the due date, a late fee of 1% of the amount due is added for each further day, up to 25%. If the next month's rent also falls due, the late fee runs on the full amount due.</li>
+    <li><b>Default.</b> If rent remains unpaid into the third month, this agreement ends automatically and the Tenant vacates within that month, unless the full amount due, with late fees, is paid first. Amounts still due remain recoverable from the Tenant.</li>
+    <li><b>Lock-in and notice.</b> The Tenant may not leave during the first 3 months. After that, the Tenant may end this agreement by giving 2 months' written notice; the advance is adjusted against those months. Non-payment does not count as notice.</li>
+    <li><b>Safety.</b> The Tenant complies with the Petroleum Rules, 2002, the norms of the Petroleum and Explosives Safety Organisation (PESO) and the Corporation's safety rules. No open flame, smoking, welding or heat source is allowed; any cooking is on electric appliances only, with no LPG, PNG, coal or wood. No hazardous goods are stored without written approval. Tank fill points, the decantation area, tanker movement, fire equipment and exits are kept clear at all times.</li>
+    <li><b>Structures and utilities.</b> Only removable structures such as portacabins, containers and kiosks are allowed, with prior approval of size and position. No permanent construction or digging is allowed. Electricity is taken through a separate meter or sub-meter, and running charges are paid by the Tenant.</li>
+    <li><b>Licences and conduct.</b> The Tenant holds every licence its business needs, and is responsible for its goods, staff, customers and insurance. The Tenant indemnifies the Corporation and the dealer against any loss caused by its business.</li>
+    <li><b>Inspection and stoppage.</b> The Corporation may inspect the space at any time and stop any activity that is unsafe or breaks this agreement, without notice where safety requires it.</li>
+    <li><b>Handover.</b> When this agreement ends, the Tenant removes its structures and belongings and hands back the space in the condition received.</li>
+    <li><b>Corporation's NFR terms.</b> The Corporation's terms for non-fuel-retail space, as issued from time to time, form part of this agreement and prevail over any conflicting term above.</li>
+    <li><b>Stamp duty and registration.</b> This agreement is executed electronically. A party that needs a stamped copy may print this agreement on stamp paper of the value required in the state where the outlet is located and have it signed at the Corporation's office. A term longer than 11 months 29 days requires registration with the Sub-Registrar, arranged and paid for by the Tenant.</li>
+    <li><b>Law.</b> This agreement is governed by the laws of India. Courts having jurisdiction over the outlet's location decide any dispute.</li>
+  </ol>
+
+  <div class="sigs">
+    <div class="sig"><div class="img" id="sigTenant"></div>For the Tenant<br><span data-f="name"></span></div>
+    <div class="sig"><div class="img"></div>For Indian Oil Corporation Limited<br>Authorised signatory<br>Name, designation, office</div>
+    <div class="sig"><div class="img"></div>Infinch (facilitator)<br>Authorised signatory</div>
+  </div>
+</div>"""
+    js = """
+document.getElementById('sigIn').addEventListener('change', ev => { const f = ev.target.files[0]; if (!f) return; const u = URL.createObjectURL(f); document.getElementById('sigTenant').innerHTML = '<img alt="Tenant signature" src="' + u + '">'; });"""
+    doc_page("agreement.html", "NFR Rent Agreement", body, js)
 
 
 # ---------------------------------------------------------------- BOOK
@@ -806,7 +972,7 @@ def book():
     <div>
       <span class="kicker">Book this space</span>
       <h1 class="book-h">Tell us about your business</h1>
-      <p class="lede" style="margin-top:12px">Takes two minutes. After you confirm, pay the ₹1,000 booking fee and the space is reserved for you while verification and the space agreement are completed.</p>
+      <p class="lede" style="margin-top:12px">Fill the form, print the proposal letter on your letterhead, upload your documents and pay half a month's space rent with the ₹999 booking fee. The oil company accepts or declines within 2 working days.</p>
 
       <form class="book-form" id="bookForm" novalidate>
         <p style="position:absolute;left:-9999px" aria-hidden="true"><label>Leave empty <input name="website" tabindex="-1" autocomplete="off"></label></p>
@@ -815,13 +981,18 @@ def book():
           <label class="fld">Mobile<input name="phone" type="tel" required autocomplete="tel" inputmode="tel" placeholder="10-digit mobile"></label>
           <label class="fld">Email<input name="email" type="email" autocomplete="email" placeholder="For the booking receipt"></label>
           <label class="fld">Company or shop name<input name="company" autocomplete="organization"></label>
+          <label class="fld">Booking in the name of<select name="entity"><option>Individual / proprietor</option><option>Partnership firm</option><option>Company / LLP</option></select></label>
+          <label class="fld">PAN<input name="pan" maxlength="10" autocapitalize="characters" placeholder="As on the PAN card"></label>
+          <label class="fld">GSTIN (if any)<input name="gstin" maxlength="15" autocapitalize="characters"></label>
+          <label class="fld full">Address (as on Aadhaar or company records)<textarea name="address" rows="2"></textarea></label>
         </fieldset>
         <fieldset class="panel form-grid"><legend>2. Your work</legend>
           <label class="fld">What will you run here?<select name="business_type" required>{fopts}</select></label>
-          <label class="fld">How long do you need it?<select name="duration" required><option value="">Choose</option><option>1–3 months</option><option>3–6 months</option><option>6–11 months</option><option>1–3 years</option><option>3–5 years</option></select></label>
-          <label class="fld">Start from<input name="start_date" type="date"></label>
+          <label class="fld">Agreement term<select name="duration" required><option>11 months 29 days (renewable)</option></select></label>
+          <label class="fld">Preferred start<input name="start_date" type="date"></label>
           <label class="fld">Area you need (sq ft)<input name="size" inputmode="numeric" id="sizeField"></label>
-          <label class="fld full">Describe the work<textarea name="message" placeholder="e.g. Grocery dark store with 6 delivery bikes, open 7 am to 11 pm"></textarea></label>
+          <label class="fld full">Describe the work in detail<textarea name="message" required placeholder="e.g. Grocery dark store with 6 delivery bikes, open 7 am to 11 pm, no cooking, no gas cylinders"></textarea></label>
+          <p class="muted full" style="margin:0">This goes into your proposal letter for the oil company, so write exactly what you will do on the site.</p>
         </fieldset>
         <fieldset class="panel"><legend>3. Space you need</legend>
           <div class="choice">
@@ -838,9 +1009,17 @@ def book():
           </div>
         </fieldset>
         <fieldset class="panel conditions"><legend>4. Booking conditions</legend>
+          <div class="money" id="money"></div>
           <ol>
-            <li><b>Booking.</b> The space is reserved once the booking fee is paid and Infinch accepts your request.</li>
-            <li><b>Verification before you start.</b> On arrival, the Infinch team and the oil company verify your identity, business documents and the activity you plan to run. You may set up only after this verification is cleared and the space agreement is signed with the oil company.</li>
+            <li><b>Booking.</b> You pay half a month's space rent, the ₹999 booking fee and a 5% platform fee. Infinch sends your proposal to the oil company at once.</li>
+            <li><b>Acceptance.</b> The oil company accepts or declines within 2 working days. If it declines, everything except the ₹999 booking fee is refunded.</li>
+            <li><b>Start date.</b> The space is yours from the day of acceptance, and every date in the agreement counts from that day.</li>
+            <li><b>Balance.</b> Within 5 days of acceptance you pay the balance 2½ months: the first month's space rent and 2 months' advance. If it is not paid in time, the booking is cancelled and the half-month payment is forfeited.</li>
+            <li><b>Monthly space rent.</b> From the second month, rent is due on the same date each month as the acceptance date, with 5 days to pay. After that, a late fee of 1% of the amount due is added for each day, up to 25%.</li>
+            <li><b>Non-payment.</b> If a month stays unpaid, the next month's rent is added and the late fee runs on the full amount due. If the third month is reached without payment, the agreement ends automatically and the space must be vacated within that month, unless the full amount due is paid.</li>
+            <li><b>Lock-in and notice.</b> The first 3 months are a lock-in period. To leave later, give 2 months' notice; the 2 months' advance covers those months.</li>
+            <li><b>Term and increase.</b> The NFR Rent Agreement runs for 11 months 29 days and renews; the space rent rises by 10% at each renewal.</li>
+            <li><b>Verification.</b> The oil company may verify your identity, documents and activity on site. You run only the business stated in this booking.</li>
             <li><b>Approved activity only.</b> You may run only the business stated in this booking. Any change needs fresh approval.</li>
             <li><b>Safety and statutory compliance.</b> All work must follow the Petroleum Rules, 2002, PESO norms and the oil company's safety rules. No open flame, smoking, welding or heat sources near dispensers, tank fill points or vents; food businesses cook on electric appliances only (induction plate, electric griddle, microwave), with no LPG, coal or open flame anywhere on the premises; no storage of petroleum, LPG cylinders, fireworks or other hazardous goods without written approval; tank fill points, the decantation area, fire equipment and exits stay clear at all times.</li>
             <li><b>Right to stop work.</b> Infinch or the oil company may stop any activity that breaks these conditions.</li>
@@ -849,16 +1028,35 @@ def book():
         <label class="agree"><input type="checkbox" id="agree" required><span>I have read the booking conditions and the <a class="link" href="/terms.html" target="_blank">terms</a>, and I agree to them.</span></label>
         <label class="agree"><input type="checkbox" id="agree2" required><span>I will run only the business stated above and follow the Petroleum Rules, 2002, PESO norms and the oil company's safety rules.</span></label>
         <div class="form-msg" id="bookMsg" role="status" aria-live="polite"></div>
-        <button class="btn btn-amber btn-lg" type="submit">Confirm and continue to payment {ICON['arrow']}</button>
+        <button class="btn btn-amber btn-lg" type="submit">Save and continue {ICON['arrow']}</button>
       </form>
 
+      <div class="panel pay" id="docs" hidden>
+        <span class="kicker">Step 2 of 3</span>
+        <h2>Proposal letter and documents</h2>
+        <p class="lede" style="margin:10px 0 18px">Reference <b class="g" id="refCode"></b>. Keep it for any call or WhatsApp.</p>
+        <ol class="steps-list">
+          <li>Open your proposal letter, print it on your letterhead, sign it and scan or photograph it.</li>
+          <li>Upload it with your PAN card, Aadhaar card (masked Aadhaar is fine) and your signature on white paper.</li>
+        </ol>
+        <p style="margin:14px 0 20px"><a class="btn btn-ghost" id="letterBtn" target="_blank" rel="noopener">Open proposal letter {ICON['arrow']}</a> <a class="btn btn-ghost" id="agrBtn" target="_blank" rel="noopener">Preview NFR Rent Agreement</a></p>
+        <form id="docForm" class="form-grid" novalidate>
+          <label class="fld">Signed proposal letter<input type="file" name="letter" accept="image/*,application/pdf" required></label>
+          <label class="fld">PAN card<input type="file" name="pan" accept="image/*,application/pdf" required></label>
+          <label class="fld">Aadhaar card<input type="file" name="aadhaar" accept="image/*,application/pdf" required></label>
+          <label class="fld">Your signature<input type="file" name="signature" accept="image/*" required></label>
+          <p class="muted full" style="margin:0">Each file up to 5 MB: JPG, PNG or PDF. Files go to a private store that only the Infinch team can open.</p>
+          <div class="form-msg full" id="docMsg" role="status" aria-live="polite"></div>
+          <div class="full"><button class="btn btn-amber" type="submit">Upload and continue {ICON['arrow']}</button></div>
+        </form>
+      </div>
+
       <div class="panel pay" id="pay" hidden>
-        <span class="kicker">Step 2 of 2</span>
-        <h2>Pay the booking fee</h2>
-        <p class="lede" style="margin:10px 0 18px">Your booking request is saved. Reference <b class="g" id="refCode"></b>. Keep it for any call or WhatsApp.</p>
-        <div class="pay-amt"><span>Booking fee</span><b>₹1,000</b></div>
+        <span class="kicker">Step 3 of 3</span>
+        <h2>Pay to book</h2>
+        <div class="pay-amt"><span>Half month + booking fee + platform fee</span><b id="payNow"></b></div>
         <div id="payAction"></div>
-        <p class="muted" style="margin-top:16px">After payment the team calls within one working day to schedule your on-site verification. You can set up only after verification is cleared and the licence is signed.</p>
+        <p class="muted" style="margin-top:16px">Once paid, your proposal goes to the oil company, which accepts or declines within 2 working days. The NFR Rent Agreement is then sent to you, the oil company and Infinch.</p>
       </div>
     </div>
 
@@ -889,16 +1087,20 @@ document.addEventListener('DOMContentLoaded', async () => {
   $('crumbOutlet').textContent = name; $('crumbOutlet').href = $('bsLink').href = '/outlet.html?ro=' + r.ro_code;
   $('bsName').textContent = name; $('bsAddr').textContent = IF.cleanAddr(r.address);
   $('sizeField').value = r.area_sqft; $('sizeField').placeholder = 'Up to ' + IF.fmtNum(r.area_sqft);
-  $('bsList').innerHTML = [['Area on offer', IF.fmtNum(r.area_sqft) + ' sq ft'], ['Monthly space rent', IF.inr(r.monthly_fee)], ['Security deposit', IF.inr(r.security_deposit)],
-    ['First month', IF.inr(Math.round(r.monthly_fee * 1.25)) + ' incl. onboarding'], ['Booking fee now', '₹1,000']].map(([k, v]) => '<div><dt>' + k + '</dt><dd>' + IF.esc(v) + '</dd></div>').join('');
+  const P = IF.plan(r.monthly_fee);
+  $('bsList').innerHTML = [['Area on offer', IF.fmtNum(r.area_sqft) + ' sq ft'], ['Monthly space rent', IF.inr(r.monthly_fee)], ['Pay now', IF.inr(P.now)],
+    ['Within 5 days of acceptance', IF.inr(P.balanceTotal)], ['Monthly from month 2', IF.inr(P.monthly)]].map(([k, v]) => '<div><dt>' + k + '</dt><dd>' + IF.esc(v) + '</dd></div>').join('');
+  $('money').innerHTML = '<table class="mt"><tr><th>Now</th><td>Half month ' + IF.inr(P.half) + ' + booking fee ₹999 + platform fee ' + IF.inr(P.nowParts.platform) + '</td><td><b>' + IF.inr(P.now) + '</b></td></tr>'
+    + '<tr><th>Within 5 days of acceptance</th><td>Balance 2½ months ' + IF.inr(P.balance) + ' + 5% platform fee</td><td><b>' + IF.inr(P.balanceTotal) + '</b></td></tr>'
+    + '<tr><th>Every month from month 2</th><td>Space rent ' + IF.inr(r.monthly_fee) + ' + 5% platform fee</td><td><b>' + IF.inr(P.monthly) + '</b></td></tr></table><p class="muted" style="margin:8px 0 14px">Excluding GST.</p>';
   try { const ph = await IF.photos(r.ro_code); const o = ph.find(p => p.category === 'OFFER') || ph[0];
     $('bsPh').innerHTML = o ? '<img src="' + IF.esc(IF.photoUrl(o.storage_path)) + '" alt="' + IF.esc(o.caption || name) + '">' : IF.placeholder(r.ro_name, 2);
   } catch (e) { $('bsPh').innerHTML = IF.placeholder(r.ro_name, 2); }
   const wa = t => IF.waLink(t); $('bsWa').href = wa('Hello Infinch, I want to book space at ' + name + ' (code ' + r.ro_code + ').');
   // covered structure options
-  const P = C.STRUCTURE_PARTNER || {};
-  const partnerHtml = (P.name || P.phone || P.website)
-    ? '<div class="partner-box"><b>' + IF.esc(P.name || 'Structure partner') + '</b>' + (P.phone ? '<a href="tel:' + IF.esc(P.phone) + '">' + IF.esc(P.phone) + '</a>' : '') + (P.website ? '<a target="_blank" rel="noopener" href="' + IF.esc(P.website) + '">' + IF.esc(P.website.replace(/^https?:\\/\\//, '')) + '</a>' : '') + '</div>'
+  const SP = C.STRUCTURE_PARTNER || {};
+  const partnerHtml = (SP.name || SP.phone || SP.website)
+    ? '<div class="partner-box"><b>' + IF.esc(SP.name || 'Structure partner') + '</b>' + (SP.phone ? '<a href="tel:' + IF.esc(SP.phone) + '">' + IF.esc(SP.phone) + '</a>' : '') + (SP.website ? '<a target="_blank" rel="noopener" href="' + IF.esc(SP.website) + '">' + IF.esc(SP.website.replace(/^https?:\\/\\//, '')) + '</a>' : '') + '</div>'
     : '<div class="partner-box empty"><b>Structure partner</b><span>Partner contact will be listed here soon. Until then, the Infinch team connects you to a portacabin or container maker after booking.</span></div>';
   const sync = () => {
     const covered = document.querySelector('input[name="space_need"]:checked').value === 'Covered structure';
@@ -915,28 +1117,50 @@ document.addEventListener('DOMContentLoaded', async () => {
     const phone = (v('phone') || '').replace(/[^\\d+]/g, '');
     if (!v('name')) return msg('err', 'Enter your name.');
     if (phone.replace(/\\D/g, '').length < 10) return msg('err', 'Enter a 10-digit mobile number.');
-    if (!v('duration')) return msg('err', 'Choose how long you need the space.');
+    if (!v('message')) return msg('err', 'Describe the work you will do on the site.');
     if (!$('agree').checked || !$('agree2').checked) return msg('err', 'Tick both boxes to accept the booking conditions and safety rules.');
     const ref = 'INF-' + r.ro_code + '-' + Math.random().toString(36).slice(2, 7).toUpperCase();
     const covered = v('space_need') === 'Covered structure';
     const row = { kind: 'booking', name: v('name'), phone, email: v('email'), company: v('company'), ro_code: r.ro_code, city: r.district,
       space_format: v('business_type'), business_type: v('business_type'), duration: v('duration'), start_date: v('start_date'), size_needed: v('size'),
       space_need: v('space_need'), structure_route: covered ? v('structure_route') : null, message: v('message'),
-      details: { ref, outlet: name, monthly_fee: r.monthly_fee, area_sqft: r.area_sqft }, page: location.pathname + location.search };
+      details: { ref, outlet: name, monthly_fee: r.monthly_fee, area_sqft: r.area_sqft, entity: v('entity'), pan: (v('pan') || '').toUpperCase() || null, gstin: (v('gstin') || '').toUpperCase() || null, address: v('address'), pay_now: P.now }, page: location.pathname + location.search };
     const btn = f.querySelector('button[type="submit"]'); btn.disabled = true;
     const { error } = await window.sb.from('enquiries').insert(row);
     btn.disabled = false;
     if (error) return msg('err', 'Could not save the booking right now. Send it on WhatsApp instead, or call +91 99103 25203.');
-    f.hidden = true; $('pay').hidden = false; $('refCode').textContent = ref;
-    const waText = 'Hello Infinch, booking reference ' + ref + ' for ' + name + '. Name: ' + row.name + ', mobile: ' + phone + '.';
-    $('payAction').innerHTML = C.PAYMENT_LINK
-      ? '<a class="btn btn-amber btn-lg" target="_blank" rel="noopener" href="' + IF.esc(C.PAYMENT_LINK) + '">Pay ₹1,000 now</a><p class="muted" style="margin-top:10px">Write reference ' + ref + ' in the payment note.</p>'
-      : '<div class="partner-box empty"><b>Online payment opens shortly</b><span>The team will call you with the payment link. To speed it up, send your reference on WhatsApp.</span></div><a class="btn btn-wa btn-lg" style="margin-top:14px" target="_blank" rel="noopener" href="' + wa(waText) + '">Send reference on WhatsApp</a>';
-    $('pay').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const draft = { ref, ro: r.ro_code, outlet: name, address_outlet: IF.cleanAddr(r.address) + ', ' + r.district, area: r.area_sqft, rent: r.monthly_fee,
+      name: row.name, company: row.company, entity: v('entity'), pan: row.details.pan, gstin: row.details.gstin, address: v('address'), phone, email: row.email,
+      business: row.business_type, work: row.message, space_need: row.space_need, date: new Date().toISOString().slice(0, 10) };
+    try { localStorage.setItem('infinch_booking', JSON.stringify(draft)); } catch (e) {}
+    f.hidden = true; $('docs').hidden = false; $('refCode').textContent = ref;
+    $('letterBtn').href = '/letter.html'; $('agrBtn').href = '/agreement.html';
+    $('docs').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const showPay = () => {
+      $('docs').hidden = true; $('pay').hidden = false; $('payNow').textContent = IF.inr(P.now);
+      const waText = 'Hello Infinch, booking reference ' + ref + ' for ' + name + '. Name: ' + row.name + ', mobile: ' + phone + '.';
+      $('payAction').innerHTML = C.PAYMENT_LINK
+        ? '<a class="btn btn-amber btn-lg" target="_blank" rel="noopener" href="' + IF.esc(C.PAYMENT_LINK) + '">Pay ' + IF.inr(P.now) + ' now</a><p class="muted" style="margin-top:10px">Write reference ' + ref + ' in the payment note.</p>'
+        : '<div class="partner-box empty"><b>Online payment opens shortly</b><span>The team will call you with the payment link. To speed it up, send your reference on WhatsApp.</span></div><a class="btn btn-wa btn-lg" style="margin-top:14px" target="_blank" rel="noopener" href="' + wa(waText) + '">Send reference on WhatsApp</a>';
+      $('pay').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    $('docForm').addEventListener('submit', async ev => {
+      ev.preventDefault(); const df = ev.target, dm = $('docMsg');
+      const files = ['letter', 'pan', 'aadhaar', 'signature'].map(k => [k, df[k].files[0]]);
+      if (files.some(([, fl]) => !fl)) { dm.className = 'form-msg err'; dm.textContent = 'Choose all four files.'; return; }
+      if (files.some(([, fl]) => fl.size > 5242880)) { dm.className = 'form-msg err'; dm.textContent = 'Each file must be 5 MB or less.'; return; }
+      const bt = df.querySelector('button'); bt.disabled = true; dm.className = 'form-msg'; dm.textContent = 'Uploading…';
+      for (const [k, fl] of files) {
+        const ext = (fl.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+        const { error } = await window.sb.storage.from('booking-docs').upload(ref + '/' + k + '-' + Date.now() + '.' + ext, fl, { contentType: fl.type });
+        if (error) { bt.disabled = false; dm.className = 'form-msg err'; dm.textContent = 'Upload failed for ' + k + '. Try again, or send the documents on WhatsApp with your reference.'; return; }
+      }
+      showPay();
+    });
   });
 });"""
     write("book.html", head("Book space — Infinch", "Book business space at a fuel station: share your details, choose open space or a covered structure, and pay the booking fee.") + body + footer("", js))
 
 
 if __name__ == "__main__":
-    home(); spaces(); outlet(); fmt_page(); category(); dealers(); about(); contact(); legal_pages(); plans(); book()
+    home(); spaces(); outlet(); fmt_page(); category(); dealers(); about(); contact(); legal_pages(); plans(); letter(); agreement(); book()

@@ -17,7 +17,7 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/site.css?v=20261211g">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261212a">
 </head>
 <body>
 <header class="site-head">
@@ -49,7 +49,7 @@
     <div>
       <span class="kicker">Book this space</span>
       <h1 class="book-h">Tell us about your business</h1>
-      <p class="lede" style="margin-top:12px">Takes two minutes. After you confirm, pay the ₹1,000 booking fee and the space is reserved for you while verification and the space agreement are completed.</p>
+      <p class="lede" style="margin-top:12px">Fill the form, print the proposal letter on your letterhead, upload your documents and pay half a month's space rent with the ₹999 booking fee. The oil company accepts or declines within 2 working days.</p>
 
       <form class="book-form" id="bookForm" novalidate>
         <p style="position:absolute;left:-9999px" aria-hidden="true"><label>Leave empty <input name="website" tabindex="-1" autocomplete="off"></label></p>
@@ -58,13 +58,18 @@
           <label class="fld">Mobile<input name="phone" type="tel" required autocomplete="tel" inputmode="tel" placeholder="10-digit mobile"></label>
           <label class="fld">Email<input name="email" type="email" autocomplete="email" placeholder="For the booking receipt"></label>
           <label class="fld">Company or shop name<input name="company" autocomplete="organization"></label>
+          <label class="fld">Booking in the name of<select name="entity"><option>Individual / proprietor</option><option>Partnership firm</option><option>Company / LLP</option></select></label>
+          <label class="fld">PAN<input name="pan" maxlength="10" autocapitalize="characters" placeholder="As on the PAN card"></label>
+          <label class="fld">GSTIN (if any)<input name="gstin" maxlength="15" autocapitalize="characters"></label>
+          <label class="fld full">Address (as on Aadhaar or company records)<textarea name="address" rows="2"></textarea></label>
         </fieldset>
         <fieldset class="panel form-grid"><legend>2. Your work</legend>
           <label class="fld">What will you run here?<select name="business_type" required><optgroup label="Logistics &amp; Warehousing"><option value="Warehousing">Warehousing</option><option value="Dark store">Dark store</option><option value="Logistics hub">Logistics hub</option><option value="Cross-dock &amp; transit point">Cross-dock &amp; transit point</option><option value="Parcel pickup point">Parcel pickup point</option><option value="Smart parcel lockers">Smart parcel lockers</option><option value="Truck &amp; fleet parking">Truck &amp; fleet parking</option><option value="Container &amp; material yard">Container &amp; material yard</option><option value="Others – Logistics &amp; Warehousing">Others</option></optgroup><optgroup label="EV &amp; Clean Mobility"><option value="EV charging bay">EV charging bay</option><option value="Battery swap cabinet">Battery swap cabinet</option><option value="Battery swap station">Battery swap station</option><option value="E-bike rental &amp; service point">E-bike rental &amp; service point</option><option value="Others – EV &amp; Clean Mobility">Others</option></optgroup><optgroup label="Food &amp; Beverage"><option value="Café &amp; coffee bar">Café &amp; coffee bar</option><option value="Tea &amp; snack counter">Tea &amp; snack counter</option><option value="Quick-service restaurant">Quick-service restaurant</option><option value="Highway dhaba">Highway dhaba</option><option value="Bakery &amp; sweet shop">Bakery &amp; sweet shop</option><option value="Ice-cream &amp; dessert parlour">Ice-cream &amp; dessert parlour</option><option value="Juice &amp; beverage bar">Juice &amp; beverage bar</option><option value="Cloud kitchen">Cloud kitchen</option><option value="Others – Food &amp; Beverage">Others</option></optgroup><optgroup label="Retail"><option value="Convenience store">Convenience store</option><option value="Retail kiosk">Retail kiosk</option><option value="Pharmacy">Pharmacy</option><option value="Mobile &amp; electronics store">Mobile &amp; electronics store</option><option value="Agri-input store">Agri-input store</option><option value="Dairy &amp; milk booth">Dairy &amp; milk booth</option><option value="Fruit &amp; vegetable kiosk">Fruit &amp; vegetable kiosk</option><option value="Florist &amp; gift store">Florist &amp; gift store</option><option value="Brand display &amp; sampling">Brand display &amp; sampling</option><option value="Others – Retail">Others</option></optgroup><optgroup label="Office &amp; Business Services"><option value="Site office">Site office</option><option value="Branch office">Branch office</option><option value="Sales &amp; service point">Sales &amp; service point</option><option value="Insurance &amp; finance desk">Insurance &amp; finance desk</option><option value="Recruitment &amp; training desk">Recruitment &amp; training desk</option><option value="Real-estate site office">Real-estate site office</option><option value="Co-working cabin">Co-working cabin</option><option value="Others – Office &amp; Business Services">Others</option></optgroup><optgroup label="Personal Services"><option value="Grooming studio">Grooming studio</option><option value="Laundry &amp; ironing point">Laundry &amp; ironing point</option><option value="Tailoring studio">Tailoring studio</option><option value="Photo &amp; print studio">Photo &amp; print studio</option><option value="Key, shoe &amp; watch repair">Key, shoe &amp; watch repair</option><option value="Courier counter">Courier counter</option><option value="Others – Personal Services">Others</option></optgroup><optgroup label="Vehicle Services"><option value="Quick service hub">Quick service hub</option><option value="Tyre &amp; puncture service">Tyre &amp; puncture service</option><option value="Vehicle battery sales &amp; service">Vehicle battery sales &amp; service</option><option value="Car wash &amp; detailing">Car wash &amp; detailing</option><option value="Two-wheeler service">Two-wheeler service</option><option value="Lube &amp; oil-change bay">Lube &amp; oil-change bay</option><option value="Pollution check (PUC) centre">Pollution check (PUC) centre</option><option value="FASTag &amp; accessories counter">FASTag &amp; accessories counter</option><option value="Driving school office">Driving school office</option><option value="Others – Vehicle Services">Others</option></optgroup><optgroup label="Health &amp; Public Services"><option value="Clinic &amp; first aid">Clinic &amp; first aid</option><option value="Diagnostic sample collection">Diagnostic sample collection</option><option value="Citizen service centre">Citizen service centre</option><option value="Banking correspondent &amp; ATM">Banking correspondent &amp; ATM</option><option value="Others – Health &amp; Public Services">Others</option></optgroup><optgroup label="Advertising, Telecom &amp; Utilities"><option value="Hoarding &amp; digital screen">Hoarding &amp; digital screen</option><option value="Vending machines">Vending machines</option><option value="Water ATM">Water ATM</option><option value="Telecom small cell">Telecom small cell</option><option value="Telecom equipment cabinet &amp; fibre node">Telecom equipment cabinet &amp; fibre node</option><option value="Telecom tower &amp; equipment shelter">Telecom tower &amp; equipment shelter</option><option value="Solar &amp; power equipment">Solar &amp; power equipment</option><option value="Public Wi-Fi hotspot">Public Wi-Fi hotspot</option><option value="Signage &amp; directional boards">Signage &amp; directional boards</option><option value="Others – Advertising, Telecom &amp; Utilities">Others</option></optgroup><option>Not sure yet</option></select></label>
-          <label class="fld">How long do you need it?<select name="duration" required><option value="">Choose</option><option>1–3 months</option><option>3–6 months</option><option>6–11 months</option><option>1–3 years</option><option>3–5 years</option></select></label>
-          <label class="fld">Start from<input name="start_date" type="date"></label>
+          <label class="fld">Agreement term<select name="duration" required><option>11 months 29 days (renewable)</option></select></label>
+          <label class="fld">Preferred start<input name="start_date" type="date"></label>
           <label class="fld">Area you need (sq ft)<input name="size" inputmode="numeric" id="sizeField"></label>
-          <label class="fld full">Describe the work<textarea name="message" placeholder="e.g. Grocery dark store with 6 delivery bikes, open 7 am to 11 pm"></textarea></label>
+          <label class="fld full">Describe the work in detail<textarea name="message" required placeholder="e.g. Grocery dark store with 6 delivery bikes, open 7 am to 11 pm, no cooking, no gas cylinders"></textarea></label>
+          <p class="muted full" style="margin:0">This goes into your proposal letter for the oil company, so write exactly what you will do on the site.</p>
         </fieldset>
         <fieldset class="panel"><legend>3. Space you need</legend>
           <div class="choice">
@@ -81,9 +86,17 @@
           </div>
         </fieldset>
         <fieldset class="panel conditions"><legend>4. Booking conditions</legend>
+          <div class="money" id="money"></div>
           <ol>
-            <li><b>Booking.</b> The space is reserved once the booking fee is paid and Infinch accepts your request.</li>
-            <li><b>Verification before you start.</b> On arrival, the Infinch team and the oil company verify your identity, business documents and the activity you plan to run. You may set up only after this verification is cleared and the space agreement is signed with the oil company.</li>
+            <li><b>Booking.</b> You pay half a month's space rent, the ₹999 booking fee and a 5% platform fee. Infinch sends your proposal to the oil company at once.</li>
+            <li><b>Acceptance.</b> The oil company accepts or declines within 2 working days. If it declines, everything except the ₹999 booking fee is refunded.</li>
+            <li><b>Start date.</b> The space is yours from the day of acceptance, and every date in the agreement counts from that day.</li>
+            <li><b>Balance.</b> Within 5 days of acceptance you pay the balance 2½ months: the first month's space rent and 2 months' advance. If it is not paid in time, the booking is cancelled and the half-month payment is forfeited.</li>
+            <li><b>Monthly space rent.</b> From the second month, rent is due on the same date each month as the acceptance date, with 5 days to pay. After that, a late fee of 1% of the amount due is added for each day, up to 25%.</li>
+            <li><b>Non-payment.</b> If a month stays unpaid, the next month's rent is added and the late fee runs on the full amount due. If the third month is reached without payment, the agreement ends automatically and the space must be vacated within that month, unless the full amount due is paid.</li>
+            <li><b>Lock-in and notice.</b> The first 3 months are a lock-in period. To leave later, give 2 months' notice; the 2 months' advance covers those months.</li>
+            <li><b>Term and increase.</b> The NFR Rent Agreement runs for 11 months 29 days and renews; the space rent rises by 10% at each renewal.</li>
+            <li><b>Verification.</b> The oil company may verify your identity, documents and activity on site. You run only the business stated in this booking.</li>
             <li><b>Approved activity only.</b> You may run only the business stated in this booking. Any change needs fresh approval.</li>
             <li><b>Safety and statutory compliance.</b> All work must follow the Petroleum Rules, 2002, PESO norms and the oil company's safety rules. No open flame, smoking, welding or heat sources near dispensers, tank fill points or vents; food businesses cook on electric appliances only (induction plate, electric griddle, microwave), with no LPG, coal or open flame anywhere on the premises; no storage of petroleum, LPG cylinders, fireworks or other hazardous goods without written approval; tank fill points, the decantation area, fire equipment and exits stay clear at all times.</li>
             <li><b>Right to stop work.</b> Infinch or the oil company may stop any activity that breaks these conditions.</li>
@@ -92,16 +105,35 @@
         <label class="agree"><input type="checkbox" id="agree" required><span>I have read the booking conditions and the <a class="link" href="/terms.html" target="_blank">terms</a>, and I agree to them.</span></label>
         <label class="agree"><input type="checkbox" id="agree2" required><span>I will run only the business stated above and follow the Petroleum Rules, 2002, PESO norms and the oil company's safety rules.</span></label>
         <div class="form-msg" id="bookMsg" role="status" aria-live="polite"></div>
-        <button class="btn btn-amber btn-lg" type="submit">Confirm and continue to payment <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <button class="btn btn-amber btn-lg" type="submit">Save and continue <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
       </form>
 
+      <div class="panel pay" id="docs" hidden>
+        <span class="kicker">Step 2 of 3</span>
+        <h2>Proposal letter and documents</h2>
+        <p class="lede" style="margin:10px 0 18px">Reference <b class="g" id="refCode"></b>. Keep it for any call or WhatsApp.</p>
+        <ol class="steps-list">
+          <li>Open your proposal letter, print it on your letterhead, sign it and scan or photograph it.</li>
+          <li>Upload it with your PAN card, Aadhaar card (masked Aadhaar is fine) and your signature on white paper.</li>
+        </ol>
+        <p style="margin:14px 0 20px"><a class="btn btn-ghost" id="letterBtn" target="_blank" rel="noopener">Open proposal letter <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a> <a class="btn btn-ghost" id="agrBtn" target="_blank" rel="noopener">Preview NFR Rent Agreement</a></p>
+        <form id="docForm" class="form-grid" novalidate>
+          <label class="fld">Signed proposal letter<input type="file" name="letter" accept="image/*,application/pdf" required></label>
+          <label class="fld">PAN card<input type="file" name="pan" accept="image/*,application/pdf" required></label>
+          <label class="fld">Aadhaar card<input type="file" name="aadhaar" accept="image/*,application/pdf" required></label>
+          <label class="fld">Your signature<input type="file" name="signature" accept="image/*" required></label>
+          <p class="muted full" style="margin:0">Each file up to 5 MB: JPG, PNG or PDF. Files go to a private store that only the Infinch team can open.</p>
+          <div class="form-msg full" id="docMsg" role="status" aria-live="polite"></div>
+          <div class="full"><button class="btn btn-amber" type="submit">Upload and continue <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+        </form>
+      </div>
+
       <div class="panel pay" id="pay" hidden>
-        <span class="kicker">Step 2 of 2</span>
-        <h2>Pay the booking fee</h2>
-        <p class="lede" style="margin:10px 0 18px">Your booking request is saved. Reference <b class="g" id="refCode"></b>. Keep it for any call or WhatsApp.</p>
-        <div class="pay-amt"><span>Booking fee</span><b>₹1,000</b></div>
+        <span class="kicker">Step 3 of 3</span>
+        <h2>Pay to book</h2>
+        <div class="pay-amt"><span>Half month + booking fee + platform fee</span><b id="payNow"></b></div>
         <div id="payAction"></div>
-        <p class="muted" style="margin-top:16px">After payment the team calls within one working day to schedule your on-site verification. You can set up only after verification is cleared and the licence is signed.</p>
+        <p class="muted" style="margin-top:16px">Once paid, your proposal goes to the oil company, which accepts or declines within 2 working days. The NFR Rent Agreement is then sent to you, the oil company and Infinch.</p>
       </div>
     </div>
 
@@ -148,9 +180,9 @@
 <a class="wa-float" href="https://wa.me/919910325203?text=Hello%20Infinch%2C%20I%20have%20a%20question." target="_blank" rel="noopener" aria-label="Chat with Infinch on WhatsApp"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.2z"/></svg></a>
 <button class="to-top" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="/config.js?v=20261211g"></script>
-<script src="/assets/js/formats.js?v=20261211g"></script>
-<script src="/assets/js/core.js?v=20261211g"></script>
+<script src="/config.js?v=20261212a"></script>
+<script src="/assets/js/formats.js?v=20261212a"></script>
+<script src="/assets/js/core.js?v=20261212a"></script>
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
   const $ = id => document.getElementById(id), C = window.INFINCH, ro = +new URLSearchParams(location.search).get('ro');
@@ -163,16 +195,20 @@ document.addEventListener('DOMContentLoaded', async () => {
   $('crumbOutlet').textContent = name; $('crumbOutlet').href = $('bsLink').href = '/outlet.html?ro=' + r.ro_code;
   $('bsName').textContent = name; $('bsAddr').textContent = IF.cleanAddr(r.address);
   $('sizeField').value = r.area_sqft; $('sizeField').placeholder = 'Up to ' + IF.fmtNum(r.area_sqft);
-  $('bsList').innerHTML = [['Area on offer', IF.fmtNum(r.area_sqft) + ' sq ft'], ['Monthly space rent', IF.inr(r.monthly_fee)], ['Security deposit', IF.inr(r.security_deposit)],
-    ['First month', IF.inr(Math.round(r.monthly_fee * 1.25)) + ' incl. onboarding'], ['Booking fee now', '₹1,000']].map(([k, v]) => '<div><dt>' + k + '</dt><dd>' + IF.esc(v) + '</dd></div>').join('');
+  const P = IF.plan(r.monthly_fee);
+  $('bsList').innerHTML = [['Area on offer', IF.fmtNum(r.area_sqft) + ' sq ft'], ['Monthly space rent', IF.inr(r.monthly_fee)], ['Pay now', IF.inr(P.now)],
+    ['Within 5 days of acceptance', IF.inr(P.balanceTotal)], ['Monthly from month 2', IF.inr(P.monthly)]].map(([k, v]) => '<div><dt>' + k + '</dt><dd>' + IF.esc(v) + '</dd></div>').join('');
+  $('money').innerHTML = '<table class="mt"><tr><th>Now</th><td>Half month ' + IF.inr(P.half) + ' + booking fee ₹999 + platform fee ' + IF.inr(P.nowParts.platform) + '</td><td><b>' + IF.inr(P.now) + '</b></td></tr>'
+    + '<tr><th>Within 5 days of acceptance</th><td>Balance 2½ months ' + IF.inr(P.balance) + ' + 5% platform fee</td><td><b>' + IF.inr(P.balanceTotal) + '</b></td></tr>'
+    + '<tr><th>Every month from month 2</th><td>Space rent ' + IF.inr(r.monthly_fee) + ' + 5% platform fee</td><td><b>' + IF.inr(P.monthly) + '</b></td></tr></table><p class="muted" style="margin:8px 0 14px">Excluding GST.</p>';
   try { const ph = await IF.photos(r.ro_code); const o = ph.find(p => p.category === 'OFFER') || ph[0];
     $('bsPh').innerHTML = o ? '<img src="' + IF.esc(IF.photoUrl(o.storage_path)) + '" alt="' + IF.esc(o.caption || name) + '">' : IF.placeholder(r.ro_name, 2);
   } catch (e) { $('bsPh').innerHTML = IF.placeholder(r.ro_name, 2); }
   const wa = t => IF.waLink(t); $('bsWa').href = wa('Hello Infinch, I want to book space at ' + name + ' (code ' + r.ro_code + ').');
   // covered structure options
-  const P = C.STRUCTURE_PARTNER || {};
-  const partnerHtml = (P.name || P.phone || P.website)
-    ? '<div class="partner-box"><b>' + IF.esc(P.name || 'Structure partner') + '</b>' + (P.phone ? '<a href="tel:' + IF.esc(P.phone) + '">' + IF.esc(P.phone) + '</a>' : '') + (P.website ? '<a target="_blank" rel="noopener" href="' + IF.esc(P.website) + '">' + IF.esc(P.website.replace(/^https?:\/\//, '')) + '</a>' : '') + '</div>'
+  const SP = C.STRUCTURE_PARTNER || {};
+  const partnerHtml = (SP.name || SP.phone || SP.website)
+    ? '<div class="partner-box"><b>' + IF.esc(SP.name || 'Structure partner') + '</b>' + (SP.phone ? '<a href="tel:' + IF.esc(SP.phone) + '">' + IF.esc(SP.phone) + '</a>' : '') + (SP.website ? '<a target="_blank" rel="noopener" href="' + IF.esc(SP.website) + '">' + IF.esc(SP.website.replace(/^https?:\/\//, '')) + '</a>' : '') + '</div>'
     : '<div class="partner-box empty"><b>Structure partner</b><span>Partner contact will be listed here soon. Until then, the Infinch team connects you to a portacabin or container maker after booking.</span></div>';
   const sync = () => {
     const covered = document.querySelector('input[name="space_need"]:checked').value === 'Covered structure';
@@ -189,24 +225,46 @@ document.addEventListener('DOMContentLoaded', async () => {
     const phone = (v('phone') || '').replace(/[^\d+]/g, '');
     if (!v('name')) return msg('err', 'Enter your name.');
     if (phone.replace(/\D/g, '').length < 10) return msg('err', 'Enter a 10-digit mobile number.');
-    if (!v('duration')) return msg('err', 'Choose how long you need the space.');
+    if (!v('message')) return msg('err', 'Describe the work you will do on the site.');
     if (!$('agree').checked || !$('agree2').checked) return msg('err', 'Tick both boxes to accept the booking conditions and safety rules.');
     const ref = 'INF-' + r.ro_code + '-' + Math.random().toString(36).slice(2, 7).toUpperCase();
     const covered = v('space_need') === 'Covered structure';
     const row = { kind: 'booking', name: v('name'), phone, email: v('email'), company: v('company'), ro_code: r.ro_code, city: r.district,
       space_format: v('business_type'), business_type: v('business_type'), duration: v('duration'), start_date: v('start_date'), size_needed: v('size'),
       space_need: v('space_need'), structure_route: covered ? v('structure_route') : null, message: v('message'),
-      details: { ref, outlet: name, monthly_fee: r.monthly_fee, area_sqft: r.area_sqft }, page: location.pathname + location.search };
+      details: { ref, outlet: name, monthly_fee: r.monthly_fee, area_sqft: r.area_sqft, entity: v('entity'), pan: (v('pan') || '').toUpperCase() || null, gstin: (v('gstin') || '').toUpperCase() || null, address: v('address'), pay_now: P.now }, page: location.pathname + location.search };
     const btn = f.querySelector('button[type="submit"]'); btn.disabled = true;
     const { error } = await window.sb.from('enquiries').insert(row);
     btn.disabled = false;
     if (error) return msg('err', 'Could not save the booking right now. Send it on WhatsApp instead, or call +91 99103 25203.');
-    f.hidden = true; $('pay').hidden = false; $('refCode').textContent = ref;
-    const waText = 'Hello Infinch, booking reference ' + ref + ' for ' + name + '. Name: ' + row.name + ', mobile: ' + phone + '.';
-    $('payAction').innerHTML = C.PAYMENT_LINK
-      ? '<a class="btn btn-amber btn-lg" target="_blank" rel="noopener" href="' + IF.esc(C.PAYMENT_LINK) + '">Pay ₹1,000 now</a><p class="muted" style="margin-top:10px">Write reference ' + ref + ' in the payment note.</p>'
-      : '<div class="partner-box empty"><b>Online payment opens shortly</b><span>The team will call you with the payment link. To speed it up, send your reference on WhatsApp.</span></div><a class="btn btn-wa btn-lg" style="margin-top:14px" target="_blank" rel="noopener" href="' + wa(waText) + '">Send reference on WhatsApp</a>';
-    $('pay').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const draft = { ref, ro: r.ro_code, outlet: name, address_outlet: IF.cleanAddr(r.address) + ', ' + r.district, area: r.area_sqft, rent: r.monthly_fee,
+      name: row.name, company: row.company, entity: v('entity'), pan: row.details.pan, gstin: row.details.gstin, address: v('address'), phone, email: row.email,
+      business: row.business_type, work: row.message, space_need: row.space_need, date: new Date().toISOString().slice(0, 10) };
+    try { localStorage.setItem('infinch_booking', JSON.stringify(draft)); } catch (e) {}
+    f.hidden = true; $('docs').hidden = false; $('refCode').textContent = ref;
+    $('letterBtn').href = '/letter.html'; $('agrBtn').href = '/agreement.html';
+    $('docs').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const showPay = () => {
+      $('docs').hidden = true; $('pay').hidden = false; $('payNow').textContent = IF.inr(P.now);
+      const waText = 'Hello Infinch, booking reference ' + ref + ' for ' + name + '. Name: ' + row.name + ', mobile: ' + phone + '.';
+      $('payAction').innerHTML = C.PAYMENT_LINK
+        ? '<a class="btn btn-amber btn-lg" target="_blank" rel="noopener" href="' + IF.esc(C.PAYMENT_LINK) + '">Pay ' + IF.inr(P.now) + ' now</a><p class="muted" style="margin-top:10px">Write reference ' + ref + ' in the payment note.</p>'
+        : '<div class="partner-box empty"><b>Online payment opens shortly</b><span>The team will call you with the payment link. To speed it up, send your reference on WhatsApp.</span></div><a class="btn btn-wa btn-lg" style="margin-top:14px" target="_blank" rel="noopener" href="' + wa(waText) + '">Send reference on WhatsApp</a>';
+      $('pay').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    $('docForm').addEventListener('submit', async ev => {
+      ev.preventDefault(); const df = ev.target, dm = $('docMsg');
+      const files = ['letter', 'pan', 'aadhaar', 'signature'].map(k => [k, df[k].files[0]]);
+      if (files.some(([, fl]) => !fl)) { dm.className = 'form-msg err'; dm.textContent = 'Choose all four files.'; return; }
+      if (files.some(([, fl]) => fl.size > 5242880)) { dm.className = 'form-msg err'; dm.textContent = 'Each file must be 5 MB or less.'; return; }
+      const bt = df.querySelector('button'); bt.disabled = true; dm.className = 'form-msg'; dm.textContent = 'Uploading…';
+      for (const [k, fl] of files) {
+        const ext = (fl.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+        const { error } = await window.sb.storage.from('booking-docs').upload(ref + '/' + k + '-' + Date.now() + '.' + ext, fl, { contentType: fl.type });
+        if (error) { bt.disabled = false; dm.className = 'form-msg err'; dm.textContent = 'Upload failed for ' + k + '. Try again, or send the documents on WhatsApp with your reference.'; return; }
+      }
+      showPay();
+    });
   });
 });</script>
 </body>

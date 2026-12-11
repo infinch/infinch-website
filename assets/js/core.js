@@ -216,7 +216,7 @@
       btn.disabled = false; btn.textContent = btn.dataset.t;
       if (error) { show("err", "Could not send right now. Use the WhatsApp button instead, or call +91 99103 25203."); return; }
       f.reset();
-      show("ok", f.dataset.kind === "dealer" ? "Received. The Infinch team will call you within one working day to collect photos and confirm the area." : "Received. The Infinch team will call you within one working day with matching outlets.");
+      show("ok", f.dataset.kind === "dealer" ? "Received. The Infinch team will call you within one working day to fix the site visit." : "Received. The Infinch team will call you within one working day with matching outlets.");
     });
   }
 
@@ -238,6 +238,30 @@
     return n => { show(n); lb.classList.add("on"); document.body.style.overflow = "hidden"; };
   }
 
+
+  // ---- Money rules (one place). Dates count from the oil company's acceptance date.
+  const FEES = { booking: 999, platformPct: 5, graceDays: 5, lateDailyPct: 1, lateCapPct: 25, balanceDays: 5, advanceMonths: 2, lockInMonths: 3, noticeMonths: 2, escalationPct: 10 };
+  const r0 = n => Math.round(n);
+  const withFee = n => r0(n * (1 + FEES.platformPct / 100));
+  // what a customer pays, by stage, for a given monthly space rent
+  function plan(rent) {
+    const half = r0(rent / 2), bal = r0(rent * 2.5);
+    return { rent, half, balance: bal, platformPct: FEES.platformPct,
+      now: half + r0(half * FEES.platformPct / 100) + FEES.booking, nowParts: { half, platform: r0(half * FEES.platformPct / 100), booking: FEES.booking },
+      balanceTotal: withFee(bal), monthly: withFee(rent) };
+  }
+  // same day each month as the acceptance date; short months fall back to their last day
+  function addMonths(d, n) { const y = d.getFullYear(), m = d.getMonth() + n, last = new Date(y, m + 1, 0).getDate(); return new Date(y, m, Math.min(d.getDate(), last)); }
+  const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+  const fmtDate = d => d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+  // late fee: 5 free days, then 1% a day for 25 days (max 25%)
+  function lateFee(amount, daysAfterDue) { const d = Math.max(0, Math.min(FEES.lateCapPct, daysAfterDue - FEES.graceDays)); return { pct: d, fee: r0(amount * d / 100), total: amount + r0(amount * d / 100) }; }
+  function schedule(acceptDate, months = 3) {
+    const a = new Date(acceptDate); const out = [{ label: 'Balance 2½ months (first month + 2 months advance)', due: a, last: addDays(a, FEES.balanceDays) }];
+    for (let i = 1; i <= months; i++) { const due = addMonths(a, i); out.push({ label: 'Month ' + (i + 1) + ' space rent', due, last: addDays(due, FEES.graceDays) }); }
+    return out;
+  }
+
   // outlets where a use fits (size rule) and priority (EV / swap ready first)
   function fits(r, key) { const f = window.FORMATS[key]; return !f || r.area_sqft >= (f.min || 0); }
   function priority(r, key) { return key === 'battery-swap' || key === 'swap-station' ? r.battery_swap_feasible : key === 'ev-charging' ? r.ev_charger_existing : false; }
@@ -245,7 +269,7 @@
     return window.CATEGORIES.map(c => '<optgroup label="' + esc(c.name) + '">' + c.uses.map(u => '<option value="' + u[0] + '"' + (u[0] === selected ? ' selected' : '') + '>' + esc(u[1]) + '</option>').join('') + '</optgroup>').join('');
   }
 
-  window.IF = { fits, priority, useOptions, esc, inr, fmtNum, title, cleanAddr, photoUrl, smallUrl, waLink, roadType, ICON, placeholder, listings, photos, card, reveal, countUp, slider, rail, map, form, lightbox };
+  window.IF = { FEES, plan, addMonths, addDays, fmtDate, lateFee, schedule, fits, priority, useOptions, esc, inr, fmtNum, title, cleanAddr, photoUrl, smallUrl, waLink, roadType, ICON, placeholder, listings, photos, card, reveal, countUp, slider, rail, map, form, lightbox };
 
   document.addEventListener("DOMContentLoaded", () => {
     initHeader(); reveal();

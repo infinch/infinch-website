@@ -4,7 +4,8 @@ window.INFINCH = {
   SUPABASE_ANON_KEY: "sb_publishable_Owby6_ooMPpiWgjec2dIGg_Nx5Srsrt",
   WHATSAPP_NUMBER: "919910325203",          // enquiries from website land here
   PHOTO_BUCKET: "ro-photos",
-  BOOKING_FEE: 1000,
+  BOOKING_FEE: 999,
+  PLATFORM_FEE_PCT: 5,
   // Paste the Razorpay payment page / payment link here once the account is live. Empty = team calls to collect payment.
   PAYMENT_LINK: "",
   // Portacabin / container partner for businesses that need a covered structure. Fill when a partner is signed.
