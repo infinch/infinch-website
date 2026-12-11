@@ -164,7 +164,10 @@
   function map(el, rows, opts) {
     if (!window.L) return null;
     const m = L.map(el, { scrollWheelZoom: false, zoomControl: true, attributionControl: true });
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", { maxZoom: 19, subdomains: "abcd", attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>' }).addTo(m);
+    const street = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, className: "tiles-dark", attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' });
+    const sat = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19, attribution: "Imagery &copy; Esri" });
+    (opts && opts.satellite ? sat : street).addTo(m);
+    L.control.layers({ "Map": street, "Satellite": sat }, null, { position: "topright" }).addTo(m);
     const pts = [], markers = {};
     rows.forEach(r => {
       if (r.latitude == null) return;

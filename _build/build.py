@@ -4,7 +4,7 @@ Run: python3 _build/build.py   (writes the .html files into the site root)"""
 import os, html, json
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V = "20261211c"  # bump to refresh browser caches
+V = "20261211d"  # bump to refresh browser caches
 PHONE, PHONE_TXT, EMAIL = "+919910325203", "+91 99103 25203", "hello@infinch.com"
 WA = "https://wa.me/919910325203?text="
 
@@ -76,13 +76,14 @@ def header(active="", over=False):
         f'<a href="/format.html?f={k}">' + (f'<img src="/assets/img/{im}" alt="" loading="lazy">' if im else '<img src="/assets/img/swap-thumb.svg" alt="" loading="lazy">') + f'<div><b>{n}</b><span>{d}</span></div></a>'
         for k, n, im, d in FORMATS)
     cls = "site-head over" if over else "site-head"
-    return f"""<div class="topbar"><div class="wrap">
+    return f"""<header class="{cls}">
+<div class="topbar"><div class="wrap">
   <span class="hl hide-sm">Business space at fuel stations</span>
   <span class="grow"></span>
   <a class="hide-sm" href="mailto:{EMAIL}">{ICON['mail']}{EMAIL}</a>
   <a href="tel:{PHONE}">{ICON['phone']}{PHONE_TXT}</a>
 </div></div>
-<header class="{cls}"><div class="wrap">
+<div class="wrap bar">
   <a class="brand" href="/" aria-label="Infinch home"><img src="/logo-web.png" alt="Infinch" width="56" height="42"></a>
   <button class="menu-btn" aria-label="Open menu" aria-expanded="false">{ICON['menu']}</button>
   <nav class="nav" aria-label="Main">
@@ -452,7 +453,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const wa = IF.waLink('Hello Infinch, I am interested in space at ' + name + ' (' + r.district + ', code ' + r.ro_code + ').');
   $('pWa').href = wa; document.querySelectorAll('[data-wa]').forEach(a => a.href = wa);
   $('gmaps').href = 'https://www.google.com/maps/search/?api=1&query=' + r.latitude + ',' + r.longitude;
-  IF.map($('omap'), [r], { center: [+r.latitude, +r.longitude], zoom: 14 });
+  IF.map($('omap'), [r], { center: [+r.latitude, +r.longitude], zoom: 17, satellite: true });
   // photos
   let ph = [];
   try { ph = await IF.photos(r.ro_code); } catch (e) {}
