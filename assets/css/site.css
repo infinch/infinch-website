@@ -109,9 +109,10 @@ p{margin:0}
 .slide.on{opacity:1;z-index:1}
 .slide img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.12);transition:transform 8s linear}
 .slide.on img{transform:scale(1)}
-.hero::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(90deg,rgba(6,11,22,.94) 0%,rgba(6,11,22,.72) 38%,rgba(6,11,22,.15) 72%),linear-gradient(0deg,rgba(6,11,22,1) 0%,rgba(6,11,22,0) 34%),linear-gradient(180deg,rgba(6,11,22,.7),rgba(6,11,22,0) 24%)}
+.hero::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(90deg,rgba(6,11,22,.84) 0%,rgba(6,11,22,.56) 38%,rgba(6,11,22,.06) 72%),linear-gradient(0deg,rgba(6,11,22,.95) 0%,rgba(6,11,22,0) 30%),linear-gradient(180deg,rgba(6,11,22,.6),rgba(6,11,22,0) 24%)}
 .hero-copy{position:absolute;inset:0;z-index:3;display:flex;align-items:center}
-.hero-copy .wrap{width:100%;padding-top:110px;padding-bottom:190px}
+.hero-copy .wrap{width:100%;padding-top:175px;padding-bottom:170px}
+.hero .kicker{color:#FFD9A8}
 .caption{display:none;max-width:780px}
 .caption.on{display:block;animation:rise .9s cubic-bezier(.2,.7,.2,1) both}
 .caption h1{margin-bottom:20px}
