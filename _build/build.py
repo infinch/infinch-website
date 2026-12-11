@@ -4,7 +4,7 @@ Run: python3 _build/build.py   (writes the .html files into the site root)"""
 import os, html, json
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V = "20261211b"  # bump to refresh browser caches
+V = "20261211c"  # bump to refresh browser caches
 PHONE, PHONE_TXT, EMAIL = "+919910325203", "+91 99103 25203", "hello@infinch.com"
 WA = "https://wa.me/919910325203?text="
 
@@ -54,7 +54,7 @@ def head(title, desc, extra=""):
 <meta property="og:site_name" content="Infinch">
 <meta property="og:title" content="{html.escape(title)}">
 <meta property="og:description" content="{html.escape(desc)}">
-<meta property="og:image" content="https://infinch.com/photos/381989/front.jpg">
+<meta property="og:image" content="https://infinch.com/hero-1.jpg">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="/favicon-32.png">
@@ -179,15 +179,15 @@ def home():
         tiles += f"""<a class="tile reveal" href="/format.html?f={k}">{media}{tag}
       <h3>{n}</h3><p data-short="{k}"></p><div class="meta"><span data-size="{k}"></span>{ICON['arrow']}</div></a>"""
     slides = [
-        ("/photos/381989/front.jpg", "Dada Dani Nath Filling Station, Jagsi"),
-        ("/hero-1.jpg", "Fuel station zones"),
-        ("/photos/381989/canopy.jpg", "Forecourt at night"),
+        ("/hero-1.jpg", "Fuel station with logistics, dark store, EV and parking zones"),
+        ("/hero-2.jpg", "Fuel station business zones at dusk"),
+        ("/zone-1.jpg", "Commercial space around a fuel station"),
         ("/zone-2.jpg", "Business zones at a fuel station"),
     ]
     caps = [
         ('Every fuel station is a <span>business address</span> waiting to open.', "Ready, road-facing space at fuel stations for dark stores, logistics hubs, battery-swap slots, EV charging and fleet parking. Rent fixed by oil-company policy.", ('/spaces.html', 'Find space near you'), ('/list-your-space.html', 'List your fuel station')),
         ('Dark store today. <span>Logistics hub</span> tomorrow.', "Like the finch that adapts to every island, one idle plot adapts to any business. The outlet is already on the main road.", ('/format.html?f=dark-store', 'See space types'), ('/contact.html', 'Talk to the team')),
-        ('Lit, staffed and open <span>all night</span>.', "Power, water, toilets and parking are already on site, so your setup takes days, not months.", ('/spaces.html', 'Browse live outlets'), ('/outlet.html?ro=381989', 'See a real outlet')),
+        ('Lit, staffed and open <span>all night</span>.', "Power, water, toilets and parking are already on site, so your setup takes days, not months.", ('/spaces.html', 'Browse live outlets'), ('/list-your-space.html', 'List your fuel station')),
         ('A battery-swap station at <span>every fuel stop</span>.', "Delivery riders already stop at fuel stations. Place swap cabinets where they are, one operator or many side by side.", ('/format.html?f=battery-swap', 'Battery swap slots'), ('/contact.html', 'Partner with us')),
     ]
     sl = "".join(f'<div class="slide{" on" if i == 0 else ""}"><img src="{s}" alt="{a}"{"" if i == 0 else " loading=lazy"}></div>' for i, (s, a) in enumerate(slides))
@@ -229,20 +229,7 @@ def home():
   <div class="rail" id="rail"><div class="track" id="railTrack"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div></div>
 </div></section>
 
-<section class="sec" id="spotlight"><div class="wrap spot">
-  <div class="mosaic reveal">
-    <a href="/outlet.html?ro=381989"><img src="/photos/381989/front.jpg" alt="Dada Dani Nath Filling Station at night" loading="lazy"></a>
-    <a href="/outlet.html?ro=381989"><img src="/photos/381989/offer-area-sm.jpg" alt="Offered area marked: 1,000 sq ft" loading="lazy"></a>
-    <a href="/outlet.html?ro=381989"><img src="/photos/381989/toilet-sm.jpg" alt="Restrooms" loading="lazy"><span class="more">+8 photos</span></a>
-  </div>
-  <div>
-    <span class="kicker">Outlet spotlight</span>
-    <h2>Dada Dani Nath Filling Station, Jagsi</h2>
-    <p class="lede" style="margin-top:16px">A new IndianOil outlet on SH-11 near Gohana. The open paved land beside the boundary wall is on offer, with clean restrooms and drinking water on site.</p>
-    <dl id="spotFacts"><div><dt>Space offered</dt><dd id="spotArea">—</dd></div><div><dt>Monthly rent</dt><dd class="g" id="spotRent">—</dd></div><div><dt>Road</dt><dd>SH-11</dd></div><div><dt>District</dt><dd>Sonipat</dd></div></dl>
-    <div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn btn-amber" href="/book.html?ro=381989">Book this space {ICON['arrow']}</a><a class="btn btn-ghost" href="/outlet.html?ro=381989">View outlet</a></div>
-  </div>
-</div></section>
+
 
 <section class="sec band" id="map-sec"><div class="wrap">
   <div class="sec-head"><div><span class="kicker">The network</span><h2>Every live outlet on one map</h2></div>
@@ -288,11 +275,11 @@ def home():
 </div></section>
 
 <section class="sec" style="padding-top:0"><div class="wrap doors">
-  <a class="door reveal" href="/spaces.html"><img src="/photos/381989/forecourt.jpg" alt="" loading="lazy">
+  <a class="door reveal" href="/spaces.html"><img src="/hero-2.jpg" alt="" loading="lazy">
     <span class="kicker">For businesses</span><h3>Locations already on the main road</h3>
     <ul><li>Lit and staffed through the night</li><li>Rent fixed by policy, no haggling</li><li>Grow across towns with no capex</li></ul>
     <span class="btn btn-amber">Browse spaces {ICON['arrow']}</span></a>
-  <a class="door reveal" href="/list-your-space.html"><img src="/zone-2.jpg" alt="" loading="lazy">
+  <a class="door reveal" href="/list-your-space.html"><img src="/zone-1.jpg" alt="" loading="lazy">
     <span class="kicker">For fuel station dealers</span><h3>Earn rent from land that sits empty</h3>
     <ul><li>Share area and photos from your phone</li><li>Rent worked out from your oil company's rate card</li><li>Monthly income, zero investment</li></ul>
     <span class="btn btn-amber">List your fuel station {ICON['arrow']}</span></a>
@@ -326,9 +313,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     IF.countUp(document.getElementById('sOutlets'), rows.length);
     IF.countUp(document.getElementById('sArea'), rows.reduce((a, r) => a + r.area_sqft, 0));
     const min = Math.min(...rows.map(r => r.monthly_fee)); document.getElementById('sFrom').textContent = IF.inr(min);
-    const spot = rows.find(r => r.ro_code === 381989); if (spot) { document.getElementById('spotRent').textContent = IF.inr(spot.monthly_fee) + '/mo'; document.getElementById('spotArea').textContent = IF.fmtNum(spot.area_sqft) + ' sq ft'; }
     const order = [...rows].sort((a, b) => (!!b.cover_photo - !!a.cover_photo) || (b.ev_charger_existing + b.battery_swap_feasible - a.ev_charger_existing - a.battery_swap_feasible) || (b.area_sqft - a.area_sqft));
-    document.getElementById('railTrack').innerHTML = order.slice(0, 14).map(IF.card).join('');
+    document.getElementById('railTrack').innerHTML = order.slice(0, 14).map((r, i) => IF.card({ ...r, cover_photo: null }, i)).join('');
     IF.rail(document.getElementById('rail'));
     IF.map(document.getElementById('map'), rows);
   } catch (e) {
@@ -342,7 +328,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 def spaces():
     fopts = "".join(f'<option value="{k}">{n}</option>' for k, n, _, _ in FORMATS)
     body = f"""{header('spaces')}
-<section class="page-hero"><img class="bgimg" src="/photos/381989/forecourt.jpg" alt=""><div class="wrap">
+<section class="page-hero"><img class="bgimg" src="/hero-2.jpg" alt=""><div class="wrap">
   <p class="crumb"><a href="/">Home</a><span>/</span><span>Find space</span></p>
   <h1>Find space at a fuel station</h1>
   <p class="lede">Every outlet below is live, with area and monthly rent worked out from the oil company's rate card. Filter, then open an outlet for photos and details.</p>
@@ -613,7 +599,7 @@ def about():
   <p class="lede">India has more than 1.3 lakh fuel outlets on its highways and town roads. Most have open land that earns nothing. Infinch turns that land into ready business locations.</p>
 </div></section>
 <section class="sec"><div class="wrap f-grid">
-  <div class="f-img reveal"><img src="/photos/381989/road.jpg" alt="Fuel station on a state highway at night" loading="lazy"></div>
+  <div class="f-img reveal"><img src="/zone-1.jpg" alt="Business zones around a fuel station" loading="lazy"></div>
   <div>
     <span class="kicker">The name</span>
     <h2>Infinity and the finch</h2>
@@ -628,7 +614,7 @@ def about():
     <div class="reveal"><span class="ic">{ICON['grid']}</span><h3>Zero capex for dealers</h3><p>Dealers invest nothing. Businesses bring their setup; Infinch handles discovery, terms and billing.</p></div>
   </div>
 </div></section>
-<section class="sec"><div class="wrap"><div class="cta-band reveal"><img src="/photos/381989/canopy.jpg" alt="" loading="lazy">
+<section class="sec"><div class="wrap"><div class="cta-band reveal"><img src="/hero-2.jpg" alt="" loading="lazy">
   <h2>Start with one outlet. Grow to a hundred.</h2><p class="lede">Sonipat and Panipat are live. More districts open as dealers join.</p>
   <div class="actions"><a class="btn btn-amber" href="/spaces.html">Find space {ICON['arrow']}</a><a class="btn btn-ghost" href="/list-your-space.html">List your fuel station</a></div>
 </div></div></section>
@@ -639,7 +625,7 @@ def about():
 # ---------------------------------------------------------------- CONTACT
 def contact():
     body = f"""{header('contact')}
-<section class="page-hero"><img class="bgimg" src="/photos/381989/sales-building.jpg" alt=""><div class="wrap">
+<section class="page-hero"><img class="bgimg" src="/zone-2.jpg" alt=""><div class="wrap">
   <p class="crumb"><a href="/">Home</a><span>/</span><span>Contact</span></p>
   <h1>Talk to the Infinch team</h1>
   <p class="lede">Ask about a space, a city or a partnership. The team replies within one working day.</p>
