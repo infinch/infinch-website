@@ -4,7 +4,7 @@ Run: python3 _build/build.py   (writes the .html files into the site root)"""
 import os, html, json, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V = "20261212e"  # bump to refresh browser caches
+V = "20261212f"  # bump to refresh browser caches
 PHONE, PHONE_TXT, EMAIL = "+919910325203", "+91 99103 25203", "hello@infinch.com"
 WA = "https://wa.me/919910325203?text="
 
@@ -936,9 +936,9 @@ const money = n => n ? 'Rs. ' + Math.round(n).toLocaleString('en-IN') : B;
 document.querySelectorAll('[data-f]').forEach(el => { const k = el.dataset.f; el.innerHTML = k === 'rent' ? money(D.rent) : k === 'half' ? money(D.rent / 2) : k === 'adv' ? money(D.rent * 2) : k === 'bal' ? money(D.rent * 2.5) : k === 'area' ? (D.area ? Number(D.area).toLocaleString('en-IN') + ' sq ft' : B) : k === 'date' ? (D.date ? new Date(D.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) : B) : e(D[k]); });
 """
 
-def doc_page(fname, title, body, js=""):
+def doc_page(fname, title, body, js="", css=""):
     html = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>{title} — Infinch</title><link rel="icon" href="/favicon.ico"><style>{DOC_CSS}</style></head><body>
+<title>{title} — Infinch</title><link rel="icon" href="/favicon.ico"><style>{DOC_CSS}{css}</style></head><body>
 {body}
 <script>{DOC_JS_COMMON}{js}</script></body></html>"""
     write(fname, html)
@@ -1056,7 +1056,9 @@ def agreement():
 </div>"""
     js = """
 document.getElementById('sigIn').addEventListener('change', ev => { const f = ev.target.files[0]; if (!f) return; const u = URL.createObjectURL(f); document.getElementById('sigTenant').innerHTML = '<img alt="Tenant signature" src="' + u + '">'; });"""
-    doc_page("agreement.html", "NFR Rent Agreement", body, js)
+    doc_page("agreement.html", "NFR Rent Agreement", body, js, css="""
+.sigs{break-inside:avoid}h2{break-after:avoid}tr,li{break-inside:avoid}
+@media print{@page{size:A4;margin:16mm 18mm}.page{padding:0!important}}""")
 
 
 # ---------------------------------------------------------------- BOOK
