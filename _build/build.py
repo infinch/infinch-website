@@ -4,7 +4,7 @@ Run: python3 _build/build.py   (writes the .html files into the site root)"""
 import os, html, json, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V = "20261212b"  # bump to refresh browser caches
+V = "20261212c"  # bump to refresh browser caches
 PHONE, PHONE_TXT, EMAIL = "+919910325203", "+91 99103 25203", "hello@infinch.com"
 WA = "https://wa.me/919910325203?text="
 
@@ -135,7 +135,8 @@ def footer(scripts="", page_js=""):
     <div><h4>Infinch</h4><ul>
       <li><a href="/spaces.html">Find space</a></li>
       <li><a href="/list-your-space.html">List your fuel station</a></li>
-      <li><a href="/plans.html">Free and Pro plans</a></li>
+      <li><a href="/plans.html">Plans</a></li>
+      <li><a href="/structures.html">Ready structures</a></li>
       <li><a href="/about.html">About</a></li>
       <li><a href="/contact.html">Contact</a></li>
       <li><a href="/terms.html">Terms</a></li>
@@ -446,6 +447,7 @@ def outlet():
       </div>
       <a class="btn btn-wa" id="pWa" target="_blank" rel="noopener">{ICON['wa']} WhatsApp the team</a>
       <a class="btn btn-ghost" href="tel:{PHONE}">{ICON['phone']} Call {PHONE_TXT}</a>
+      <p class="note">Need a closed shop or office? <a class="link" href="/structures.html">See ready structures</a>.</p>
       <p class="note">Space rent as per the oil company's commercial-space policy, excluding GST. A 5% platform fee applies on every payment. The space is yours from the day the oil company accepts your booking.</p>
     </aside>
   </div>
@@ -835,6 +837,67 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 
+
+# ---------------------------------------------------------------- READY STRUCTURES (partner)
+PARTNERS = [{
+    "key": "metastar", "name": "Metastar Infra Pvt. Ltd.", "contact": "Ashish Sharma", "phone": "+91 81990 99994", "tel": "+918199099994",
+    "website": "https://metastarindia.com", "site_label": "metastarindia.com",
+    "about": "Maker of portable and prefabricated structures: container shops and offices, ACP and PUF-panel portacabins, booths, kiosks and bunk houses.",
+    "works": [{
+        "title": "Convenience store container", "where": "Uma Shankar, IOCL retail outlet, Panipat",
+        "text": "A glass-fronted container store with lit signage, shelving, air conditioning and a cash counter, built and installed on open land at a working fuel station.",
+        "photos": [("/assets/img/partners/metastar-front.jpg", "Store front with lit signage"), ("/assets/img/partners/metastar-inside-1.jpg", "Shelving with products"),
+                   ("/assets/img/partners/metastar-inside-2.jpg", "Wall shelving inside the container"), ("/assets/img/partners/metastar-side.jpg", "Side view on the forecourt")],
+    }],
+}]
+
+
+def structures():
+    from urllib.parse import quote as _q
+    pt = PARTNERS[0]
+    works = ""
+    for w in pt["works"]:
+        g = "".join('<button class="wk-ph" type="button" data-i="%d"><img src="%s" alt="%s" loading="lazy"></button>' % (i, src, html.escape(cap)) for i, (src, cap) in enumerate(w["photos"]))
+        works += ('<article class="work"><div class="wk-gal">' + g + '</div><div class="wk-txt"><span class="kicker">Work done</span><h3>' + w["title"]
+                  + '</h3><p class="where">' + ICON['pin'] + ' ' + w["where"] + '</p><p>' + w["text"] + '</p></div></article>')
+    wa = "https://wa.me/" + pt["tel"].lstrip("+") + "?text=" + _q("Hello, I found you on Infinch (infinch.com). I need a container / portacabin for a space at a fuel station.")
+    site = pt["website"] + "/?ref=infinch"
+    body = f"""{header('')}
+<section class="page-hero"><img class="bgimg" src="/assets/img/partners/metastar-front.jpg" alt=""><div class="wrap">
+  <p class="crumb"><a href="/">Home</a><span>/</span><span>Ready structures</span></p>
+  <span class="kicker">Closed space</span>
+  <h1>The open space is yours. Put up the shop you need.</h1>
+  <p class="lede">Infinch gives you open land at the fuel station. For a closed shop, office or store room, you have two ways to build on it.</p>
+</div></section>
+<section class="sec"><div class="wrap">
+  <div class="ways">
+    <article class="way"><span class="cat-ic">{ICON['brief']}</span><h2>Build it your way</h2><p>Bring your own portacabin, container or kiosk, designed as you like, as long as it follows the oil company's rules:</p>
+      <ul class="ticks"><li>Removable structure only, no permanent construction or digging</li><li>Size and position approved before it is placed</li><li>Fire-safe materials; electric appliances only, no LPG or open flame</li><li>Clear of tank fill points, vents, tanker movement and exits</li></ul></article>
+    <article class="way pick"><span class="cat-ic">{ICON['box']}</span><h2>Get a ready structure</h2><p>Order a container or portacabin from our structure partner, built for fuel-station sites and delivered ready to use.</p>
+      <ul class="ticks"><li>Container shops and offices, ACP and PUF-panel cabins, booths and kiosks</li><li>Light and movable: take it with you when you shift</li><li>Usually fabricated in 10 to 15 days, depending on the area</li><li>Price and delivery agreed directly with the partner</li></ul>
+      <a class="btn btn-amber" href="#partner">See the partner {ICON['arrow']}</a></article>
+  </div>
+</div></section>
+<section class="sec band" id="partner" style="scroll-margin-top:110px"><div class="wrap">
+  <div class="sec-head"><div><span class="kicker">Structure partner</span><h2>{pt['name']}</h2></div><p class="lede">{pt['about']}</p></div>
+  {works}
+  <div class="partner-card">
+    <div><span class="muted">Representative</span><b>{pt['contact']}</b></div>
+    <div><span class="muted">Phone</span><a href="tel:{pt['tel']}">{pt['phone']}</a></div>
+    <div><span class="muted">Website</span><a href="{site}" target="_blank" rel="noopener">{pt['site_label']}</a></div>
+    <div class="acts"><a class="btn btn-wa" target="_blank" rel="noopener" href="{wa}">WhatsApp</a>
+      <a class="btn btn-amber" href="{site}" target="_blank" rel="noopener">Visit website {ICON['arrow']}</a></div>
+  </div>
+  <p class="muted" style="margin-top:18px">Say you found them on Infinch. Infinch introduces the partner only; the order, price, quality and delivery are between you and the partner.</p>
+</div></section>
+"""
+    photos = [{"src": src, "cap": cap} for w in pt["works"] for (src, cap) in w["photos"]]
+    js = """
+document.addEventListener('DOMContentLoaded', () => { const P = """ + json.dumps(photos) + """;
+  document.querySelectorAll('.wk-ph').forEach(b => b.addEventListener('click', () => IF.lightbox(P)(+b.dataset.i))); });"""
+    write("structures.html", head("Ready structures — Infinch", "Put a container shop, office or portacabin on open space at a fuel station: build your own or order from Infinch's structure partner.") + body + footer("", js))
+
+
 # ---------------------------------------------------------------- PRINTABLE DOCUMENTS
 DOC_CSS = """
 :root{--ink:#14181f;--fog:#5b6474;--line:#d9dde4;--amber:#E8731C}
@@ -1029,7 +1092,7 @@ def book():
             <p class="muted" style="margin:18px 0 12px">Infinch offers the open land. For a covered structure, choose how you want it:</p>
             <div class="choice">
               <label class="opt"><input type="radio" name="structure_route" value="Arrange myself" checked><span><b>I will arrange it myself</b><small>Bring your own portacabin or container. The team shares placement rules.</small></span></label>
-              <label class="opt"><input type="radio" name="structure_route" value="Connect me to a structure maker"><span><b>Connect me to a structure maker</b><small>Portacabin and container fabricators who build and install on site.</small></span></label>
+              <label class="opt"><input type="radio" name="structure_route" value="Connect me to a structure maker"><span><b>Get a ready structure from our partner</b><small>Container shops and portacabins, light and movable, usually built in 10 to 15 days.</small></span></label>
             </div>
             <div class="partner" id="partner"></div>
           </div>
@@ -1126,7 +1189,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   // covered structure options
   const SP = C.STRUCTURE_PARTNER || {};
   const partnerHtml = (SP.name || SP.phone || SP.website)
-    ? '<div class="partner-box"><b>' + IF.esc(SP.name || 'Structure partner') + '</b>' + (SP.phone ? '<a href="tel:' + IF.esc(SP.phone) + '">' + IF.esc(SP.phone) + '</a>' : '') + (SP.website ? '<a target="_blank" rel="noopener" href="' + IF.esc(SP.website) + '">' + IF.esc(SP.website.replace(/^https?:\\/\\//, '')) + '</a>' : '') + '</div>'
+    ? '<div class="partner-box"><b>' + IF.esc(SP.name || 'Structure partner') + '</b>' + (SP.contact ? '<span>' + IF.esc(SP.contact) + '</span>' : '') + (SP.phone ? '<a href="tel:' + IF.esc(SP.phone) + '">' + IF.esc(SP.phone.replace(/^\\+91/, '+91 ')) + '</a>' : '') + (SP.page ? '<a href="' + IF.esc(SP.page) + '" target="_blank">See their work and website</a>' : '') + '</div>'
     : '<div class="partner-box empty"><b>Structure partner</b><span>Partner contact will be listed here soon. Until then, the Infinch team connects you to a portacabin or container maker after booking.</span></div>';
   const sync = () => {
     const covered = document.querySelector('input[name="space_need"]:checked').value === 'Covered structure';
@@ -1189,4 +1252,4 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 
 if __name__ == "__main__":
-    home(); spaces(); outlet(); fmt_page(); category(); dealers(); about(); contact(); legal_pages(); plans(); letter(); agreement(); book()
+    home(); spaces(); outlet(); fmt_page(); category(); dealers(); about(); contact(); legal_pages(); plans(); structures(); letter(); agreement(); book()

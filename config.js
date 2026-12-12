@@ -9,7 +9,7 @@ window.INFINCH = {
   // Paste the Razorpay payment page / payment link here once the account is live. Empty = team calls to collect payment.
   PAYMENT_LINK: "",
   // Portacabin / container partner for businesses that need a covered structure. Fill when a partner is signed.
-  STRUCTURE_PARTNER: { name: "", phone: "", website: "" }
+  STRUCTURE_PARTNER: { name: "Metastar Infra Pvt. Ltd.", contact: "Ashish Sharma", phone: "+918199099994", website: "https://metastarindia.com", page: "/structures.html" }
 };
 window.sb = window.supabase.createClient(INFINCH.SUPABASE_URL, INFINCH.SUPABASE_ANON_KEY);
 window.esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
