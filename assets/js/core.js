@@ -146,6 +146,14 @@
       if (cur) cur.textContent = String(i + 1).padStart(2, "0");
       clearTimeout(t); if (!reduce) t = setTimeout(() => go(i + 1), ms);
     };
+    // rotating business word inside the first headline
+    root.querySelectorAll(".rot").forEach(r => {
+      const ws = [...r.querySelectorAll("b")]; let k = 0;
+      const fit = () => { r.style.width = ws[k].offsetWidth + "px"; };
+      requestAnimationFrame(fit); addEventListener("resize", fit);
+      if (!reduce) setInterval(() => { ws[k].classList.remove("on"); ws[k].classList.add("out"); const old = ws[k]; setTimeout(() => old.classList.remove("out"), 700);
+        k = (k + 1) % ws.length; ws[k].classList.add("on"); fit(); }, 1900);
+    });
     root.querySelector("[data-next]")?.addEventListener("click", () => go(i + 1));
     root.querySelector("[data-prev]")?.addEventListener("click", () => go(i - 1));
     bars.forEach((b, k) => b.addEventListener("click", () => go(k)));
@@ -268,6 +276,17 @@
   function useOptions(selected) {
     return window.CATEGORIES.map(c => '<optgroup label="' + esc(c.name) + '">' + c.uses.map(u => '<option value="' + u[0] + '"' + (u[0] === selected ? ' selected' : '') + '>' + esc(u[1]) + '</option>').join('') + '</optgroup>').join('');
   }
+
+  /* ---------- page transitions ---------- */
+  (() => {
+    const bar = document.createElement("div"); bar.className = "navbar-progress"; document.documentElement.appendChild(bar);
+    document.addEventListener("click", e => {
+      const a = e.target.closest("a[href]"); if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || a.target === "_blank" || a.hasAttribute("download")) return;
+      const u = new URL(a.href, location.href); if (u.origin !== location.origin || (u.pathname === location.pathname && u.hash)) return;
+      bar.classList.add("go");
+    });
+    addEventListener("pageshow", () => bar.classList.remove("go"));
+  })();
 
   window.IF = { FEES, plan, addMonths, addDays, fmtDate, lateFee, schedule, fits, priority, useOptions, esc, inr, fmtNum, title, cleanAddr, photoUrl, smallUrl, waLink, roadType, ICON, placeholder, listings, photos, card, reveal, countUp, slider, rail, map, form, lightbox };
 
