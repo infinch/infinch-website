@@ -4,7 +4,7 @@ Run: python3 _build/build.py   (writes the .html files into the site root)"""
 import os, html, json, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V = "20261212a"  # bump to refresh browser caches
+V = "20261212b"  # bump to refresh browser caches
 PHONE, PHONE_TXT, EMAIL = "+919910325203", "+91 99103 25203", "hello@infinch.com"
 WA = "https://wa.me/919910325203?text="
 
@@ -742,7 +742,7 @@ def legal_pages():
     legal("terms.html", "Terms and conditions", "The terms for using infinch.com, joining a plan, bidding for and booking space at a fuel station.", [
         ("1. About these terms", ["These terms apply to everyone who uses infinch.com: visitors, businesses looking for space (\"members\"), and fuel station dealers who list space (\"dealers\"). By using the site, sending an enquiry, joining a plan, placing a bid or paying a booking fee, you accept these terms.", "\"Space\" means the open land or covered area at a fuel retail outlet that is offered on Infinch. \"Space rent\" means the monthly amount payable for using that space. \"Space agreement\" means the written agreement under which a business uses the space."]),
         ("2. What Infinch is", ["Infinch is an independent platform that lists commercial space at fuel retail outlets and connects businesses with that space. Infinch is not an oil company and does not own the outlets listed. Each outlet stays under the control of its oil company and dealer."]),
-        ("3. Membership plans", ["Infinch offers three plans: Basic (free), Pro (₹999) and Prime (₹1,999). Pro and Prime are a one-time fee, valid for one year from activation. The features of each plan are listed on the Plans page.", "Basic shows two photos of each outlet and lets you search and save up to 5 pin codes. Pro adds the road, entry and exit and facility photos, up to 25 pin codes and the due dates of occupied spaces. Prime adds drone photos, unlimited pin codes, Call RO Dealer, and the queue and quote for upcoming spaces.", "Sign-in with email or Google is needed to use plan features. You must give true details and keep your sign-in private. One account is for one person or one business. Plan fees are not refunded once the plan is active."]),
+        ("3. Membership plans", ["Infinch offers three plans: Basic (free), Pro (₹999) and Prime (₹1,999). Pro and Prime are a one-time fee, valid for one year from activation. The features of each plan are listed on the Plans page.", "Every plan can search by district, business type and pin code. Basic opens up to 5 outlets in full and shows two photos of each. Pro opens up to 50 outlets, with the road, entry and exit and facility photos and the due dates of occupied spaces. Prime opens every outlet, with drone photos, Call RO Dealer, and the queue and quote for upcoming spaces. An outlet counts once, however often it is opened during the year.", "Sign-in with email or Google is needed to use plan features. You must give true details and keep your sign-in private. One account is for one person or one business. Plan fees are not refunded once the plan is active."]),
         ("4. Listings and space rent", ["Area, space rent and other figures shown follow the respective oil company's commercial-space policy. Final figures are those written in the NFR Rent Agreement.", "Space rent is shown excluding GST and other taxes, which are payable in addition.", "Photos, maps, due dates and other data are shown as received from field checks. Infinch updates them regularly but does not guarantee that every detail is current."]),
         ("5. Booking and acceptance", ["To book, you fill the booking form, print the proposal letter on your letterhead, sign it, and upload it with your PAN, Aadhaar and signature. You then pay half a month's space rent, the booking fee of ₹999 and the platform fee.", "Infinch sends your proposal to the oil company at once. The oil company accepts or declines within 2 working days; Saturdays, Sundays and holidays are not counted.", "If the oil company declines, everything you paid is refunded except the ₹999 booking fee.", "The date of acceptance is your start date. The space is yours from that day, and every date in the agreement, every due date and every late fee counts from it."]),
         ("6. Payments, advance and platform fee", ["Within 5 days of acceptance you pay the balance 2½ months of space rent. With the half month paid at booking, this makes 3 months: the first month's space rent and 2 months' advance. If the balance is not paid within 5 days, the booking is cancelled and the half month paid at booking is forfeited.", "From the second month, space rent is due on the same date each month as the acceptance date. Where a month has no such date, it is due on the last day of that month. You have 5 days from the due date to pay without a late fee.", "The 2 months' advance stays with Infinch for the whole term and is adjusted against the last 2 months of occupation.", "A platform fee of 5% is added to every space-rent payment and goes to Infinch. The booking fee is ₹999, one time per booking.", "Infinch remits the space rent to the oil company within one working day of receiving it, and no later than the third working day after acceptance for the first payment.", "Payments are made only through the payment link or account shared by Infinch. Never pay a dealer or any person in cash on Infinch's behalf."]),
@@ -783,7 +783,8 @@ def legal_pages():
 # ---------------------------------------------------------------- PLANS
 def plans():
     rows = [
-        ("Pin codes you can search and save", "5", "25", "Unlimited"),
+        ("Search by district, business type and pin code", "Yes", "Yes", "Yes"),
+        ("Outlets you can open in full (photos and details)", "5", "Up to 50", "Unlimited"),
         ("Photos of each outlet", "2: offered space and pump front", "Offered space, road, entry and exit, facilities", "All, including drone photos"),
         ("Book a space", "Yes", "Yes", "Yes"),
         ("Due dates: when each occupied space falls free", "—", "Yes", "Yes"),
@@ -798,7 +799,7 @@ def plans():
   <p class="crumb"><a href="/">Home</a><span>/</span><span>Plans</span></p>
   <span class="kicker">Membership</span>
   <h1>Basic is free. Pro and Prime show more.</h1>
-  <p class="lede">Every plan lets you find and book space. Pro adds full photos and due dates. Prime adds drone photos, a direct line to the RO dealer and a place in the queue for spaces about to fall free. Pro and Prime are a one-time fee, valid for one year.</p>
+  <p class="lede">Every plan lets you search anywhere and book space. Basic opens 5 outlets in full; Pro opens up to 50 and adds full photos and due dates. Prime adds drone photos, a direct line to the RO dealer and a place in the queue for spaces about to fall free. Pro and Prime are a one-time fee, valid for one year.</p>
 </div></section>
 <section class="sec"><div class="wrap">
   <div class="plans three">
@@ -830,7 +831,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (sel) { add('Basic plan (free)'); add('Prime plan (₹1,999)'); add('Pro plan (₹999)'); sel.value = 'Prime plan (₹1,999)'; }
   document.querySelectorAll('[data-plan]').forEach(a => a.addEventListener('click', () => { if (sel) sel.value = a.dataset.plan; }));
 });"""
-    write("plans.html", head("Plans — Infinch", "Basic (free), Pro (₹999) and Prime (₹1,999) membership on Infinch: photos, pin codes, due dates, Call RO Dealer, queue and quote.") + body + footer("", js))
+    write("plans.html", head("Plans — Infinch", "Basic (free), Pro (₹999) and Prime (₹1,999) membership on Infinch: outlets you can open, photos, due dates, Call RO Dealer, queue and quote.") + body + footer("", js))
 
 
 
@@ -850,7 +851,10 @@ table{width:100%;border-collapse:collapse;margin:2mm 0 4mm;font-size:11pt}td,th{
 .sigs{display:grid;grid-template-columns:repeat(3,1fr);gap:8mm;margin-top:14mm}.sig{border-top:1px solid #333;padding-top:2mm;font-size:10.5pt}.sig .img{height:18mm;display:flex;align-items:flex-end}.sig img{max-height:18mm;max-width:100%}
 .two .sigs{grid-template-columns:1fr 1fr}.small{font-size:10pt;color:var(--fog)}
 @media screen and (max-width:820px){.page{width:auto;margin:10px;padding:18px}.sigs{grid-template-columns:1fr}}
-@media print{@page{size:A4;margin:0}html,body{background:#fff}.bar{display:none}.page{margin:0;box-shadow:none;width:auto;min-height:0}.lh{border:0;color:transparent}}
+.bar.sub{top:52px;background:#1d2b4d;font-weight:500}.bar.sub input[type=range]{display:inline-block;vertical-align:middle;width:110px}
+.page.has-lh{background-size:100% 100%;background-repeat:no-repeat;padding:var(--mt,48mm) 20mm var(--mb,22mm);height:297mm;overflow:hidden;font-size:var(--fs,11.5pt);line-height:1.45}
+.page.has-lh .lh{display:none}.page.has-lh table{font-size:.9em}.page.has-lh td,.page.has-lh th{padding:3px 7px;background:rgba(255,255,255,.85)}.page.has-lh p,.page.has-lh li{margin-bottom:1.6mm}.page.has-lh .sigs{margin-top:3mm}.page.has-lh .sig{font-size:.9em;line-height:1.3}.page.has-lh .sig .img{height:13mm}.page.has-lh .sig img{max-height:13mm}
+@media print{@page{size:A4;margin:0}html,body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}.bar{display:none}.page{margin:0;box-shadow:none;width:auto;min-height:0}.page.has-lh{width:210mm;height:297mm}.lh{border:0;color:transparent}}
 """
 
 DOC_JS_COMMON = """
@@ -870,9 +874,10 @@ def doc_page(fname, title, body, js=""):
 
 
 def letter():
-    body = """<div class="bar"><span>Print this on your letterhead. The top of the page is left blank for it.</span><button onclick="print()">Print or save as PDF</button></div>
-<div class="page">
-  <div class="lh">Your letterhead prints here</div>
+    body = """<div class="bar"><span>Upload a blank copy of your letterhead and the letter is placed on it.</span><label>Upload blank letterhead<input type="file" accept="image/*,application/pdf" id="lhIn"></label><label>Add signature<input type="file" accept="image/*" id="sigIn"></label><button onclick="print()">Print or save as PDF</button></div>
+<div class="bar sub" id="fit" hidden><span>Fit the text to your letterhead:</span><span>Top <input type="range" id="mTop" min="20" max="90" value="48"> </span><span>Bottom <input type="range" id="mBot" min="10" max="60" value="22"> </span><span>Text size <input type="range" id="fs" min="8.5" max="12.5" step=".25" value="11.5"></span></div>
+<div class="page" id="pg">
+  <div class="lh" id="lhBox">Your letterhead prints here, or print this page on your own letterhead paper</div>
   <p style="text-align:right">Date: <span data-f="date"></span></p>
   <p>To<br>The Authorised Signatory<br>Indian Oil Corporation Limited<br>(Through Infinch, infinch.com)</p>
   <p><b>Subject: Proposal to use space at <span data-f="outlet"></span> (RO code <span data-f="ro"></span>) — booking reference <span data-f="ref"></span></b></p>
@@ -902,9 +907,30 @@ def letter():
     <li>I / we consent to verification of identity, documents and activity by the Corporation and Infinch, on site and otherwise.</li>
   </ol>
   <p>Copies of PAN and Aadhaar are enclosed.</p>
-  <div class="sigs" style="grid-template-columns:1fr 1fr"><div class="sig"><div class="img"></div>Signature of applicant<br>Name: <span data-f="name"></span><br>Seal (if any)</div><div></div></div>
+  <div class="sigs" style="grid-template-columns:1fr 1fr"><div class="sig"><div class="img" id="sigBox"></div>Signature of applicant<br>Name: <span data-f="name"></span><br>Seal (if any)</div><div></div></div>
 </div>"""
-    doc_page("letter.html", "Proposal letter", body)
+    js = """
+const pg = document.getElementById('pg'), fit = document.getElementById('fit');
+const setM = () => { pg.style.setProperty('--mt', document.getElementById('mTop').value + 'mm'); pg.style.setProperty('--mb', document.getElementById('mBot').value + 'mm'); pg.style.setProperty('--fs', document.getElementById('fs').value + 'pt'); };
+['mTop', 'mBot', 'fs'].forEach(i => document.getElementById(i).addEventListener('input', setM));
+let manualFs = false; document.getElementById('fs').addEventListener('input', () => { manualFs = true; });
+const autoFit = () => { if (manualFs || !pg.classList.contains('has-lh')) return; let f = 11.5; pg.style.setProperty('--fs', f + 'pt');
+  while (pg.scrollHeight > pg.clientHeight + 1 && f > 8.5) { f -= .25; pg.style.setProperty('--fs', f + 'pt'); } document.getElementById('fs').value = f; };
+['mTop', 'mBot'].forEach(i => document.getElementById(i).addEventListener('input', autoFit));
+const useLh = url => { pg.classList.add('has-lh'); pg.style.backgroundImage = 'url(' + url + ')'; fit.hidden = false; setM(); autoFit(); try { localStorage.setItem('infinch_lh', url.length < 4e6 ? url : ''); } catch (e) {} };
+async function pdfToImage(file) {
+  if (!window.pdfjsLib) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const doc = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise, page = await doc.getPage(1);
+  const vp = page.getViewport({ scale: 2.5 }), c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
+  await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise; return c.toDataURL('image/jpeg', .9);
+}
+const read = f => new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(f); });
+document.getElementById('lhIn').addEventListener('change', async ev => { const f = ev.target.files[0]; if (!f) return;
+  try { useLh(f.type === 'application/pdf' ? await pdfToImage(f) : await read(f)); } catch (e) { alert('This file could not be read. Upload a JPG, PNG or PDF of the blank letterhead.'); } });
+document.getElementById('sigIn').addEventListener('change', async ev => { const f = ev.target.files[0]; if (f) document.getElementById('sigBox').innerHTML = '<img alt="Signature" src="' + await read(f) + '">'; });
+try { const saved = localStorage.getItem('infinch_lh'); if (saved) useLh(saved); } catch (e) {}"""
+    doc_page("letter.html", "Proposal letter", body, js)
 
 
 def agreement():
@@ -1036,12 +1062,12 @@ def book():
         <h2>Proposal letter and documents</h2>
         <p class="lede" style="margin:10px 0 18px">Reference <b class="g" id="refCode"></b>. Keep it for any call or WhatsApp.</p>
         <ol class="steps-list">
-          <li>Open your proposal letter, print it on your letterhead, sign it and scan or photograph it.</li>
+          <li>Open your proposal letter. Upload a blank copy of your letterhead there (JPG, PNG or PDF) and your signature; the letter is placed on your letterhead. Save it as PDF. Or print it on your letterhead paper, sign it and scan it.</li>
           <li>Upload it with your PAN card, Aadhaar card (masked Aadhaar is fine) and your signature on white paper.</li>
         </ol>
         <p style="margin:14px 0 20px"><a class="btn btn-ghost" id="letterBtn" target="_blank" rel="noopener">Open proposal letter {ICON['arrow']}</a> <a class="btn btn-ghost" id="agrBtn" target="_blank" rel="noopener">Preview NFR Rent Agreement</a></p>
         <form id="docForm" class="form-grid" novalidate>
-          <label class="fld">Signed proposal letter<input type="file" name="letter" accept="image/*,application/pdf" required></label>
+          <label class="fld">Proposal letter on your letterhead, signed<input type="file" name="letter" accept="image/*,application/pdf" required></label>
           <label class="fld">PAN card<input type="file" name="pan" accept="image/*,application/pdf" required></label>
           <label class="fld">Aadhaar card<input type="file" name="aadhaar" accept="image/*,application/pdf" required></label>
           <label class="fld">Your signature<input type="file" name="signature" accept="image/*" required></label>
