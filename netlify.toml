@@ -1,0 +1,16 @@
+# Internal docs stay in the repo but are not served on the website
+[[redirects]]
+  from = "/HANDOVER.md"
+  to = "/404"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/ops/*"
+  to = "/404"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/_build/*"
+  to = "/404"
+  status = 404
+  force = true

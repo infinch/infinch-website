@@ -1,0 +1,26 @@
+# Copy this file to .github/workflows/backup.yml in the PRIVATE repo "infinch-backups".
+# Needs one repository secret: SUPABASE_DB_URL (Supabase → Project Settings → Database → Connection string → URI, session pooler).
+name: Weekly database backup
+on:
+  schedule:
+    - cron: "30 21 * * 6"   # Sunday 03:00 IST
+  workflow_dispatch: {}
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Dump database
+        env:
+          DB: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          d=$(date -u +%Y-%m-%d)
+          pg_dump "$DB" --no-owner --no-privileges --schema=public --schema=storage -Fc -f infinch-$d.dump
+          ls -lh infinch-$d.dump
+      - name: Keep the dump (90 days)
+        uses: actions/upload-artifact@v4
+        with:
+          name: infinch-db-backup
+          path: infinch-*.dump
+          retention-days: 90
