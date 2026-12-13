@@ -689,8 +689,14 @@ select,input,textarea{max-width:100%}
 /* ---- Landing page: richer, smoother colour ---- */
 .slide img{filter:saturate(1.18) contrast(1.06) brightness(1.04)}
 .hero::after{background:
-  linear-gradient(90deg,rgba(9,18,40,.82) 0%,rgba(9,18,40,.5) 36%,rgba(9,18,40,.02) 70%),
+  linear-gradient(90deg,rgba(8,16,36,.9) 0%,rgba(8,16,36,.72) 30%,rgba(8,16,36,.38) 52%,rgba(8,16,36,0) 74%),
   linear-gradient(0deg,rgba(9,18,40,.96) 0%,rgba(9,18,40,0) 28%),
   radial-gradient(120% 80% at 85% 10%,rgba(255,140,50,.10),rgba(255,140,50,0) 55%)}
 .stats{background:linear-gradient(180deg,#0B1530 0%,#0E1B3B 100%)}
 .sec.band{background:linear-gradient(180deg,#0E1B3B 0%,#0B1530 100%)}
+
+/* hero text stays readable on bright renders */
+.caption h1{text-shadow:0 2px 28px rgba(4,9,22,.55)}
+.caption h1 em.hl .w>i,.rot b{filter:drop-shadow(0 2px 14px rgba(4,9,22,.45))}
+.caption .lede{color:#E9EEF7;text-shadow:0 1px 14px rgba(4,9,22,.7)}
+.caption .kicker{text-shadow:0 1px 10px rgba(4,9,22,.7)}
