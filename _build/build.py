@@ -4,7 +4,7 @@ Run: python3 _build/build.py   (writes the .html files into the site root)"""
 import os, html, json, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V = "20261213a"  # bump to refresh browser caches
+V = "20261213b"  # bump to refresh browser caches
 PHONE, PHONE_TXT, EMAIL = "+919910325203", "+91 99103 25203", "hello@infinch.com"
 WA = "https://wa.me/919910325203?text="
 
@@ -98,12 +98,6 @@ def header(active="", over=False):
         for c in CATS) + f'<a class="mega-all" href="/#categories"><div><b>See all {N_USES} business types</b></div></a>'
     cls = "site-head over" if over else "site-head"
     return f"""<header class="{cls}">
-<div class="topbar"><div class="wrap">
-  <span class="hl hide-sm">Business space at fuel stations</span>
-  <span class="grow"></span>
-  <a class="hide-sm" href="mailto:{EMAIL}">{ICON['mail']}{EMAIL}</a>
-  <a href="tel:{PHONE}">{ICON['phone']}{PHONE_TXT}</a>
-</div></div>
 <div class="wrap bar">
   <a class="brand" href="/" aria-label="Infinch home"><img src="/logo-white.png" alt="Infinch" width="167" height="42"></a>
   <button class="menu-btn" aria-label="Open menu" aria-expanded="false">{ICON['menu']}</button>
