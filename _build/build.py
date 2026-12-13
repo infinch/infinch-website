@@ -4,7 +4,7 @@ Run: python3 _build/build.py   (writes the .html files into the site root)"""
 import os, html, json, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V = "20261212f"  # bump to refresh browser caches
+V = "20261213a"  # bump to refresh browser caches
 PHONE, PHONE_TXT, EMAIL = "+919910325203", "+91 99103 25203", "hello@infinch.com"
 WA = "https://wa.me/919910325203?text="
 
@@ -78,7 +78,7 @@ def head(title, desc, extra=""):
 <meta property="og:image" content="https://infinch.com/hero-1.jpg">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/png" href="/favicon-32.png">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="icon" type="image/png" sizes="512x512" href="/favicon-512.png">
 <link rel="apple-touch-icon" href="/favicon-180.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -105,7 +105,7 @@ def header(active="", over=False):
   <a href="tel:{PHONE}">{ICON['phone']}{PHONE_TXT}</a>
 </div></div>
 <div class="wrap bar">
-  <a class="brand" href="/" aria-label="Infinch home"><img src="/logo-web.png" alt="Infinch" width="56" height="42"></a>
+  <a class="brand" href="/" aria-label="Infinch home"><img src="/logo-white.png" alt="Infinch" width="167" height="42"></a>
   <button class="menu-btn" aria-label="Open menu" aria-expanded="false">{ICON['menu']}</button>
   <nav class="nav" aria-label="Main">
     {a('/', 'Home', 'home')}
@@ -127,7 +127,7 @@ def footer(scripts="", page_js=""):
     return f"""<footer class="site-foot"><div class="wrap">
   <div class="foot-grid">
     <div>
-      <a class="brand" href="/"><img src="/logo-web.png" alt="Infinch" height="42"></a>
+      <a class="brand" href="/"><img src="/logo-white.png" alt="Infinch" width="167" height="42"></a>
       <p>Infinch offers ready, road-facing space at fuel stations to businesses that need a location fast. Space rent follows the oil company's own policy.</p>
       <p class="tagline">Infinite reach. Infinite adaptability.</p>
     </div>
@@ -1007,6 +1007,7 @@ try { const saved = localStorage.getItem('infinch_lh'); if (saved) useLh(saved);
 def agreement():
     body = """<div class="bar"><span>Draft for review. Final copy is issued after acceptance by Indian Oil Corporation Limited.</span><label>Add tenant signature<input type="file" accept="image/*" id="sigIn"></label><button onclick="print()">Print or save as PDF</button></div>
 <div class="page">
+  <p style="text-align:center;margin:0 0 3mm"><img src="/logo-color.png" alt="Infinch" style="height:9mm"></p>
   <h1>NFR RENT AGREEMENT</h1>
   <p class="small" style="text-align:center">Reference <span data-f="ref"></span> &nbsp;·&nbsp; Prepared through Infinch (infinch.com)</p>
   <p>This NFR Rent Agreement is made on the date of acceptance stated below, between:</p>
@@ -1058,7 +1059,7 @@ def agreement():
 document.getElementById('sigIn').addEventListener('change', ev => { const f = ev.target.files[0]; if (!f) return; const u = URL.createObjectURL(f); document.getElementById('sigTenant').innerHTML = '<img alt="Tenant signature" src="' + u + '">'; });"""
     doc_page("agreement.html", "NFR Rent Agreement", body, js, css="""
 .sigs{break-inside:avoid}h2{break-after:avoid}tr,li{break-inside:avoid}
-@media print{@page{size:A4;margin:16mm 18mm}.page{padding:0!important}}""")
+@media print{@page{size:A4;margin:16mm 18mm}html,body{width:auto!important;margin:0!important;padding:0!important}.page{padding:0!important;margin:0!important;width:100%!important;max-width:none!important;box-sizing:border-box}table{width:100%!important}}""")
 
 
 # ---------------------------------------------------------------- BOOK

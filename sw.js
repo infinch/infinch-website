@@ -1,6 +1,6 @@
 // Infinch app worker: pages come fresh from the network; the last copy opens when offline.
-const CACHE = 'infinch-20261212f';
-const CORE = ['/', '/index.html', '/spaces.html', '/assets/css/site.css', '/assets/js/core.js', '/assets/js/formats.js', '/logo-web.png', '/offline.html'];
+const CACHE = 'infinch-20261213a';
+const CORE = ['/', '/index.html', '/spaces.html', '/assets/css/site.css', '/assets/js/core.js', '/assets/js/formats.js', '/logo-white.png', '/offline.html'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
