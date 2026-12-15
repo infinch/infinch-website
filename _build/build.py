@@ -4,7 +4,7 @@ Run: python3 _build/build.py   (writes the .html files into the site root)"""
 import os, html, json, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V = "20261215a"  # bump to refresh browser caches
+V = "20261216a"  # bump to refresh browser caches
 PHONE, PHONE_TXT, EMAIL = "+919910325203", "+91 99103 25203", "hello@infinch.com"
 WA = "https://wa.me/919910325203?text="
 
@@ -99,7 +99,7 @@ def header(active="", over=False):
     cls = "site-head over" if over else "site-head"
     return f"""<header class="{cls}">
 <div class="wrap bar">
-  <a class="brand" href="/" aria-label="Infinch home"><img src="/logo-white.png" alt="Infinch" width="167" height="42"></a>
+  <a class="brand" href="/" aria-label="Infinch home"><img src="/logo-white.png?v=20261216" alt="Infinch" width="177" height="42"></a>
   <button class="menu-btn" aria-label="Open menu" aria-expanded="false">{ICON['menu']}</button>
   <nav class="nav" aria-label="Main">
     {a('/', 'Home', 'home')}
@@ -121,7 +121,7 @@ def footer(scripts="", page_js=""):
     return f"""<footer class="site-foot"><div class="wrap">
   <div class="foot-grid">
     <div>
-      <a class="brand" href="/"><img src="/logo-white.png" alt="Infinch" width="167" height="42"></a>
+      <a class="brand" href="/"><img src="/logo-white.png?v=20261216" alt="Infinch" width="177" height="42"></a>
       <p>Infinch offers ready, road-facing space at fuel stations to businesses that need a location fast. Space rent follows the oil company's own policy.</p>
       <p class="tagline">Infinite reach. Infinite adaptability.</p>
     </div>
@@ -1001,7 +1001,7 @@ try { const saved = localStorage.getItem('infinch_lh'); if (saved) useLh(saved);
 def agreement():
     body = """<div class="bar"><span>Draft for review. Final copy is issued after acceptance by Indian Oil Corporation Limited.</span><label>Add tenant signature<input type="file" accept="image/*" id="sigIn"></label><button onclick="print()">Print or save as PDF</button></div>
 <div class="page">
-  <p style="text-align:center;margin:0 0 3mm"><img src="/logo-color.png" alt="Infinch" style="height:9mm"></p>
+  <p style="text-align:center;margin:0 0 3mm"><img src="/logo-color.png?v=20261216" alt="Infinch" style="height:9mm"></p>
   <h1>NFR RENT AGREEMENT</h1>
   <p class="small" style="text-align:center">Reference <span data-f="ref"></span> &nbsp;·&nbsp; Prepared through Infinch (infinch.com)</p>
   <p>This NFR Rent Agreement is made on the date of acceptance stated below, between:</p>
