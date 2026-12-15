@@ -137,6 +137,9 @@ Audit of 16 Dec 2026: migration `security_hardening_20261216`, headers in `netli
 - A booking, plan or due is marked paid only after the Razorpay signature or webhook is verified on the server (Netlify function or Supabase edge function). The browser cannot write `payment_status`.
 - Key secret and webhook secret only in env vars.
 
+**Where enquiries go**
+- Every enquiry and booking is saved in Supabase `enquiries` (main record) and a copy is posted to the Netlify form `enquiry` (`netlify-forms.html`, `IF.notify` in core.js), which emails hello@infinch.com. PAN and GSTIN are not included in the email copy.
+
 **Before launch**
 - Supabase Auth: turn off open sign-ups or keep email confirmation on; 2-step login for admins.
 - Bot protection (Cloudflare Turnstile) on the enquiry, booking-docs and dealer upload forms; they are open to the public by design and have no rate limit yet.

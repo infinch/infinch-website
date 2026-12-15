@@ -4,7 +4,7 @@ Run: python3 _build/build.py   (writes the .html files into the site root)"""
 import os, html, json, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V = "20261216b"  # bump to refresh browser caches
+V = "20261216c"  # bump to refresh browser caches
 PHONE, PHONE_TXT, EMAIL = "+919910325203", "+91 99103 25203", "hello@infinch.com"
 WA = "https://wa.me/919910325203?text="
 
@@ -1223,6 +1223,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const { error } = await window.sb.from('enquiries').insert(row);
     btn.disabled = false;
     if (error) return msg('err', 'Could not save the booking right now. Send it on WhatsApp instead, or call +91 99103 25203.');
+    IF.notify(row);
     const draft = { ref, ro: r.ro_code, outlet: name, address_outlet: IF.cleanAddr(r.address) + ', ' + r.district, area: r.area_sqft, rent: r.monthly_fee,
       name: row.name, company: row.company, entity: v('entity'), pan: row.details.pan, gstin: row.details.gstin, address: v('address'), phone, email: row.email,
       business: row.business_type, work: row.message, space_need: row.space_need, date: new Date().toISOString().slice(0, 10) };

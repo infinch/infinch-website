@@ -223,6 +223,7 @@
       const { error } = await sb.from("enquiries").insert(row);
       btn.disabled = false; btn.textContent = btn.dataset.t;
       if (error) { show("err", "Could not send right now. Use the WhatsApp button instead, or call +91 99103 25203."); return; }
+      notify(row);
       f.reset();
       show("ok", f.dataset.kind === "dealer" ? "Received. The Infinch team will call you within one working day to fix the site visit." : "Received. The Infinch team will call you within one working day with matching outlets.");
     });
@@ -288,7 +289,17 @@
     addEventListener("pageshow", () => bar.classList.remove("go"));
   })();
 
-  window.IF = { FEES, plan, addMonths, addDays, fmtDate, lateFee, schedule, fits, priority, useOptions, esc, inr, fmtNum, title, cleanAddr, photoUrl, smallUrl, waLink, roadType, ICON, placeholder, listings, photos, card, reveal, countUp, slider, rail, map, form, lightbox };
+  // Copy of every enquiry/booking goes to Netlify Forms, which emails hello@infinch.com. Supabase stays the main record. PAN/GSTIN are left out of the email copy.
+  function notify(row) {
+    try {
+      const d = Object.assign({}, row.details || {}); delete d.pan; delete d.gstin;
+      const b = new URLSearchParams({ "form-name": "enquiry" });
+      ["kind", "name", "phone", "email", "company", "ro_code", "city", "space_format", "size_needed", "locations", "timeline", "duration", "start_date", "space_need", "message", "page"].forEach(k => { if (row[k] != null) b.set(k, String(row[k])); });
+      if (Object.keys(d).length) b.set("details", JSON.stringify(d));
+      fetch("/netlify-forms.html", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: b.toString() }).catch(() => {});
+    } catch (e) {}
+  }
+  window.IF = { notify, FEES, plan, addMonths, addDays, fmtDate, lateFee, schedule, fits, priority, useOptions, esc, inr, fmtNum, title, cleanAddr, photoUrl, smallUrl, waLink, roadType, ICON, placeholder, listings, photos, card, reveal, countUp, slider, rail, map, form, lightbox };
 
   document.addEventListener("DOMContentLoaded", () => {
     initHeader(); reveal();
