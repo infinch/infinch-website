@@ -4,7 +4,7 @@ Run: python3 _build/build.py   (writes the .html files into the site root)"""
 import os, html, json, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V = "20261216e"  # bump to refresh browser caches
+V = "20261216f"  # bump to refresh browser caches
 PHONE, PHONE_TXT, EMAIL = "+919910325203", "+91 99103 25203", "hello@infinch.com"
 WA = "https://wa.me/919910325203?text="
 
@@ -71,7 +71,7 @@ def head(title, desc, extra=""):
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{html.escape(title)}</title>
 <meta name="description" content="{html.escape(desc)}">
-<meta name="theme-color" content="#0A1120">
+<meta name="theme-color" content="#081022">
 <meta property="og:site_name" content="Infinch">
 <meta property="og:title" content="{html.escape(title)}">
 <meta property="og:description" content="{html.escape(desc)}">

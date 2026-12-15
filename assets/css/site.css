@@ -1,9 +1,9 @@
 /* INFINCH — one design for every page. Colours are taken from a fuel forecourt at night. */
 :root{
-  --night:#0D1A33;      /* page */
-  --navy:#132650;       /* bands */
-  --panel:#1A3062;      /* cards */
-  --panel-2:#22396F;
+  --night:#081022;      /* page */
+  --navy:#0D1A38;       /* bands */
+  --panel:#13244A;      /* cards */
+  --panel-2:#182C58;
   --line:rgba(226,232,244,.10);
   --line-2:rgba(226,232,244,.18);
   --amber:#F07A24;      /* canopy orange: actions */
@@ -736,3 +736,9 @@ body::after{content:"";position:fixed;inset:0;z-index:150;pointer-events:none;
   @keyframes edgeGlowS{0%,100%{box-shadow:inset 0 0 28px 2px rgba(240,122,36,.32)}50%{box-shadow:inset 0 0 38px 4px rgba(64,132,255,.30)}}}
 @media(prefers-reduced-motion:reduce){body::after{animation:none}}
 @media print{body::after{display:none}}
+
+/* 2026-12-16: slightly darker theme; deeper header and a soft top shade so the bright renders do not wash the page out */
+.site-head.over{background:linear-gradient(180deg,rgba(5,10,24,.86),rgba(5,10,24,.66))}
+.slide img{filter:saturate(1.14) contrast(1.06) brightness(.9)}
+.hero .slide::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(5,10,24,.45) 0%,rgba(5,10,24,0) 26%,rgba(5,10,24,0) 62%,rgba(5,10,24,.6) 100%)}
+.sec.band{background:linear-gradient(160deg,#10224A 0%,#0D1A38 55%,#121E44 100%)}
