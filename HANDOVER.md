@@ -146,3 +146,27 @@ Audit of 16 Dec 2026: migration `security_hardening_20261216`, headers in `netli
 - Plan limits (5 / 50 / unlimited outlets) are not enforced on the server yet; enforce in SQL when login is built.
 - Re-run Supabase security advisors and this checklist. Known accepted advisor items: the three public views and two admin views are SECURITY DEFINER on purpose.
 - Make the GitHub repo private (Netlify keeps deploying from a private repo).
+
+## 8. Device and app-readiness rules (check before every publish)
+
+The same rules apply to infinch.com, chasing195.com and flyhighsky.com so the three feel like one family.
+
+**Every screen and device**
+- Test widths before each publish: 320, 360, 390, 414 (phones), 768, 820 (tablets), 1024, 1280, 1366, 1440, 1536 (laptops), 1920, 2560 (desktop/4K), plus phone landscape and "desktop site" mode on a phone (~980px). `work/matrix.py` checks sideways overflow; look at screenshots too.
+- Nothing scrolls sideways; grid/flex children carry `min-width:0`; sizes use `clamp()`/rem, not fixed px widths.
+- Windows laptops at 125% and 150% display scaling behave like narrower screens (1536, 1280, 1024): check those widths.
+- Touch targets at least 44x44px; nothing depends on hover alone; form fields 16px+ on phones (iOS zoom); right `inputmode`, `autocomplete` and input types.
+- Safe areas: `viewport-fit=cover` plus `env(safe-area-inset-*)` on header, footer and floating buttons (notch, home bar).
+- Browsers: Chrome, Safari (macOS and iOS), Edge, Firefox, Samsung Internet. Anything newer than these support gets a fallback (`backdrop-filter`, view transitions, `dvh`).
+- Honour `prefers-reduced-motion`; text contrast AA; images have width/height and lazy-load; keyboard focus visible.
+
+**Same interface on all three sites**
+- Shared structure: sticky glass header (logo left, nav centre, one action button right), mobile drawer menu, fluid `.wrap` with the same side padding, same button/form/card/toast patterns, footer layout, WhatsApp float, page-transition bar. Each site keeps its own colours, logo and photos.
+
+**Ready for the Apple App Store and Google Play apps**
+- The site is already an installable web app (manifest, service worker, icons incl. maskable, offline page). Keep it that way: that is the base for the Play Store app (Trusted Web Activity) and the iOS app (Capacitor wrapper).
+- All data goes through the Supabase API with RLS; no business logic that only works inside a web page. Login must use methods that work inside an app (email OTP/magic link with deep links, Google, and Sign in with Apple, which Apple requires when Google login is offered).
+- Every screen has its own clean URL (needed for deep links / universal links); no pop-up windows, no `target=_blank` for in-app flows, no dependence on browser back button alone.
+- Payments: bookings for physical space are a real-world service, so Razorpay is allowed in the apps; digital-only goods (paid data, memberships on Chasing 195) need Apple/Google in-app purchase inside the apps. Decide per product before building.
+- Store requirements to keep in mind from now: privacy policy and terms pages, an account-deletion route once login exists, no "beta/test" content, app icon 1024px and splash from the same logo files.
+- Push notifications will come from the apps; store the user's notification preferences in the database, not in the browser.
