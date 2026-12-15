@@ -46,7 +46,7 @@ td input{width:90px;padding:6px} td select{width:110px;padding:6px}
 </main>
 <div class="toast" id="toast"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script>
 const DEALER_PAGE = new URL("dealer.html", location.href).href;
@@ -90,7 +90,7 @@ function card(r){
       <button class="bad" data-a="area:${r.id}:Rejected">Reject</button></div></div></div>`;
   const far = r.distance_from_ro_m!=null && r.distance_from_ro_m>300;
   const dist = r.distance_from_ro_m==null?'<span class="pill">No GPS</span>':`<span class="pill ${far?"bad":"ok"}">${r.distance_from_ro_m} m from pump</span>`;
-  return `<div class="item"><a href="${photoUrl(r.storage_path)}" target="_blank" rel="noopener"><img loading="lazy" alt="${esc(r.detail)}" src="${photoUrl(r.storage_path)}"></a>
+  return `<div class="item"><a href="${esc(photoUrl(r.storage_path))}" target="_blank" rel="noopener"><img loading="lazy" alt="${esc(r.detail)}" src="${esc(photoUrl(r.storage_path))}"></a>
     <div class="b"><b>${esc(r.detail)}</b> ${ver} ${dist}<p class="muted">${esc(r.submitted_by)}</p>
     <div class="acts"><button class="ok" data-a="photo:${r.id}:Approved">Approve</button>
     <button class="dark" data-a="photo:${r.id}:Cover">Approve as cover</button>

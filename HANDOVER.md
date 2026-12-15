@@ -110,3 +110,36 @@ Storage buckets: `ro-photos` (public outlet photos), `booking-docs` (private: pr
 - List snapshots: `select * from backup.snapshots order by taken_at desc;`
 
 **Off-site (weekly, needs a one-time setup by Devendra):** see `ops/README-backup.md`. A private GitHub repo runs `pg_dump` every week and keeps the dump as a private file. Supabase Pro also keeps daily backups for 7 days.
+
+## 7. Security rules (check against these before every new feature and every deploy)
+
+Audit of 16 Dec 2026: migration `security_hardening_20261216`, headers in `netlify.toml`.
+
+**Secrets**
+- The repo is public. Only the Supabase URL and publishable (anon) key may appear in it. No service-role key, DB URL, Razorpay key secret or webhook secret in code, HANDOVER or chat. Server secrets live only in Netlify env vars / Supabase secrets.
+
+**Database**
+- Every table has RLS on. Base tables are admin-only; the public reads only the views `public_listings`, `public_photos`, `ro_directory`.
+- `is_admin()` = confirmed login whose email is in `admins`. Add an admin by inserting the email there after the person has a confirmed login.
+- Inside a SECURITY DEFINER function `current_user` is always the owner, so never use it as an access check. Use `is_admin()`, `auth.role()` or `session_user`.
+- Trigger functions have EXECUTE revoked from anon/authenticated. New tables: revoke anon grants unless a policy needs them.
+- `ro_pricing()` returns OMC/dealer split, rate-card and platform-fee figures only to admins. Never add those columns to a public view.
+- Anything typed by the public (names, paths, messages) goes through `esc()` before it reaches innerHTML, admin pages included. `register_photo` accepts only `<ro_code>/[A-Za-z0-9._/-]` paths.
+- Dealer phone numbers and `upload_key` never go into a public view.
+
+**Storage**
+- `booking-docs` (PAN, Aadhaar, signatures) stays private: upload only, admin read through `is_admin()`. Show files with signed URLs, never make the bucket public.
+- `ro-photos` is public by design: images only, 10 MB, numeric outlet folder.
+
+**Payments (Razorpay)**
+- Card details never touch this site, only Razorpay Checkout.
+- Amounts (rent, 5% platform fee, Rs 999 booking fee, late fee) are computed on the server from the database; an amount sent by the browser is never trusted.
+- A booking, plan or due is marked paid only after the Razorpay signature or webhook is verified on the server (Netlify function or Supabase edge function). The browser cannot write `payment_status`.
+- Key secret and webhook secret only in env vars.
+
+**Before launch**
+- Supabase Auth: turn off open sign-ups or keep email confirmation on; 2-step login for admins.
+- Bot protection (Cloudflare Turnstile) on the enquiry, booking-docs and dealer upload forms; they are open to the public by design and have no rate limit yet.
+- Plan limits (5 / 50 / unlimited outlets) are not enforced on the server yet; enforce in SQL when login is built.
+- Re-run Supabase security advisors and this checklist. Known accepted advisor items: the three public views and two admin views are SECURITY DEFINER on purpose.
+- Make the GitHub repo private (Netlify keeps deploying from a private repo).
