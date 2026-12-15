@@ -1,21 +1,21 @@
 /* INFINCH — one design for every page. Colours are taken from a fuel forecourt at night. */
 :root{
-  --night:#0A1120;      /* page */
-  --navy:#101C36;       /* bands */
-  --panel:#16264A;      /* cards */
-  --panel-2:#1C2F58;
+  --night:#0D1A33;      /* page */
+  --navy:#132650;       /* bands */
+  --panel:#1A3062;      /* cards */
+  --panel-2:#22396F;
   --line:rgba(226,232,244,.10);
   --line-2:rgba(226,232,244,.18);
   --amber:#F07A24;      /* canopy orange: actions */
   --amber-d:#D9661A;
   --glow:#FFB65C;       /* lamp glow: numbers, links */
   --chalk:#EEF2F8;
-  --fog:#9AA7BF;
+  --fog:#AEBAD1;
   --fog-2:#6F7C95;
   --teal:#38C6B4;       /* battery swap + EV */
   --ok:#3DD68C;
   --f:"Archivo","Noto Sans Devanagari",system-ui,-apple-system,sans-serif;
-  --wrap:1240px;
+  --wrap:1560px;
   --r:18px;
   --head:76px;
 }
@@ -25,7 +25,7 @@ body{margin:0;background:var(--night);color:var(--chalk);font-family:var(--f);fo
 img{display:block;max-width:100%}
 a{color:inherit;text-decoration:none}
 button,input,select,textarea{font:inherit;color:inherit}
-.wrap{max-width:var(--wrap);margin:0 auto;padding:0 24px}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 clamp(20px,3.4vw,60px)}
 h1,h2,h3,h4{margin:0;line-height:1.08;font-stretch:118%;letter-spacing:-.022em;font-weight:780}
 h1{font-size:clamp(2.6rem,6vw,5rem)}
 h2{font-size:clamp(2rem,3.8vw,3.1rem)}
@@ -674,9 +674,9 @@ select,input,textarea{max-width:100%}
 @media(max-width:380px){.btn{white-space:normal;text-align:center;max-width:100%}}
 .stat b{white-space:nowrap}
 /* large desktops and 4K: scale everything up so it never looks small */
-@media(min-width:1800px){html{font-size:17.5px}:root{--wrap:1480px}}
-@media(min-width:2200px){html{font-size:20px}:root{--wrap:1680px}}
-@media(min-width:3000px){html{font-size:24px}:root{--wrap:2000px}}
+@media(min-width:1800px){html{font-size:17.5px}:root{--wrap:1720px}}
+@media(min-width:2200px){html{font-size:20px}:root{--wrap:2000px}}
+@media(min-width:3000px){html{font-size:24px}:root{--wrap:2640px}}
 /* the over-hero header's gradient used to repeat into its transparent bottom border, drawing a dark line */
 .site-head{background-origin:border-box;background-repeat:no-repeat}
 .site-head.over{border-bottom-width:0}
@@ -689,7 +689,7 @@ select,input,textarea{max-width:100%}
 /* ---- Landing page: richer, smoother colour ---- */
 .slide img{filter:saturate(1.18) contrast(1.06) brightness(1.04)}
 .hero::after{background:
-  linear-gradient(90deg,rgba(8,16,36,.9) 0%,rgba(8,16,36,.72) 30%,rgba(8,16,36,.38) 52%,rgba(8,16,36,0) 74%),
+  linear-gradient(90deg,rgba(12,28,66,.88) 0%,rgba(12,28,66,.68) 30%,rgba(12,28,66,.32) 52%,rgba(12,28,66,0) 72%),
   linear-gradient(0deg,rgba(9,18,40,.96) 0%,rgba(9,18,40,0) 28%),
   radial-gradient(120% 80% at 85% 10%,rgba(255,140,50,.10),rgba(255,140,50,0) 55%)}
 .stats{background:linear-gradient(180deg,#0B1530 0%,#0E1B3B 100%)}
@@ -700,3 +700,18 @@ select,input,textarea{max-width:100%}
 .caption h1 em.hl .w>i,.rot b{filter:drop-shadow(0 2px 14px rgba(4,9,22,.45))}
 .caption .lede{color:#E9EEF7;text-shadow:0 1px 14px rgba(4,9,22,.7)}
 .caption .kicker{text-shadow:0 1px 10px rgba(4,9,22,.7)}
+
+/* 2026-12-15: lighter, more colourful sections */
+body{background:radial-gradient(1200px 700px at 85% 8%,rgba(240,122,36,.10),transparent 60%),radial-gradient(1100px 800px at 5% 45%,rgba(56,198,180,.09),transparent 60%),radial-gradient(1000px 700px at 90% 85%,rgba(120,110,255,.09),transparent 60%),var(--night);background-attachment:fixed}
+.sec.band{background:linear-gradient(160deg,#16305F 0%,#132650 55%,#1A2A5A 100%)}
+.cat{background:linear-gradient(165deg,var(--panel-2),var(--panel));box-shadow:0 18px 40px -28px rgba(0,0,0,.6)}
+.cats .cat:nth-child(9n+2) .cat-ic{background:rgba(56,198,180,.16);color:#5FE0CF}
+.cats .cat:nth-child(9n+3) .cat-ic{background:rgba(255,196,77,.16);color:#FFD27A}
+.cats .cat:nth-child(9n+4) .cat-ic{background:rgba(236,96,150,.16);color:#FF8DB8}
+.cats .cat:nth-child(9n+5) .cat-ic{background:rgba(96,160,255,.18);color:#8EC0FF}
+.cats .cat:nth-child(9n+6) .cat-ic{background:rgba(170,120,255,.18);color:#C6A6FF}
+.cats .cat:nth-child(9n+7) .cat-ic{background:rgba(61,214,140,.16);color:#6EE7A8}
+.cats .cat:nth-child(9n+8) .cat-ic{background:rgba(255,120,90,.16);color:#FF9F86}
+.cats .cat:nth-child(9n+9) .cat-ic{background:rgba(80,200,255,.16);color:#7FD8FF}
+.caption{max-width:min(52rem,100%)}
+.caption h1{font-size:clamp(2.6rem,5.6vw,5.5rem)}
