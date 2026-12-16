@@ -4,7 +4,7 @@ Run: python3 _build/build.py   (writes the .html files into the site root)"""
 import os, html, json, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V = "20261216h"  # bump to refresh browser caches
+V = "20261216i"  # bump to refresh browser caches
 PHONE, PHONE_TXT, EMAIL = "+919910325203", "+91 99103 25203", "hello@infinch.com"
 WA = "https://wa.me/919910325203?text="
 
@@ -63,7 +63,7 @@ def img_for(key, img):
     return f"/assets/img/{img}" if img else None
 
 
-ADDRESS = "1st Floor, 37, Dwarika Enclave, Raj Bagh, Sahibabad, Ghaziabad, Uttar Pradesh 201005"
+ADDRESS = "Khasra No. 301, Bhilawan, Geetapalli, Alambagh, Lucknow, Uttar Pradesh 226005"
 
 
 def head(title, desc, extra=""):

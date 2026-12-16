@@ -21,7 +21,7 @@
     "Data protection": "डेटा सुरक्षा", "Refund and cancellation": "रिफ़ंड और कैंसिलेशन", "Infinch. All rights reserved.": "Infinch. सर्वाधिकार सुरक्षित।",
     "Independent listing platform. Space rent follows the respective oil company's commercial-space policy.": "स्वतंत्र लिस्टिंग प्लेटफ़ॉर्म। Space rent संबंधित ऑयल कंपनी की commercial-space पॉलिसी से तय होता है।",
     "Phone": "फ़ोन", "Email": "ईमेल", "Office": "ऑफ़िस", "Phone and WhatsApp": "फ़ोन और WhatsApp", "Chat on WhatsApp": "WhatsApp पर बात करें",
-    "1st Floor, 37, Dwarika Enclave, Raj Bagh, Sahibabad, Ghaziabad, Uttar Pradesh 201005": "पहली मंज़िल, 37, द्वारिका एन्क्लेव, राज बाग, साहिबाबाद, गाज़ियाबाद, उत्तर प्रदेश 201005",
+    "Khasra No. 301, Bhilawan, Geetapalli, Alambagh, Lucknow, Uttar Pradesh 226005": "खसरा नं. 301, भिलावां, गीतापल्ली, आलमबाग, लखनऊ, उत्तर प्रदेश 226005",
     "Open menu": "मेन्यू खोलें", "Back to top": "ऊपर जाएँ", "Loading…": "लोड हो रहा है…", "Loading outlets…": "आउटलेट लोड हो रहे हैं…",
     "Yes": "हाँ", "Free": "मुफ़्त", "Unlimited": "असीमित", "Name": "नाम", "Others": "अन्य", "Outlet": "आउटलेट", "Search": "खोजें",
     "sq ft": "वर्ग फ़ुट", "Highway": "हाइवे", "Power": "बिजली", "Water": "पानी", "Toilet": "शौचालय", "Parking": "पार्किंग",
