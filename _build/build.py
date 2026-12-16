@@ -4,7 +4,7 @@ Run: python3 _build/build.py   (writes the .html files into the site root)"""
 import os, html, json, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V = "20261216g"  # bump to refresh browser caches
+V = "20261216h"  # bump to refresh browser caches
 PHONE, PHONE_TXT, EMAIL = "+919910325203", "+91 99103 25203", "hello@infinch.com"
 WA = "https://wa.me/919910325203?text="
 
@@ -63,6 +63,9 @@ def img_for(key, img):
     return f"/assets/img/{img}" if img else None
 
 
+ADDRESS = "1st Floor, 37, Dwarika Enclave, Raj Bagh, Sahibabad, Ghaziabad, Uttar Pradesh 201005"
+
+
 def head(title, desc, extra=""):
     return f"""<!doctype html>
 <html lang="en-IN">
@@ -82,7 +85,7 @@ def head(title, desc, extra=""):
 <link rel="apple-touch-icon" href="/favicon-180.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Noto+Sans+Devanagari:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/site.css?v={V}">
 {extra}</head>
 <body>
@@ -110,6 +113,7 @@ def header(active="", over=False):
     {a('/about.html', 'About', 'about')}
     {a('/contact.html', 'Contact', 'contact')}
   </nav>
+  <button class="lang-btn" type="button" data-lang-toggle aria-label="हिंदी / English" title="हिंदी / English">हिं</button>
   <a class="btn btn-amber btn-sm head-cta" href="/contact.html">Enquire now</a>
 </div></header>
 <div class="scrim"></div>
@@ -133,14 +137,16 @@ def footer(scripts="", page_js=""):
       <li><a href="/structures.html">Ready structures</a></li>
       <li><a href="/about.html">About</a></li>
       <li><a href="/contact.html">Contact</a></li>
-      <li><a href="/terms.html">Terms</a></li>
-      <li><a href="/privacy.html">Privacy</a></li>
+      <li><a href="/terms.html">Terms and conditions</a></li>
+      <li><a href="/privacy.html">Privacy policy</a></li>
+      <li><a href="/data-protection.html">Data protection</a></li>
+      <li><a href="/refund.html">Refund and cancellation</a></li>
     </ul></div>
     <div><h4>Contact</h4><ul>
       <li><a href="tel:{PHONE}">{PHONE_TXT}</a></li>
       <li><a href="mailto:{EMAIL}">{EMAIL}</a></li>
       <li><a href="{WA}Hello%20Infinch" target="_blank" rel="noopener">WhatsApp</a></li>
-      <li>Sector 7, Sonipat, Haryana</li>
+      <li>{ADDRESS}</li>
     </ul></div>
   </div>
   <div class="legal"><span>© <span id="yr">2026</span> Infinch. All rights reserved.</span><span>Independent listing platform. Space rent follows the respective oil company's commercial-space policy.</span></div>
@@ -150,6 +156,7 @@ def footer(scripts="", page_js=""):
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="/config.js?v={V}"></script>
 <script src="/assets/js/formats.js?v={V}"></script>
+<script src="/assets/js/i18n.js?v={V}"></script>
 <script src="/assets/js/core.js?v={V}"></script>
 {scripts}{('<script>' + page_js + '</script>') if page_js else ''}
 </body>
@@ -216,8 +223,17 @@ def home():
         ("EV and battery swap", words("A battery-swap stop at") + ' <em class="hl">' + words("every fuel stop.", 4) + '</em>',
          "Delivery riders already stop at fuel stations. Place swap cabinets where they are, one operator or many side by side.", ('/format.html?f=battery-swap', 'Battery swap slots'), ('/contact.html', 'Partner with us')),
     ]
+    ROT_HI = ["डार्क स्टोर", "गोदाम", "EV हब", "कैफ़े", "क्लिनिक", "ऑफ़िस", "स्वैप स्टेशन"]
+    rot_hi = '<span class="rot" aria-label="business">' + "".join(f'<b{" class=on" if i == 0 else ""}>{w}</b>' for i, w in enumerate(ROT_HI)) + '</span>'
+    caps_hi = [
+        words("हर फ्यूल स्टेशन पर एक") + f' <span class="w"><i style="--i:5">{rot_hi}</i></span> ' + words("खुलने को तैयार है।", 6),
+        words("बेहतरीन ज़मीन। मेन रोड पर।") + ' <em class="hl">' + words("आज ही तैयार।", 6) + '</em>',
+        words("रोशनी, स्टाफ़ और") + ' <em class="hl">' + words("पूरी रात खुला।", 3) + '</em>',
+        words("हर फ्यूल स्टेशन पर") + ' <em class="hl">' + words("बैटरी स्वैप पॉइंट।", 4) + '</em>',
+    ]
+    import html as _html
     sl = "".join(f'<div class="slide{" on" if i == 0 else ""}"><img src="{s}" alt="{a}"{"" if i == 0 else " loading=lazy"}></div>' for i, (s, a) in enumerate(slides))
-    cp = "".join(f"""<div class="caption{' on' if i == 0 else ''}"><span class="kicker">{k}</span><h1>{h}</h1><p class="lede">{p}</p>
+    cp = "".join(f"""<div class="caption{' on' if i == 0 else ''}"><span class="kicker">{k}</span><h1 data-hi="{_html.escape(caps_hi[i], quote=True)}">{h}</h1><p class="lede">{p}</p>
       <div class="actions"><a class="btn btn-amber" href="{b1[0]}">{b1[1]} {ICON['arrow']}</a><a class="btn btn-ghost" href="{b2[0]}">{b2[1]}</a></div></div>""" for i, (k, h, p, b1, b2) in enumerate(caps))
     body = f"""{header('home', over=True)}
 <section class="hero" id="hero" aria-label="Highlights">
@@ -318,7 +334,7 @@ def home():
     <ul class="lines">
       <li><span class="ic">{ICON['phone']}</span><div><span>Phone and WhatsApp</span><b><a href="tel:{PHONE}">{PHONE_TXT}</a></b></div></li>
       <li><span class="ic">{ICON['mail']}</span><div><span>Email</span><b><a href="mailto:{EMAIL}">{EMAIL}</a></b></div></li>
-      <li><span class="ic">{ICON['pin']}</span><div><span>Office</span><b>Sector 7, Sonipat, Haryana</b></div></li>
+      <li><span class="ic">{ICON['pin']}</span><div><span>Office</span><b>{ADDRESS}</b></div></li>
     </ul>
   </div>
   {enquiry_form()}
@@ -701,6 +717,23 @@ def about():
     <div class="reveal"><span class="ic">{ICON['grid']}</span><h3>Zero capex for dealers</h3><p>Dealers invest nothing. Businesses bring their setup; Infinch handles discovery, terms and billing.</p></div>
   </div>
 </div></section>
+<section class="sec"><div class="wrap f-grid">
+  <div>
+    <span class="kicker">Reach us</span>
+    <h2>Infinch office</h2>
+    <ul class="lines">
+      <li><span class="ic">{ICON['pin']}</span><div><span>Office</span><b>{ADDRESS}</b></div></li>
+      <li><span class="ic">{ICON['mail']}</span><div><span>Email</span><b><a href="mailto:{EMAIL}">{EMAIL}</a></b></div></li>
+      <li><span class="ic">{ICON['phone']}</span><div><span>Phone and WhatsApp</span><b><a href="tel:{PHONE}">{PHONE_TXT}</a></b></div></li>
+    </ul>
+  </div>
+  <div>
+    <span class="kicker">Policies</span>
+    <h2>How we deal with you</h2>
+    <p class="lede" style="margin-top:18px">Infinch is an independent platform. It is not an oil company and does not own the outlets listed. Every rule that applies to you is written down and open to read before you pay.</p>
+    <div class="actions" style="margin-top:22px;flex-wrap:wrap"><a class="btn btn-ghost btn-sm" href="/terms.html">Terms and conditions</a><a class="btn btn-ghost btn-sm" href="/privacy.html">Privacy policy</a><a class="btn btn-ghost btn-sm" href="/data-protection.html">Data protection</a><a class="btn btn-ghost btn-sm" href="/refund.html">Refund and cancellation</a></div>
+  </div>
+</div></section>
 <section class="sec"><div class="wrap"><div class="cta-band reveal"><img src="/hero-2.jpg" alt="" loading="lazy">
   <h2>Start with one outlet. Grow to a hundred.</h2><p class="lede">Sonipat and Panipat are live. More districts open as dealers join.</p>
   <div class="actions"><a class="btn btn-amber" href="/spaces.html">Find space {ICON['arrow']}</a><a class="btn btn-ghost" href="/list-your-space.html">List your fuel station</a></div>
@@ -723,7 +756,7 @@ def contact():
       <li><span class="ic">{ICON['phone']}</span><div><span>Phone</span><b><a href="tel:{PHONE}">{PHONE_TXT}</a></b></div></li>
       <li><span class="ic">{ICON['wa']}</span><div><span>WhatsApp</span><b><a href="{WA}Hello%20Infinch" target="_blank" rel="noopener">Chat on WhatsApp</a></b></div></li>
       <li><span class="ic">{ICON['mail']}</span><div><span>Email</span><b><a href="mailto:{EMAIL}">{EMAIL}</a></b></div></li>
-      <li><span class="ic">{ICON['pin']}</span><div><span>Office</span><b>Sector 7, Sonipat, Haryana</b></div></li>
+      <li><span class="ic">{ICON['pin']}</span><div><span>Office</span><b>{ADDRESS}</b></div></li>
     </ul>
   </div>
   {enquiry_form()}
@@ -773,13 +806,44 @@ def legal_pages():
         ("16. Liability", ["Infinch connects businesses with space and supports the paperwork. Each business is responsible for its own goods, staff, customers, licences and insurance at the outlet.", "To the extent the law allows, Infinch is not liable for indirect losses or loss of business, and its total liability for any claim is limited to the fees you paid to Infinch in the three months before the claim."]),
         ("17. Suspension and ending", ["Infinch may suspend an account, plan or booking for a breach of these terms. You may close your account at any time; fees already paid for a running Pro period are not refunded."]),
         ("18. Changes to these terms", ["Infinch may update these terms. The date below shows the latest version. Changes that affect a running booking or NFR Rent Agreement apply only with your consent."]),
-        ("19. Law and disputes", ["These terms are governed by the laws of India. Disputes are first raised with Infinch at the contact below; if unresolved, the courts at Sonipat, Haryana have jurisdiction."]),
+        ("19. Law and disputes", ["These terms are governed by the laws of India. Disputes are first raised with Infinch at the contact below; if unresolved, the courts at Ghaziabad, Uttar Pradesh have jurisdiction."]),
     ])
-    legal("privacy.html", "Privacy", "What Infinch collects when you use the site, and how it is used.", [
-        ("What we collect", ["When you send an enquiry or book a space we store your name, mobile number, email, and the details you type, such as company, business type, city and space needed. When you book, we also store your PAN, address and the documents you upload (proposal letter, PAN, Aadhaar and signature) in a private store that only the Infinch team can open, and share them with the oil company for acceptance and verification. Dealers who list an outlet also share outlet details and photos.", "When sign-in launches, we will also store your account email, your plan, saved locations and pin codes, and any bids you place."]),
-        ("How we use it", ["To reply to your enquiry, match you with outlets, run bookings and bid rounds, verify businesses with the oil company, and arrange the NFR Rent Agreement. Payments are processed by the payment provider; Infinch does not store card or bank details. We do not sell your details."]),
-        ("Dealer details", ["Infinch does not publish dealers' personal phone numbers. All public contact goes through the Infinch team."]),
-        ("Your choices", [f"To see, correct or delete what we hold about you, email {EMAIL} or call {PHONE_TXT}."]),
+    legal("privacy.html", "Privacy policy", "What personal data Infinch collects, why, who sees it, how long it is kept and the rights you have over it.", [
+        ("1. Who we are", [f"Infinch runs infinch.com, a platform that lists commercial space at fuel retail outlets and helps businesses book it. In this policy \"Infinch\", \"we\" and \"us\" mean the Infinch team, and \"you\" means anyone who visits the site, sends an enquiry, books a space or registers an outlet.", f"Address: {ADDRESS}. Email: {EMAIL}. Phone: {PHONE_TXT}.", "This policy follows the Digital Personal Data Protection Act, 2023 and the Information Technology Act, 2000 and the rules made under them."]),
+        ("2. Data we collect", ["<b>When you send an enquiry:</b> your name, mobile number, email, company, business type, city, the space you need and your message, and the page you sent it from.", "<b>When you book a space:</b> the name and type of the booking entity, PAN, GSTIN if any, address, the business you will run, and the documents you upload: the signed proposal letter, PAN, Aadhaar and signature. You may upload a masked Aadhaar that shows only the last four digits.", "<b>When a dealer registers an outlet:</b> dealer and outlet name, oil company, outlet code, the area offered, photos of the site and the location recorded with each photo.", "<b>Automatically:</b> our hosting providers keep standard technical logs such as IP address, browser type and time of visit, to keep the site secure and running. If you use \"Near me\", your device's location is used on your device to sort outlets and is not stored by us.", "We do not use advertising trackers and we do not buy personal data from anyone."]),
+        ("3. Why we use it", ["To reply to your enquiry and match you with outlets.", "To process a booking: verify the business, send the proposal to the oil company for acceptance, prepare the NFR Rent Agreement, raise and track space-rent dues, and issue invoices and refunds.", "To register and list a dealer's outlet.", "To meet legal, tax and accounting duties and to prevent fraud and misuse of the site.", "We use your data only for these purposes. We do not sell or rent it, and we do not use it for third-party marketing."]),
+        ("4. Consent", ["We process your data with the consent you give when you submit a form or upload a document, and for the legitimate uses the law allows, such as meeting a legal duty. You may withdraw consent at any time by writing to us. If you withdraw consent for data that a running booking or agreement needs, we may not be able to continue that booking; data that the law requires us to keep is retained for that period."]),
+        ("5. Who we share it with", ["<b>The oil company and the outlet's dealer:</b> the details and documents of a booking, so that the oil company can accept or decline it and sign the agreement.", "<b>Service providers that run the site for us:</b> secure database and file storage, website hosting, email delivery of enquiries to our team, map tiles and, when online payment is enabled, the payment gateway. They process data only on our instructions. Some of them may process data on servers outside India.", "<b>Authorities:</b> when a law, court order or government agency requires it.", "Nobody else. A dealer's personal phone number is never published; it is shown to a Prime member only where that dealer has agreed."]),
+        ("6. Payments", ["Online payments are handled by the payment gateway on its own secure page. Card numbers, UPI PINs, net-banking passwords and CVV never reach Infinch's site or database. We receive only the payment reference, amount and status.", "Infinch never asks for an OTP, PIN or password by phone, WhatsApp or email."]),
+        ("7. How we protect it", ["The whole site runs on HTTPS. Booking documents are kept in a private store that the public cannot open or list. Database rules allow only the authorised Infinch team to read enquiries, bookings and documents. Access is limited to people who need it for their work.", "No system is perfectly secure. If a breach affects your personal data, we will inform you and the Data Protection Board of India as the law requires.", '<a class="link" href="/data-protection.html">Read how your data is protected</a>']),
+        ("8. How long we keep it", ["Enquiries that do not lead to a booking: up to 24 months, then deleted.", "Booking, agreement, invoice and payment records: for the term of the agreement and afterwards for as long as tax and accounting laws require.", "Documents of a booking the oil company declines, or that is cancelled before an agreement: deleted within 90 days after refunds are settled, unless a dispute is open.", "Dealer and outlet records: for as long as the outlet is listed, and afterwards as the law requires."]),
+        ("9. Your rights", ["You may ask us to: tell you what personal data we hold about you and how it is used; correct or update it; erase it where the law does not require us to keep it; withdraw your consent; and name another person to exercise these rights if you die or become unable to act.", f"Write to {EMAIL} from your registered email or mobile. We may ask for proof that the request is yours. We acknowledge every request within 7 working days and complete valid requests within 30 days."]),
+        ("10. Cookies and storage on your device", ["Infinch does not set advertising cookies. Your browser stores a few items on your own device so the site works: your language choice, a draft of a booking you have started, and a cached copy of pages for faster loading. You can clear them from your browser settings at any time."]),
+        ("11. Children", ["The site is meant for businesses and adults. We do not knowingly collect data from anyone under 18. If you believe a child has sent us data, write to us and we will delete it."]),
+        ("12. Changes to this policy", ["We may update this policy as the service or the law changes. The date at the bottom shows the latest version. A change that affects how we use data you have already given applies only after we tell you."]),
+        ("13. Grievance officer", [f"For any question or complaint about your personal data, write to the Grievance Officer, Infinch, {ADDRESS}. Email: {EMAIL}. Phone: {PHONE_TXT}, Monday to Saturday, 10 am to 6 pm.", "If you are not satisfied with our reply, you may complain to the Data Protection Board of India."]),
+    ])
+    legal("data-protection.html", "Data protection", "How Infinch stores, guards and deletes the personal data and documents you share.", [
+        ("Where your data is kept", ["Enquiries, bookings and dues are kept in a managed cloud database. Uploaded documents are kept in a separate private file store. Neither can be opened by the public or found through a search engine."]),
+        ("Who can open it", ["Only the authorised Infinch team, after signing in. Every table in the database is locked by row-level rules, so a visitor or another customer cannot read your enquiry, booking or documents.", "The oil company and the outlet's dealer see only the bookings and documents of their own outlet."]),
+        ("Your documents", ["PAN, Aadhaar, the signed proposal letter and your signature are used for one purpose: verifying the business and preparing the NFR Rent Agreement with the oil company. They are not used for anything else and are not shared with other businesses.", "You may mask the first eight digits of your Aadhaar number before uploading."]),
+        ("Payments and card safety", ["Payments are taken only on the payment gateway's own page. Infinch never sees or stores a card number, CVV, UPI PIN or net-banking password.", "The amount you pay is worked out on the server from the outlet's space rent, not from anything typed in your browser, and a booking is marked paid only after the gateway confirms the payment to our server.", "Pay only through the payment link or account shared by Infinch. Never pay a dealer or any person in cash on Infinch's behalf, and never share an OTP with anyone who claims to be from Infinch."]),
+        ("What we never do", ["Sell or rent your data.", "Publish a dealer's or a customer's personal phone number.", "Use your documents for marketing.", "Ask for passwords, PINs or OTPs."]),
+        ("If something goes wrong", ["If we learn of a breach that affects your personal data, we will tell you what happened, what data was involved and what to do, and we will report it to the Data Protection Board of India as the law requires."]),
+        ("Deleting your data", [f"Write to {EMAIL} to have your data erased. We delete what the law does not require us to keep and confirm to you when it is done. Records that tax and accounting laws require are kept for that period and then deleted."]),
+        ("Report a security problem", [f"If you find a security problem on infinch.com, write to {EMAIL} with the details. Please do not open or copy anyone else's data while testing."]),
+    ])
+    legal("refund.html", "Refund and cancellation", "When a booking can be cancelled, what is refunded and how long a refund takes.", [
+        ("Booking fee", ["The booking fee of ₹999 pays for verifying your documents and sending your proposal to the oil company. It is not refundable once the booking is submitted."]),
+        ("If the oil company declines", ["The oil company accepts or declines within 2 working days. If it declines, everything you paid at booking is refunded except the ₹999 booking fee: the half month's space rent and the platform fee paid on it."]),
+        ("If you do not pay the balance", ["After acceptance, the balance of 2½ months' space rent is payable within 5 days. If it is not paid in that time, the booking is cancelled and the half month's space rent paid at booking is forfeited."]),
+        ("Leaving after you have started", ["The first 3 months are a lock-in period. After that you may leave by giving 2 months' written notice. The 2 months' advance held by Infinch is adjusted against those last 2 months; it is not paid out in cash.", "Space rent and platform fee for months already used are not refundable."]),
+        ("Termination for non-payment", ["If the agreement ends because space rent stays unpaid, the advance is first adjusted against the unpaid space rent and late fees. Any balance left after that is refunded."]),
+        ("Plans", ["Pro and Prime are a one-time fee for one year. The fee is not refunded once the plan is active. If a plan could not be activated for a reason on Infinch's side, the fee is refunded in full."]),
+        ("Dealer registration", ["The ₹4,999 registration fee is paid at the site visit and covers the visit, photography and listing. It is not refundable after the visit. If the team could not carry out the visit, it is refunded in full."]),
+        ("Wrong or double payment", [f"If you were charged twice or paid a wrong amount, write to {EMAIL} with the payment reference. The excess is refunded after we check it with the payment gateway."]),
+        ("How refunds are paid", ["Refunds go back to the original payment method: the same card, UPI ID or bank account. We start a refund within 7 working days of the event that makes it due; your bank may take a few more working days to show it.", "Late fees waived by Infinch are removed from the amount due and are not paid out."]),
+        ("How to cancel or ask for a refund", [f"Write to {EMAIL} or call {PHONE_TXT} with your booking reference (for example INF-381989-AB12C). Requests are answered within 2 working days."]),
     ])
 
 
