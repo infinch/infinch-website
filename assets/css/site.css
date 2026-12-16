@@ -1,15 +1,15 @@
 /* INFINCH — one design for every page. Colours are taken from a fuel forecourt at night. */
 :root{
-  --night:#081022;      /* page */
-  --navy:#0D1A38;       /* bands */
-  --panel:#13244A;      /* cards */
-  --panel-2:#182C58;
-  --line:rgba(226,232,244,.10);
-  --line-2:rgba(226,232,244,.18);
-  --amber:#F07A24;      /* canopy orange: actions */
-  --amber-d:#D9661A;
-  --glow:#FFB65C;       /* lamp glow: numbers, links */
-  --chalk:#EEF2F8;
+  --night:#060A16;      /* page */
+  --navy:#0A1022;       /* bands */
+  --panel:#0D1529;      /* cards */
+  --panel-2:#121D3A;
+  --line:rgba(120,170,255,.16);
+  --line-2:rgba(120,170,255,.30);
+  --amber:#FF8A1F;      /* canopy orange: actions */
+  --amber-d:#FF5F2E;
+  --glow:#FFBE55;       /* lamp glow: numbers, links */
+  --chalk:#EDF2FF;
   --fog:#AEBAD1;
   --fog-2:#6F7C95;
   --teal:#38C6B4;       /* battery swap + EV */
@@ -742,3 +742,21 @@ body::after{content:"";position:fixed;inset:0;z-index:150;pointer-events:none;
 .slide img{filter:saturate(1.14) contrast(1.06) brightness(.9)}
 .hero .slide::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(5,10,24,.45) 0%,rgba(5,10,24,0) 26%,rgba(5,10,24,0) 62%,rgba(5,10,24,.6) 100%)}
 .sec.band{background:linear-gradient(160deg,#10224A 0%,#0D1A38 55%,#121E44 100%)}
+
+/* 2026-12-16: same colour family as flyhighsky: near-black navy, sky blue + sunset orange, gradient actions */
+:root{--sky:#36B5FF;--blue:#1F7BFF;--sunset:linear-gradient(95deg,#FF5F2E 0%,#FF8A1F 45%,#FFBE55 100%);--duo:linear-gradient(95deg,#36B5FF 0%,#1F7BFF 38%,#FF8A1F 74%,#FFB547 100%)}
+body{background:radial-gradient(1100px 640px at 92% -4%,rgba(255,138,31,.13),transparent 62%),radial-gradient(1000px 760px at -6% 40%,rgba(31,123,255,.12),transparent 60%),radial-gradient(900px 640px at 96% 92%,rgba(54,181,255,.08),transparent 60%),var(--night);background-attachment:fixed}
+.btn-amber{background:var(--sunset);color:#1A0D00;font-weight:720;box-shadow:0 14px 30px -12px rgba(255,122,26,.75)}
+.btn-amber:hover{background:var(--sunset);filter:brightness(1.07) saturate(1.05);transform:translateY(-1px)}
+.site-head,.site-head.over,.site-head.over.stuck{background:linear-gradient(95deg,rgba(8,11,20,.88) 0%,rgba(18,15,16,.88) 34%,rgba(42,27,18,.9) 68%,rgba(77,48,27,.92) 100%);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom-width:0;box-shadow:none}
+.site-head::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,#36B5FF 0%,#1F7BFF 35%,#FF8A1F 75%,#FFB547 100%);pointer-events:none}
+.sec.band{background:linear-gradient(160deg,#0B1226 0%,#0A1022 55%,#120F14 100%)}
+.cat{background:linear-gradient(165deg,#111C36,#0D1529);border-color:rgba(54,181,255,.22)}
+.cat:hover,.card:hover{border-color:rgba(54,181,255,.55)}
+.card{border-color:rgba(54,181,255,.18)}
+.kicker::before{background:var(--duo);width:34px}
+.caption h1 em.hl .w>i{background-image:var(--duo)}
+.rot b{background-image:var(--duo);-webkit-background-clip:text;background-clip:text;color:transparent}
+.rot::after{background:var(--duo);opacity:.9}
+.navbar-progress{background:var(--duo)}
+.slide img{filter:saturate(1.12) contrast(1.06) brightness(.86)}
