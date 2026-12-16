@@ -25,9 +25,11 @@ table{width:100%;border-collapse:collapse;margin:2mm 0 4mm;font-size:11pt}td,th{
   <div class="lh" id="lhBox">Your letterhead prints here, or print this page on your own letterhead paper</div>
   <p style="text-align:right">Date: <span data-f="date"></span></p>
   <p>To<br>The Authorised Signatory<br>Indian Oil Corporation Limited<br>(Through Infinch, infinch.com)</p>
-  <p><b>Subject: Proposal to use space at <span data-f="outlet"></span> (RO code <span data-f="ro"></span>) — booking reference <span data-f="ref"></span></b></p>
+  <p class="sp-only"><b>Subject: Proposal to use space at <span data-f="outlet"></span> (RO code <span data-f="ro"></span>) — booking reference <span data-f="ref"></span></b></p>
+  <p class="pr-only"><b>Subject: Proposal for a forecourt promotion at <span data-f="outlet"></span> (RO code <span data-f="ro"></span>) — booking reference <span data-f="ref"></span></b></p>
   <p>Dear Sir / Madam,</p>
-  <p>I / we propose to use the space offered at the above retail outlet on the terms of the NFR Rent Agreement, for the business described below.</p>
+  <p class="sp-only">I / we propose to use the space offered at the above retail outlet on the terms of the NFR Rent Agreement, for the business described below.</p>
+  <p class="pr-only">I / we request permission to hold a promotion on the forecourt of the above retail outlet on the dates and hours below, on the spot marked by the dealer and the Corporation.</p>
   <table>
     <tr><th>Name of applicant</th><td data-f="name"></td></tr>
     <tr><th>Firm / company</th><td data-f="company"></td></tr>
@@ -37,15 +39,21 @@ table{width:100%;border-collapse:collapse;margin:2mm 0 4mm;font-size:11pt}td,th{
     <tr><th>Address</th><td data-f="address"></td></tr>
     <tr><th>Mobile / email</th><td><span data-f="phone"></span> / <span data-f="email"></span></td></tr>
     <tr><th>Retail outlet</th><td><span data-f="outlet"></span>, <span data-f="address_outlet"></span></td></tr>
-    <tr><th>Area</th><td><span data-f="area"></span> (<span data-f="space_need"></span>)</td></tr>
-    <tr><th>Type of business</th><td data-f="business"></td></tr>
+    <tr class="sp-only"><th>Area</th><td><span data-f="area"></span> (<span data-f="space_need"></span>)</td></tr>
+    <tr class="sp-only"><th>Type of business</th><td data-f="business"></td></tr>
+    <tr class="pr-only"><th>Promotion and brand</th><td data-f="business"></td></tr>
+    <tr class="pr-only"><th>Dates</th><td data-f="promo_dates"></td></tr>
+    <tr class="pr-only"><th>Daily hours</th><td data-f="promo_hours"></td></tr>
+    <tr class="pr-only"><th>Setup and people</th><td data-f="promo_setup"></td></tr>
     <tr><th>Work to be carried out</th><td data-f="work"></td></tr>
-    <tr><th>Term</th><td>11 months 29 days, renewable</td></tr>
-    <tr><th>Monthly space rent</th><td data-f="rent"></td></tr>
+    <tr class="sp-only"><th>Term</th><td>11 months 29 days, renewable</td></tr>
+    <tr class="sp-only"><th>Monthly space rent</th><td data-f="rent"></td></tr>
+    <tr class="pr-only"><th>Promotion fee</th><td><span id="promoFee"></span> (excluding GST)</td></tr>
   </table>
   <p><b>Declaration.</b> I / we declare that:</p>
   <ol>
     <li>The details above are true, and only the business stated above will be carried out on the space.</li>
+    <li class="pr-only">The setup will be placed only on the spot marked by the dealer and the Corporation, only during the hours stated, and removed with the area left clean at the end of each day. Dispensers, driveways and air and water points will not be blocked.</li>
     <li>All work will follow the Petroleum Rules, 2002, PESO norms and the safety rules of Indian Oil Corporation Limited. No open flame, smoking, welding, LPG, coal or wood fire will be used on the premises; any cooking will be on electric appliances only.</li>
     <li>No petroleum products, gas cylinders, fireworks, chemicals or other hazardous goods will be stored without written approval.</li>
     <li>Tank fill points, the decantation area, tanker movement, fire equipment and exits will be kept clear at all times.</li>
@@ -80,4 +88,7 @@ const read = f => new Promise(ok => { const r = new FileReader(); r.onload = () 
 document.getElementById('lhIn').addEventListener('change', async ev => { const f = ev.target.files[0]; if (!f) return;
   try { useLh(f.type === 'application/pdf' ? await pdfToImage(f) : await read(f)); } catch (e) { alert('This file could not be read. Upload a JPG, PNG or PDF of the blank letterhead.'); } });
 document.getElementById('sigIn').addEventListener('change', async ev => { const f = ev.target.files[0]; if (f) document.getElementById('sigBox').innerHTML = '<img alt="Signature" src="' + await read(f) + '">'; });
-try { const saved = localStorage.getItem('infinch_lh'); if (saved) useLh(saved); } catch (e) {}</script></body></html>
+try { const saved = localStorage.getItem('infinch_lh'); if (saved) useLh(saved); } catch (e) {}
+const isPromo = D.kind === 'promotion';
+document.querySelectorAll(isPromo ? '.sp-only' : '.pr-only').forEach(el => el.remove());
+if (isPromo) { document.getElementById('promoFee').innerHTML = money(D.promo_fee) + (D.promo_rate ? ' (Rs. ' + Math.round(D.promo_rate).toLocaleString('en-IN') + ' per day)' : ''); document.title = 'Proposal letter for a forecourt promotion — Infinch'; }</script></body></html>

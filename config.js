@@ -6,6 +6,11 @@ window.INFINCH = {
   PHOTO_BUCKET: "ro-photos",
   BOOKING_FEE: 999,
   PLATFORM_FEE_PCT: 5,
+  // Forecourt promotion: rate per day (excluding GST). Metro rate applies when the outlet's district or city is in METRO_CITIES. Rates to be confirmed with the oil company.
+  PROMO_RATE_DAY: { metro: 20000, other: 10000 },
+  METRO_CITIES: ["Delhi", "New Delhi", "Mumbai", "Bengaluru", "Bangalore", "Chennai"],
+  PROMO_MAX_DAYS: 31,
+  PROMO_LEAD_DAYS: 3,
   // Paste the Razorpay payment page / payment link here once the account is live. Empty = team calls to collect payment.
   PAYMENT_LINK: "",
   // Portacabin / container partner for businesses that need a covered structure. Fill when a partner is signed.

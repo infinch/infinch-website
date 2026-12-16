@@ -4,7 +4,7 @@ Run: python3 _build/build.py   (writes the .html files into the site root)"""
 import os, html, json, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V = "20261216i"  # bump to refresh browser caches
+V = "20261216j"  # bump to refresh browser caches
 PHONE, PHONE_TXT, EMAIL = "+919910325203", "+91 99103 25203", "hello@infinch.com"
 WA = "https://wa.me/919910325203?text="
 
@@ -54,6 +54,7 @@ ICON = {
     "screen": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>',
     "locate": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>',
     "alert": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg>',
+    "mega": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 001 1h2l5 4V6L6 10H4a1 1 0 00-1 1z"/><path d="M15.5 8.5a5 5 0 010 7"/><path d="M18.5 5.5a9 9 0 010 13"/></svg>',
     "rupee": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12M6 9h12M6 4h3a5 5 0 010 10H6l8 6"/></svg>',
 }
 WA_FLOAT = f'<a class="wa-float" href="{WA}Hello%20Infinch%2C%20I%20have%20a%20question." target="_blank" rel="noopener" aria-label="Chat with Infinch on WhatsApp"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.2z"/></svg></a>'
@@ -61,6 +62,14 @@ WA_FLOAT = f'<a class="wa-float" href="{WA}Hello%20Infinch%2C%20I%20have%20a%20q
 
 def img_for(key, img):
     return f"/assets/img/{img}" if img else None
+
+
+def inr_txt(n):
+    s = str(int(n)); last3, rest = s[-3:], s[:-3]
+    parts = []
+    while len(rest) > 2: parts.insert(0, rest[-2:]); rest = rest[:-2]
+    if rest: parts.insert(0, rest)
+    return "₹" + ",".join(parts + [last3]) if parts else "₹" + last3
 
 
 ADDRESS = "Khasra No. 301, Bhilawan, Geetapalli, Alambagh, Lucknow, Uttar Pradesh 226005"
@@ -98,7 +107,7 @@ def header(active="", over=False):
         return f'<a href="{href}"{cur}>{label}</a>'
     mega = "".join(
         f'<a href="/category.html?c={c["key"]}"><span class="mi">{ICON[c["icon"]]}</span><div><b>{c["name"]}</b><span>{c["count"]} business types + others</span></div></a>'
-        for c in CATS) + f'<a class="mega-all" href="/#categories"><div><b>See all {N_USES} business types</b></div></a>'
+        for c in CATS) + f'<a href="/promote.html"><span class="mi">{ICON["mega"]}</span><div><b>Forecourt promotion</b><span>Brand stalls and sampling, by the day</span></div></a>' + f'<a class="mega-all" href="/#categories"><div><b>See all {N_USES} business types</b></div></a>'
     cls = "site-head over" if over else "site-head"
     return f"""<header class="{cls}">
 <div class="wrap bar">
@@ -108,6 +117,7 @@ def header(active="", over=False):
     {a('/', 'Home', 'home')}
     {a('/spaces.html', 'Find space', 'spaces')}
     <div class="dd"><button type="button" aria-haspopup="true">Business types {ICON['down']}</button><div class="mega">{mega}</div></div>
+    {a('/promote.html', 'Promotion', 'promote')}
     {a('/list-your-space.html', 'For dealers', 'dealers')}
     {a('/plans.html', 'Plans', 'plans')}
     {a('/about.html', 'About', 'about')}
@@ -132,6 +142,7 @@ def footer(scripts="", page_js=""):
     <div><h4>Business types</h4><ul>{fl}</ul></div>
     <div><h4>Infinch</h4><ul>
       <li><a href="/spaces.html">Find space</a></li>
+      <li><a href="/promote.html">Forecourt promotion</a></li>
       <li><a href="/list-your-space.html">List your fuel station</a></li>
       <li><a href="/plans.html">Plans</a></li>
       <li><a href="/structures.html">Ready structures</a></li>
@@ -300,6 +311,26 @@ def home():
   </div>
 </div></section>
 
+<section class="sec" id="promotion"><div class="wrap promo-band reveal">
+  <div class="pb-text">
+    <span class="kicker">Forecourt promotion</span>
+    <h2>Put your brand in front of every driver, for a day</h2>
+    <p class="lede" style="margin-top:14px">Sampling, a brand stall, a new car on display or sign-ups. Your team sets up in the morning and leaves in the evening. Book one day or a whole month; the oil company approves every promotion before it runs.</p>
+    <div class="promo-rates">
+      <div><span>Cities and towns</span><b>{inr_txt(10000)}</b><small>per day</small></div>
+      <div><span>Delhi, Mumbai, Bengaluru, Chennai</span><b>{inr_txt(20000)}</b><small>per day</small></div>
+    </div>
+    <p class="muted" style="margin:10px 0 22px">Excluding GST. A ₹999 booking fee and a 5% platform fee apply.</p>
+    <a class="btn btn-amber" href="/promote.html">Book a promotion {ICON['arrow']}</a>
+  </div>
+  <ul class="pb-list">
+    <li><b>Choose the outlet and dates</b><span>One day, a weekend or up to a month in one booking.</span></li>
+    <li><b>Send details and documents</b><span>The same proposal letter, PAN and Aadhaar as a space booking.</span></li>
+    <li><b>Pay and wait for approval</b><span>The oil company approves within 2 working days. If it declines, all but ₹999 is refunded.</span></li>
+    <li><b>Set up on the marked spot</b><span>Away from dispensers and tank points, as per PESO norms.</span></li>
+  </ul>
+</div></section>
+
 <div class="marquee" aria-hidden="true"><div class="t">
   <span>Quick commerce</span><span>E-commerce logistics</span><span>EV charging</span><span>Battery swapping</span><span>Fleet parking</span><span>Parcel lockers</span><span>Retail kiosks</span><span>Tyre and service</span>
   <span>Quick commerce</span><span>E-commerce logistics</span><span>EV charging</span><span>Battery swapping</span><span>Fleet parking</span><span>Parcel lockers</span><span>Retail kiosks</span><span>Tyre and service</span>
@@ -449,6 +480,7 @@ def outlet():
       <div class="per" id="pRate"></div>
       <dl id="pList"></dl>
       <a class="btn btn-amber" id="pBook" href="/book.html">Book this space {ICON['arrow']}</a>
+      <a class="btn btn-ghost" id="pPromo" href="/promote.html">Book a promotion here</a>
       <a class="btn btn-ghost" href="#enquire">Ask a question first</a>
       <button class="btn btn-ghost" type="button" id="callDealer">{ICON['phone']} Call RO Dealer <span class="tier">Prime</span></button>
       <div class="connect" id="connectBox" hidden>
@@ -486,7 +518,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.title = name + ', ' + r.district + ' — business space | Infinch';
   $('crumbName').textContent = name; $('oName').textContent = name; $('oAddr').textContent = IF.cleanAddr(r.address) + (r.pin_code ? ' – ' + r.pin_code : '');
   $('oKicker').textContent = 'IndianOil outlet · ' + r.district;
-  $('roField').value = r.ro_code; $('roField2').value = r.ro_code; $('callDealer').onclick = () => { $('connectBox').hidden = !$('connectBox').hidden; }; $('pBook').href = '/book.html?ro=' + r.ro_code;
+  $('roField').value = r.ro_code; $('roField2').value = r.ro_code; $('callDealer').onclick = () => { $('connectBox').hidden = !$('connectBox').hidden; }; $('pPromo').href = '/promote.html?ro=' + r.ro_code; $('pBook').href = '/book.html?ro=' + r.ro_code;
   const b = [];
   b.push('<span class="badge hw">' + IF.roadType(r.area_sqft) + '</span>');
   if (r.ev_charger_existing) b.push('<span class="badge ev">EV charger on site</span>');
@@ -767,7 +799,8 @@ def contact():
 
 # ---------------------------------------------------------------- LEGAL
 def legal(fname, title_txt, intro, sections):
-    s = "".join(f"<h2>{h}</h2>" + "".join(p if p.startswith("<") else f"<p>{p}</p>" for p in ps) for h, ps in sections)
+    import re as _re
+    s = "".join(f'<h2 id="{_re.sub(r"[^a-z]+", "-", h.split(". ", 1)[-1].lower()).strip("-").split("-")[0]}">{h}</h2>' + "".join(p if p.startswith("<") else f"<p>{p}</p>" for p in ps) for h, ps in sections)
     body = f"""{header('')}
 <section class="page-hero"><div class="wrap"><p class="crumb"><a href="/">Home</a><span>/</span><span>{title_txt}</span></p><h1>{title_txt}</h1><p class="lede">{intro}</p></div></section>
 <section class="sec"><div class="wrap prose">{s}<p class="muted" style="margin-top:40px">Last updated: December 2026. Questions: <a class="link" href="mailto:{EMAIL}">{EMAIL}</a></p></div></section>
@@ -806,7 +839,13 @@ def legal_pages():
         ("16. Liability", ["Infinch connects businesses with space and supports the paperwork. Each business is responsible for its own goods, staff, customers, licences and insurance at the outlet.", "To the extent the law allows, Infinch is not liable for indirect losses or loss of business, and its total liability for any claim is limited to the fees you paid to Infinch in the three months before the claim."]),
         ("17. Suspension and ending", ["Infinch may suspend an account, plan or booking for a breach of these terms. You may close your account at any time; fees already paid for a running Pro period are not refunded."]),
         ("18. Changes to these terms", ["Infinch may update these terms. The date below shows the latest version. Changes that affect a running booking or NFR Rent Agreement apply only with your consent."]),
-        ("19. Law and disputes", ["These terms are governed by the laws of India. Disputes are first raised with Infinch at the contact below; if unresolved, the courts at Ghaziabad, Uttar Pradesh have jurisdiction."]),
+        ("19. Forecourt promotion", ["Any business, brand or agency may book the forecourt of a listed outlet for a promotion such as product display and sampling, a brand stall, a vehicle display or sign-ups, for one day or more. One booking covers up to 31 days; the first day must be at least 3 days after the booking.",
+            "The promotion fee is charged per day: ₹10,000 a day at outlets in cities and towns, and ₹20,000 a day at outlets in Delhi, Mumbai, Bengaluru and Chennai, excluding GST. Infinch may revise these rates as agreed with the oil company; the rate shown when you book applies to that booking. A ₹999 booking fee and a 5% platform fee on the promotion fee are added.",
+            "At booking you fill the promotion form, print the proposal letter on your letterhead, sign it, upload it with your PAN, Aadhaar and signature, and pay the full promotion fee with the booking fee and platform fee. Infinch sends the proposal to the oil company, which approves or declines within 2 working days. The promotion runs only after approval. If it is declined, everything is refunded except the ₹999 booking fee.",
+            "The setup is placed only on the spot marked by the dealer and the oil company, only during the hours booked, and is removed with the area left clean at the end of each day. Dispensers, driveways, tank fill points, the decantation area, tanker movement, fire equipment, air and water points and exits stay clear. No open flame, smoking, cooking with gas, generators, fireworks or heat sources; electricity only through the outlet's approved point, if offered.",
+            "No promotion of other oil companies' fuels or lubricants, and no political, religious, unlawful or misleading material. The business is responsible for its staff and for any damage its setup or staff cause. Infinch, the dealer or the oil company may stop a promotion that breaks these terms or pause it in an emergency.",
+            '<a class="link" href="/refund.html#forecourt">Cancellation and refunds for promotions</a>']),
+        ("20. Law and disputes", ["These terms are governed by the laws of India. Disputes are first raised with Infinch at the contact below; if unresolved, the courts at Ghaziabad, Uttar Pradesh have jurisdiction."]),
     ])
     legal("privacy.html", "Privacy policy", "What personal data Infinch collects, why, who sees it, how long it is kept and the rights you have over it.", [
         ("1. Who we are", [f"Infinch runs infinch.com, a platform that lists commercial space at fuel retail outlets and helps businesses book it. In this policy \"Infinch\", \"we\" and \"us\" mean the Infinch team, and \"you\" means anyone who visits the site, sends an enquiry, books a space or registers an outlet.", f"Address: {ADDRESS}. Email: {EMAIL}. Phone: {PHONE_TXT}.", "This policy follows the Digital Personal Data Protection Act, 2023 and the Information Technology Act, 2000 and the rules made under them."]),
@@ -840,6 +879,10 @@ def legal_pages():
         ("Leaving after you have started", ["The first 3 months are a lock-in period. After that you may leave by giving 2 months' written notice. The 2 months' advance held by Infinch is adjusted against those last 2 months; it is not paid out in cash.", "Space rent and platform fee for months already used are not refundable."]),
         ("Termination for non-payment", ["If the agreement ends because space rent stays unpaid, the advance is first adjusted against the unpaid space rent and late fees. Any balance left after that is refunded."]),
         ("Plans", ["Pro and Prime are a one-time fee for one year. The fee is not refunded once the plan is active. If a plan could not be activated for a reason on Infinch's side, the fee is refunded in full."]),
+        ("Forecourt promotion", ["If the oil company declines a promotion, everything paid is refunded except the ₹999 booking fee.",
+            "You may cancel before the oil company approves: everything is refunded except the ₹999 booking fee. After approval the dates are held for you; a cancellation made at least 3 days before the first day gets back the promotion fee and its platform fee, less 25% of the promotion fee. Within 3 days of the first day, no refund.",
+            "You may move the dates once, free of charge, if you ask at least 3 days before the first day and the new dates are approved by the oil company.",
+            "If the oil company or the dealer stops or pauses a promotion for a reason not caused by you, such as an emergency or a safety order, the unused days are moved to new dates or refunded, as you choose. If a promotion is stopped because the conditions were broken, there is no refund for the remaining days."]),
         ("Dealer registration", ["The ₹4,999 registration fee is paid at the site visit and covers the visit, photography and listing. It is not refundable after the visit. If the team could not carry out the visit, it is refunded in full."]),
         ("Wrong or double payment", [f"If you were charged twice or paid a wrong amount, write to {EMAIL} with the payment reference. The excess is refunded after we check it with the payment gateway."]),
         ("How refunds are paid", ["Refunds go back to the original payment method: the same card, UPI ID or bank account. We start a refund within 7 working days of the event that makes it due; your bank may take a few more working days to show it.", "Late fees waived by Infinch are removed from the amount due and are not paid out."]),
@@ -1009,9 +1052,11 @@ def letter():
   <div class="lh" id="lhBox">Your letterhead prints here, or print this page on your own letterhead paper</div>
   <p style="text-align:right">Date: <span data-f="date"></span></p>
   <p>To<br>The Authorised Signatory<br>Indian Oil Corporation Limited<br>(Through Infinch, infinch.com)</p>
-  <p><b>Subject: Proposal to use space at <span data-f="outlet"></span> (RO code <span data-f="ro"></span>) — booking reference <span data-f="ref"></span></b></p>
+  <p class="sp-only"><b>Subject: Proposal to use space at <span data-f="outlet"></span> (RO code <span data-f="ro"></span>) — booking reference <span data-f="ref"></span></b></p>
+  <p class="pr-only"><b>Subject: Proposal for a forecourt promotion at <span data-f="outlet"></span> (RO code <span data-f="ro"></span>) — booking reference <span data-f="ref"></span></b></p>
   <p>Dear Sir / Madam,</p>
-  <p>I / we propose to use the space offered at the above retail outlet on the terms of the NFR Rent Agreement, for the business described below.</p>
+  <p class="sp-only">I / we propose to use the space offered at the above retail outlet on the terms of the NFR Rent Agreement, for the business described below.</p>
+  <p class="pr-only">I / we request permission to hold a promotion on the forecourt of the above retail outlet on the dates and hours below, on the spot marked by the dealer and the Corporation.</p>
   <table>
     <tr><th>Name of applicant</th><td data-f="name"></td></tr>
     <tr><th>Firm / company</th><td data-f="company"></td></tr>
@@ -1021,15 +1066,21 @@ def letter():
     <tr><th>Address</th><td data-f="address"></td></tr>
     <tr><th>Mobile / email</th><td><span data-f="phone"></span> / <span data-f="email"></span></td></tr>
     <tr><th>Retail outlet</th><td><span data-f="outlet"></span>, <span data-f="address_outlet"></span></td></tr>
-    <tr><th>Area</th><td><span data-f="area"></span> (<span data-f="space_need"></span>)</td></tr>
-    <tr><th>Type of business</th><td data-f="business"></td></tr>
+    <tr class="sp-only"><th>Area</th><td><span data-f="area"></span> (<span data-f="space_need"></span>)</td></tr>
+    <tr class="sp-only"><th>Type of business</th><td data-f="business"></td></tr>
+    <tr class="pr-only"><th>Promotion and brand</th><td data-f="business"></td></tr>
+    <tr class="pr-only"><th>Dates</th><td data-f="promo_dates"></td></tr>
+    <tr class="pr-only"><th>Daily hours</th><td data-f="promo_hours"></td></tr>
+    <tr class="pr-only"><th>Setup and people</th><td data-f="promo_setup"></td></tr>
     <tr><th>Work to be carried out</th><td data-f="work"></td></tr>
-    <tr><th>Term</th><td>11 months 29 days, renewable</td></tr>
-    <tr><th>Monthly space rent</th><td data-f="rent"></td></tr>
+    <tr class="sp-only"><th>Term</th><td>11 months 29 days, renewable</td></tr>
+    <tr class="sp-only"><th>Monthly space rent</th><td data-f="rent"></td></tr>
+    <tr class="pr-only"><th>Promotion fee</th><td><span id="promoFee"></span> (excluding GST)</td></tr>
   </table>
   <p><b>Declaration.</b> I / we declare that:</p>
   <ol>
     <li>The details above are true, and only the business stated above will be carried out on the space.</li>
+    <li class="pr-only">The setup will be placed only on the spot marked by the dealer and the Corporation, only during the hours stated, and removed with the area left clean at the end of each day. Dispensers, driveways and air and water points will not be blocked.</li>
     <li>All work will follow the Petroleum Rules, 2002, PESO norms and the safety rules of Indian Oil Corporation Limited. No open flame, smoking, welding, LPG, coal or wood fire will be used on the premises; any cooking will be on electric appliances only.</li>
     <li>No petroleum products, gas cylinders, fireworks, chemicals or other hazardous goods will be stored without written approval.</li>
     <li>Tank fill points, the decantation area, tanker movement, fire equipment and exits will be kept clear at all times.</li>
@@ -1058,7 +1109,10 @@ const read = f => new Promise(ok => { const r = new FileReader(); r.onload = () 
 document.getElementById('lhIn').addEventListener('change', async ev => { const f = ev.target.files[0]; if (!f) return;
   try { useLh(f.type === 'application/pdf' ? await pdfToImage(f) : await read(f)); } catch (e) { alert('This file could not be read. Upload a JPG, PNG or PDF of the blank letterhead.'); } });
 document.getElementById('sigIn').addEventListener('change', async ev => { const f = ev.target.files[0]; if (f) document.getElementById('sigBox').innerHTML = '<img alt="Signature" src="' + await read(f) + '">'; });
-try { const saved = localStorage.getItem('infinch_lh'); if (saved) useLh(saved); } catch (e) {}"""
+try { const saved = localStorage.getItem('infinch_lh'); if (saved) useLh(saved); } catch (e) {}
+const isPromo = D.kind === 'promotion';
+document.querySelectorAll(isPromo ? '.sp-only' : '.pr-only').forEach(el => el.remove());
+if (isPromo) { document.getElementById('promoFee').innerHTML = money(D.promo_fee) + (D.promo_rate ? ' (Rs. ' + Math.round(D.promo_rate).toLocaleString('en-IN') + ' per day)' : ''); document.title = 'Proposal letter for a forecourt promotion — Infinch'; }"""
     doc_page("letter.html", "Proposal letter", body, js)
 
 
@@ -1321,5 +1375,217 @@ document.addEventListener('DOMContentLoaded', async () => {
     write("book.html", head("Book space — Infinch", "Book business space at a fuel station: share your details, choose open space or a covered structure, and pay the booking fee.") + body + footer("", js))
 
 
+# ---------------------------------------------------------------- FORECOURT PROMOTION
+PROMO_KINDS = ["Product display and sampling", "Brand activation stall", "Vehicle display", "Leaflets and sign-ups", "Standee or banner", "Other"]
+
+
+def promote():
+    kopts = "".join(f"<option>{k}</option>" for k in PROMO_KINDS)
+    body = f"""{header('promote')}
+<section class="sec" style="padding-top:36px"><div class="wrap">
+  <p class="crumb"><a href="/">Home</a><span>/</span><span>Forecourt promotion</span></p>
+  <div class="book-layout">
+    <div>
+      <span class="kicker">Forecourt promotion</span>
+      <h1 class="book-h">Promote your brand at a fuel station</h1>
+      <p class="lede" style="margin-top:12px">Book the forecourt for a day, a week or a month: product sampling, a brand stall, a vehicle display or sign-ups. Your team comes in the morning and leaves in the evening. The oil company approves every promotion before it runs.</p>
+      <div class="promo-rates">
+        <div><span>Cities and towns</span><b>{inr_txt(10000)}</b><small>per day</small></div>
+        <div><span>Delhi, Mumbai, Bengaluru, Chennai</span><b>{inr_txt(20000)}</b><small>per day</small></div>
+      </div>
+      <p class="muted" style="margin:10px 0 0">Excluding GST. A ₹999 booking fee and a 5% platform fee apply.</p>
+
+      <form class="book-form" id="promoForm" novalidate>
+        <p style="position:absolute;left:-9999px" aria-hidden="true"><label>Leave empty <input name="website" tabindex="-1" autocomplete="off"></label></p>
+        <fieldset class="panel form-grid"><legend>1. Outlet and dates</legend>
+          <label class="fld full">Fuel station<select name="ro" id="roSel" required><option value="">Loading outlets…</option></select></label>
+          <label class="fld">First day<input name="from" type="date" id="dFrom" required></label>
+          <label class="fld">Last day<input name="to" type="date" id="dTo" required></label>
+          <label class="fld">Daily start<input name="t_from" type="time" value="09:00"></label>
+          <label class="fld">Daily end<input name="t_to" type="time" value="19:00"></label>
+          <label class="fld full">Dates not in a row, or anything about timing<textarea name="dates_note" rows="2" placeholder="e.g. Only Saturdays and Sundays in January, or 10 to 12 and 20 to 22 February"></textarea></label>
+          <p class="muted full" style="margin:0" id="dayNote">The first day must be at least 3 days from today, so the oil company has time to approve.</p>
+        </fieldset>
+        <fieldset class="panel form-grid"><legend>2. Your details</legend>
+          <label class="fld">Your name<input name="name" required autocomplete="name"></label>
+          <label class="fld">Mobile<input name="phone" type="tel" required autocomplete="tel" inputmode="tel" placeholder="10-digit mobile"></label>
+          <label class="fld">Email<input name="email" type="email" autocomplete="email" placeholder="For the booking receipt"></label>
+          <label class="fld">Company or brand<input name="company" autocomplete="organization"></label>
+          <label class="fld">Booking in the name of<select name="entity"><option>Individual / proprietor</option><option>Partnership firm</option><option>Company / LLP</option><option>Agency on behalf of a brand</option></select></label>
+          <label class="fld">PAN<input name="pan" maxlength="10" autocapitalize="characters" placeholder="As on the PAN card"></label>
+          <label class="fld">GSTIN (if any)<input name="gstin" maxlength="15" autocapitalize="characters"></label>
+          <label class="fld full">Address (as on Aadhaar or company records)<textarea name="address" rows="2"></textarea></label>
+        </fieldset>
+        <fieldset class="panel form-grid"><legend>3. Your promotion</legend>
+          <label class="fld">Type of promotion<select name="ptype" required>{kopts}</select></label>
+          <label class="fld">Brand or product promoted<input name="brand" required placeholder="e.g. Brand name, product"></label>
+          <label class="fld">Setup size<input name="setup" placeholder="e.g. One 10 x 10 ft canopy and a table"></label>
+          <label class="fld">People on site<input name="staff" inputmode="numeric" placeholder="e.g. 3"></label>
+          <label class="fld">Electricity needed<select name="power"><option>No</option><option>Yes, a normal plug point</option><option>Yes, more than a plug point</option></select></label>
+          <label class="fld full">Describe the promotion in detail<textarea name="message" required placeholder="e.g. Free tasting of a new juice, 2 promoters, one canopy and a cooler, no music, setup at 9 am and packed by 7 pm"></textarea></label>
+          <p class="muted full" style="margin:0">This goes into your proposal letter for the oil company, so write exactly what will happen on the forecourt.</p>
+        </fieldset>
+        <fieldset class="panel conditions"><legend>4. Promotion conditions</legend>
+          <div class="money" id="money"></div>
+          <ol>
+            <li><b>Booking.</b> You pay the promotion fee for all the days booked, the ₹999 booking fee and a 5% platform fee. Infinch sends your proposal to the oil company at once.</li>
+            <li><b>Approval.</b> The oil company approves or declines within 2 working days. The promotion runs only after approval. If it declines, everything except the ₹999 booking fee is refunded.</li>
+            <li><b>Place and hours.</b> The setup goes only where the dealer and the oil company mark it, and only during the hours booked. Everything is packed up and the area left clean at the end of each day.</li>
+            <li><b>Keep clear.</b> Dispensers, driveways, tank fill points, the decantation area, tanker movement, fire equipment, air and water points and exits stay clear at all times.</li>
+            <li><b>Safety.</b> All activity follows the Petroleum Rules, 2002, PESO norms and the oil company's safety rules. No open flame, smoking, cooking with gas, generators, fireworks or heat sources on the forecourt. Electrical items only through the outlet's approved point, if offered.</li>
+            <li><b>Content.</b> No promotion of other oil companies' fuels or lubricants, no political or religious material, and nothing unlawful or misleading. Sound, if any, stays at a low level that does not disturb customers or staff.</li>
+            <li><b>Conduct.</b> Your staff follow the outlet's instructions and do not stop or crowd vehicles. You are responsible for any damage your setup or staff cause.</li>
+            <li><b>Right to stop.</b> Infinch, the dealer or the oil company may stop a promotion that breaks these conditions, or pause it in an emergency.</li>
+          </ol>
+        </fieldset>
+        <label class="agree"><input type="checkbox" id="agree" required><span>I have read the promotion conditions and the <a class="link" href="/terms.html#forecourt" target="_blank">terms</a>, and I agree to them.</span></label>
+        <label class="agree"><input type="checkbox" id="agree2" required><span>The promotion will follow the Petroleum Rules, 2002, PESO norms and the oil company's safety rules.</span></label>
+        <div class="form-msg" id="promoMsg" role="status" aria-live="polite"></div>
+        <button class="btn btn-amber btn-lg" type="submit">Save and continue {ICON['arrow']}</button>
+      </form>
+
+      <div class="panel pay" id="docs" hidden>
+        <span class="kicker">Step 2 of 3</span>
+        <h2>Proposal letter and documents</h2>
+        <p class="lede" style="margin:10px 0 18px">Reference <b class="g" id="refCode"></b>. Keep it for any call or WhatsApp.</p>
+        <ol class="steps-list">
+          <li>Open your proposal letter. Upload a blank copy of your letterhead there (JPG, PNG or PDF) and your signature; the letter is placed on your letterhead. Save it as PDF. Or print it on your letterhead paper, sign it and scan it.</li>
+          <li>Upload it with your PAN card, Aadhaar card (masked Aadhaar is fine) and your signature on white paper.</li>
+        </ol>
+        <p style="margin:14px 0 20px"><a class="btn btn-ghost" id="letterBtn" href="/letter.html" target="_blank" rel="noopener">Open proposal letter {ICON['arrow']}</a></p>
+        <form id="docForm" class="form-grid" novalidate>
+          <label class="fld">Proposal letter on your letterhead, signed<input type="file" name="letter" accept="image/*,application/pdf" required></label>
+          <label class="fld">PAN card<input type="file" name="pan" accept="image/*,application/pdf" required></label>
+          <label class="fld">Aadhaar card<input type="file" name="aadhaar" accept="image/*,application/pdf" required></label>
+          <label class="fld">Your signature<input type="file" name="signature" accept="image/*" required></label>
+          <p class="muted full" style="margin:0">Each file up to 5 MB: JPG, PNG or PDF. Files go to a private store that only the Infinch team can open.</p>
+          <div class="form-msg full" id="docMsg" role="status" aria-live="polite"></div>
+          <div class="full"><button class="btn btn-amber" type="submit">Upload and continue {ICON['arrow']}</button></div>
+        </form>
+      </div>
+
+      <div class="panel pay" id="pay" hidden>
+        <span class="kicker">Step 3 of 3</span>
+        <h2>Pay to book</h2>
+        <div class="pay-amt"><span>Promotion fee + booking fee + platform fee</span><b id="payNow"></b></div>
+        <div id="payAction"></div>
+        <p class="muted" style="margin-top:16px">Once paid, your proposal goes to the oil company, which approves or declines within 2 working days. The team then confirms your dates and the exact spot on the forecourt.</p>
+      </div>
+    </div>
+
+    <aside class="book-side">
+      <div class="bs-card">
+        <div class="bs-ph" id="bsPh"></div>
+        <div class="bs-body">
+          <h3 id="bsName">Choose a fuel station</h3>
+          <p class="muted" id="bsAddr"></p>
+          <dl id="bsList"></dl>
+          <a class="link" id="bsLink" href="/spaces.html" hidden>View outlet details {ICON['arrow']}</a>
+        </div>
+      </div>
+      <div class="bs-help"><b>Questions before booking?</b><a href="tel:{PHONE}">{ICON['phone']} {PHONE_TXT}</a><a id="bsWa" href="{WA}Hello%20Infinch" target="_blank" rel="noopener">{ICON['wa']} WhatsApp the team</a></div>
+    </aside>
+  </div>
+</div></section>
+"""
+    js = r"""
+document.addEventListener('DOMContentLoaded', async () => {
+  const $ = id => document.getElementById(id), C = window.INFINCH || {}, T = s => (window.IFLANG ? IFLANG.t(s) : s);
+  const LEAD = C.PROMO_LEAD_DAYS || 3, MAXD = C.PROMO_MAX_DAYS || 31;
+  const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const minD = IF.addDays(today, LEAD); $('dFrom').min = $('dTo').min = iso(minD);
+  let rows = [], r = null;
+  try { rows = await IF.listings(); } catch (e) { $('roSel').innerHTML = '<option value="">' + T('Could not load outlets') + '</option>'; return; }
+  rows.sort((a, b) => IF.title(a.ro_name).localeCompare(IF.title(b.ro_name)));
+  $('roSel').innerHTML = '<option value="">' + T('Choose a fuel station') + '</option>' + rows.map(x => '<option value="' + x.ro_code + '">' + IF.esc(IF.title(x.ro_name) + ' — ' + x.district) + '</option>').join('');
+  const want = +new URLSearchParams(location.search).get('ro'); if (rows.some(x => x.ro_code === want)) $('roSel').value = String(want);
+  const days = () => { const a = $('dFrom').value, b = $('dTo').value; if (!a || !b) return 0; const n = Math.round((new Date(b) - new Date(a)) / 864e5) + 1; return n > 0 ? n : 0; };
+  const money = () => {
+    if (!r) { $('money').innerHTML = ''; return; }
+    const n = days(), P = IF.promoPlan(n || 1, IF.isMetro(r));
+    $('money').innerHTML = '<table class="mt"><tr><th>' + T('Rate') + '</th><td>' + IF.inr(P.rate) + ' ' + T('per day') + (IF.isMetro(r) ? ' (' + T('metro city') + ')' : '') + '</td><td></td></tr>'
+      + (n ? '<tr><th>' + T('Now') + '</th><td>' + n + ' ' + T(n === 1 ? 'day' : 'days') + ' ' + IF.inr(P.fee) + ' + ' + T('booking fee') + ' ₹999 + ' + T('platform fee') + ' ' + IF.inr(P.platform) + '</td><td><b>' + IF.inr(P.total) + '</b></td></tr>' : '<tr><th>' + T('Now') + '</th><td>' + T('Choose the first and last day to see the total.') + '</td><td></td></tr>')
+      + '</table><p class="muted" style="margin:8px 0 14px">' + T('Excluding GST.') + '</p>';
+    $('bsList').innerHTML = [[T('Rate per day'), IF.inr(P.rate)], [T('Days'), n ? String(n) : '—'], [T('Pay now'), n ? IF.inr(P.total) : '—']].map(([k, v]) => '<div><dt>' + IF.esc(k) + '</dt><dd>' + IF.esc(v) + '</dd></div>').join('');
+  };
+  const pick = async () => {
+    r = rows.find(x => String(x.ro_code) === $('roSel').value) || null;
+    if (!r) { $('bsName').textContent = T('Choose a fuel station'); $('bsAddr').textContent = ''; $('bsPh').innerHTML = ''; $('bsLink').hidden = true; $('bsList').innerHTML = ''; money(); return; }
+    const name = IF.title(r.ro_name);
+    $('bsName').textContent = name; $('bsAddr').textContent = IF.cleanAddr(r.address) + ', ' + r.district; $('bsLink').hidden = false; $('bsLink').href = '/outlet.html?ro=' + r.ro_code;
+    $('bsWa').href = IF.waLink('Hello Infinch, I want to book a forecourt promotion at ' + name + ' (code ' + r.ro_code + ').');
+    history.replaceState(null, '', '/promote.html?ro=' + r.ro_code); money();
+    try { const ph = await IF.photos(r.ro_code); const o = ph.find(p => p.category === 'FRONT') || ph[0];
+      $('bsPh').innerHTML = o ? '<img src="' + IF.esc(IF.photoUrl(o.storage_path)) + '" alt="' + IF.esc(name) + '">' : IF.placeholder(r.ro_name, 2);
+    } catch (e) { $('bsPh').innerHTML = IF.placeholder(r.ro_name, 2); }
+  };
+  $('roSel').addEventListener('change', pick);
+  $('dFrom').addEventListener('change', () => { if (!$('dTo').value || $('dTo').value < $('dFrom').value) $('dTo').value = $('dFrom').value; $('dTo').min = $('dFrom').value || iso(minD); money(); });
+  $('dTo').addEventListener('change', money);
+  await pick();
+  const msg = (cls, t) => { $('promoMsg').className = 'form-msg ' + cls; $('promoMsg').textContent = T(t); };
+  $('promoForm').addEventListener('submit', async e => {
+    e.preventDefault(); const f = e.target;
+    if (f.website.value) return;
+    const fd = new FormData(f), v = k => (fd.get(k) || '').toString().trim() || null, n = days();
+    const phone = (v('phone') || '').replace(/[^\d+]/g, '');
+    if (!r) return msg('err', 'Choose a fuel station.');
+    if (!n) return msg('err', 'Choose the first and last day.');
+    if (v('from') < iso(minD)) return msg('err', 'The first day must be at least 3 days from today.');
+    if (n > MAXD) return msg('err', 'One booking can cover up to 31 days. For longer, book again or talk to the team.');
+    if (!v('name')) return msg('err', 'Enter your name.');
+    if (phone.replace(/\D/g, '').length < 10) return msg('err', 'Enter a 10-digit mobile number.');
+    if (!v('brand')) return msg('err', 'Enter the brand or product promoted.');
+    if (!v('message')) return msg('err', 'Describe the promotion.');
+    if (!$('agree').checked || !$('agree2').checked) return msg('err', 'Tick both boxes to accept the promotion conditions and safety rules.');
+    const P = IF.promoPlan(n, IF.isMetro(r)), name = IF.title(r.ro_name);
+    const ref = 'INF-' + r.ro_code + '-P' + Math.random().toString(36).slice(2, 6).toUpperCase().padEnd(4, '0');
+    const hours = (v('t_from') || '') + '–' + (v('t_to') || '');
+    const row = { kind: 'promotion', name: v('name'), phone, email: v('email'), company: v('company'), ro_code: r.ro_code, city: r.district,
+      space_format: 'Forecourt promotion', business_type: v('ptype'), duration: (n + (n === 1 ? ' day' : ' days')), start_date: v('from'), timeline: hours.slice(0, 40), size_needed: (v('setup') || '').slice(0, 120) || null, message: v('message'),
+      details: { ref, outlet: name, from: v('from'), to: v('to'), days: n, hours, dates_note: v('dates_note'), brand: v('brand'), staff: v('staff'), power: v('power'),
+        rate_per_day: P.rate, metro: IF.isMetro(r), fee: P.fee, platform_fee: P.platform, booking_fee: P.booking, pay_now: P.total,
+        entity: v('entity'), pan: (v('pan') || '').toUpperCase() || null, gstin: (v('gstin') || '').toUpperCase() || null, address: v('address') }, page: location.pathname + location.search };
+    const btn = f.querySelector('button[type="submit"]'); btn.disabled = true;
+    const { error } = await window.sb.from('enquiries').insert(row);
+    btn.disabled = false;
+    if (error) return msg('err', 'Could not save the booking right now. Send it on WhatsApp instead, or call +91 99103 25203.');
+    IF.notify(row);
+    const fmt = d => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+    const draft = { kind: 'promotion', ref, ro: r.ro_code, outlet: name, address_outlet: IF.cleanAddr(r.address) + ', ' + r.district,
+      name: row.name, company: row.company, entity: v('entity'), pan: row.details.pan, gstin: row.details.gstin, address: v('address'), phone, email: row.email,
+      business: v('ptype') + ' — ' + v('brand'), work: row.message, promo_dates: fmt(v('from')) + (n > 1 ? ' to ' + fmt(v('to')) : '') + ' (' + n + (n === 1 ? ' day' : ' days') + ')' + (v('dates_note') ? '. ' + v('dates_note') : ''),
+      promo_hours: hours, promo_setup: [v('setup'), v('staff') ? v('staff') + ' people' : null, v('power') && v('power') !== 'No' ? 'Electricity: ' + v('power') : 'No electricity needed'].filter(Boolean).join('; '),
+      promo_fee: P.fee, promo_rate: P.rate, date: new Date().toISOString().slice(0, 10) };
+    try { localStorage.setItem('infinch_booking', JSON.stringify(draft)); } catch (err) {}
+    f.hidden = true; $('docs').hidden = false; $('refCode').textContent = ref;
+    $('docs').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const showPay = () => {
+      $('docs').hidden = true; $('pay').hidden = false; $('payNow').textContent = IF.inr(P.total);
+      const waText = 'Hello Infinch, forecourt promotion reference ' + ref + ' at ' + name + '. Name: ' + row.name + ', mobile: ' + phone + '.';
+      $('payAction').innerHTML = C.PAYMENT_LINK
+        ? '<a class="btn btn-amber btn-lg" target="_blank" rel="noopener" href="' + IF.esc(C.PAYMENT_LINK) + '">' + T('Pay') + ' ' + IF.inr(P.total) + '</a><p class="muted" style="margin-top:10px">' + T('Write the reference in the payment note:') + ' ' + ref + '</p>'
+        : '<div class="partner-box empty"><b>' + T('Online payment opens shortly') + '</b><span>' + T('The team will call you with the payment link. To speed it up, send your reference on WhatsApp.') + '</span></div><a class="btn btn-wa btn-lg" style="margin-top:14px" target="_blank" rel="noopener" href="' + IF.waLink(waText) + '">' + T('Send reference on WhatsApp') + '</a>';
+      $('pay').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    $('docForm').addEventListener('submit', async ev => {
+      ev.preventDefault(); const df = ev.target, dm = $('docMsg');
+      const files = ['letter', 'pan', 'aadhaar', 'signature'].map(k => [k, df[k].files[0]]);
+      if (files.some(([, fl]) => !fl)) { dm.className = 'form-msg err'; dm.textContent = T('Choose all four files.'); return; }
+      if (files.some(([, fl]) => fl.size > 5242880)) { dm.className = 'form-msg err'; dm.textContent = T('Each file must be 5 MB or less.'); return; }
+      const bt = df.querySelector('button'); bt.disabled = true; dm.className = 'form-msg'; dm.textContent = T('Uploading…');
+      for (const [k, fl] of files) {
+        const ext = (fl.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+        const { error } = await window.sb.storage.from('booking-docs').upload(ref + '/' + k + '-' + Date.now() + '.' + ext, fl, { contentType: fl.type });
+        if (error) { bt.disabled = false; dm.className = 'form-msg err'; dm.textContent = T('Upload failed. Try again, or send the documents on WhatsApp with your reference.'); return; }
+      }
+      showPay();
+    });
+  });
+});"""
+    write("promote.html", head("Forecourt promotion — Infinch", "Book a fuel station forecourt for product sampling, a brand stall or a vehicle display, for one day or many. The oil company approves every promotion.") + body + footer("", js))
+
+
 if __name__ == "__main__":
-    home(); spaces(); outlet(); fmt_page(); category(); dealers(); about(); contact(); legal_pages(); plans(); structures(); letter(); agreement(); book()
+    home(); spaces(); outlet(); fmt_page(); category(); dealers(); about(); contact(); legal_pages(); plans(); structures(); letter(); agreement(); book(); promote()

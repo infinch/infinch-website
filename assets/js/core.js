@@ -259,6 +259,14 @@
       now: half + r0(half * FEES.platformPct / 100) + FEES.booking, nowParts: { half, platform: r0(half * FEES.platformPct / 100), booking: FEES.booking },
       balanceTotal: withFee(bal), monthly: withFee(rent) };
   }
+  // forecourt promotion: full fee for the chosen days + 5% platform fee + booking fee, paid at booking
+  function isMetro(r) { const C = window.INFINCH || {}, list = (C.METRO_CITIES || []).map(x => x.toLowerCase());
+    return [r && r.district, r && r.city, r && r.state].some(v => v && list.includes(String(v).trim().toLowerCase())); }
+  function promoPlan(days, metro) {
+    const C = window.INFINCH || {}, R = C.PROMO_RATE_DAY || { metro: 20000, other: 10000 }, rate = metro ? R.metro : R.other, d = Math.max(0, days | 0);
+    const fee = rate * d, platform = r0(fee * FEES.platformPct / 100);
+    return { rate, days: d, fee, platform, booking: FEES.booking, total: fee + platform + FEES.booking };
+  }
   // same day each month as the acceptance date; short months fall back to their last day
   function addMonths(d, n) { const y = d.getFullYear(), m = d.getMonth() + n, last = new Date(y, m + 1, 0).getDate(); return new Date(y, m, Math.min(d.getDate(), last)); }
   const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
@@ -299,7 +307,7 @@
       fetch("/netlify-forms.html", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: b.toString() }).catch(() => {});
     } catch (e) {}
   }
-  window.IF = { notify, FEES, plan, addMonths, addDays, fmtDate, lateFee, schedule, fits, priority, useOptions, esc, inr, fmtNum, title, cleanAddr, photoUrl, smallUrl, waLink, roadType, ICON, placeholder, listings, photos, card, reveal, countUp, slider, rail, map, form, lightbox };
+  window.IF = { notify, isMetro, promoPlan, FEES, plan, addMonths, addDays, fmtDate, lateFee, schedule, fits, priority, useOptions, esc, inr, fmtNum, title, cleanAddr, photoUrl, smallUrl, waLink, roadType, ICON, placeholder, listings, photos, card, reveal, countUp, slider, rail, map, form, lightbox };
 
   document.addEventListener("DOMContentLoaded", () => {
     initHeader(); reveal();

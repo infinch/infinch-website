@@ -177,3 +177,12 @@ The same rules apply to infinch.com, chasing195.com and flyhighsky.com so the th
 - **Office address** (constant `ADDRESS` in build.py, and its Hindi line in `i18n.js`): Khasra No. 301, Bhilawan, Geetapalli, Alambagh, Lucknow, Uttar Pradesh 226005. This is temporary (set 16 Dec 2026); the owner will give the final address later. The earlier one was the GST address: 1st Floor, 37, Dwarika Enclave, Raj Bagh, Sahibabad, Ghaziabad, Uttar Pradesh 201005. The GST number is deliberately not shown on the site. Jurisdiction in the terms is Ghaziabad, Uttar Pradesh.
 - **Policy pages:** `terms.html`, `privacy.html` (DPDP Act 2023 style, with grievance officer), `data-protection.html`, `refund.html`. They make promises the team must keep: reply to data requests in 7 working days and complete them in 30; delete unconverted enquiries after 24 months and declined-booking documents within 90 days; start refunds within 7 working days. Change the page if the practice changes.
 - The policies name "Infinch" as the operator without a legal entity. Add the legal name once the GST trade name / company is in place.
+
+## 10. Forecourt promotion (by the day)
+
+- Page: `/promote.html` (`?ro=<code>` preselects the outlet). Built by `promote()` in `_build/build.py`.
+- Rates live in `config.js`: `PROMO_RATE_DAY` (metro ₹20,000/day [~$240], other ₹10,000/day [~$120]), `METRO_CITIES` (Delhi, Mumbai, Bengaluru, Chennai), `PROMO_MAX_DAYS` 31, `PROMO_LEAD_DAYS` 3. Rates are provisional until confirmed with the company.
+- Money: promotion fee = days × rate; + 5% platform fee + ₹999 booking fee. Calculated by `IF.promoPlan()` in core.js.
+- Saves to `enquiries` with `kind = 'promotion'`; reference format `INF-<ro>-P<4 chars>` (fits the booking-docs folder rule). Copy goes to hello@infinch.com via the Netlify form.
+- Proposal letter: `letter.html` shows the promotion version when the draft has `kind: 'promotion'`.
+- The promotion runs only after IndianOil approval. Terms section 19; refund rules in refund.html#forecourt (declined or cancelled before approval: all but ₹999 back; after approval, 3+ days before start: 25% of the promotion fee kept; within 3 days: no refund; one free date change). These refund rules are drafts — confirm before launch.
