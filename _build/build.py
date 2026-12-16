@@ -4,7 +4,7 @@ Run: python3 _build/build.py   (writes the .html files into the site root)"""
 import os, html, json, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V = "20261216j"  # bump to refresh browser caches
+V = "20261216k"  # bump to refresh browser caches
 PHONE, PHONE_TXT, EMAIL = "+919910325203", "+91 99103 25203", "hello@infinch.com"
 WA = "https://wa.me/919910325203?text="
 
@@ -326,7 +326,7 @@ def home():
   <ul class="pb-list">
     <li><b>Choose the outlet and dates</b><span>One day, a weekend or up to a month in one booking.</span></li>
     <li><b>Send details and documents</b><span>The same proposal letter, PAN and Aadhaar as a space booking.</span></li>
-    <li><b>Pay and wait for approval</b><span>The oil company approves within 2 working days. If it declines, all but ₹999 is refunded.</span></li>
+    <li><b>Pay half, then wait for approval</b><span>The oil company approves within 2 working days. Pay the other half after approval. If it declines, all but ₹999 is refunded.</span></li>
     <li><b>Set up on the marked spot</b><span>Away from dispensers and tank points, as per PESO norms.</span></li>
   </ul>
 </div></section>
@@ -841,7 +841,7 @@ def legal_pages():
         ("18. Changes to these terms", ["Infinch may update these terms. The date below shows the latest version. Changes that affect a running booking or NFR Rent Agreement apply only with your consent."]),
         ("19. Forecourt promotion", ["Any business, brand or agency may book the forecourt of a listed outlet for a promotion such as product display and sampling, a brand stall, a vehicle display or sign-ups, for one day or more. One booking covers up to 31 days; the first day must be at least 3 days after the booking.",
             "The promotion fee is charged per day: ₹10,000 a day at outlets in cities and towns, and ₹20,000 a day at outlets in Delhi, Mumbai, Bengaluru and Chennai, excluding GST. Infinch may revise these rates as agreed with the oil company; the rate shown when you book applies to that booking. A ₹999 booking fee and a 5% platform fee on the promotion fee are added.",
-            "At booking you fill the promotion form, print the proposal letter on your letterhead, sign it, upload it with your PAN, Aadhaar and signature, and pay the full promotion fee with the booking fee and platform fee. Infinch sends the proposal to the oil company, which approves or declines within 2 working days. The promotion runs only after approval. If it is declined, everything is refunded except the ₹999 booking fee.",
+            "At booking you fill the promotion form, print the proposal letter on your letterhead, sign it, upload it with your PAN, Aadhaar and signature, and pay half of the promotion fee and platform fee, plus the ₹999 booking fee. Infinch sends the proposal to the oil company, which approves or declines within 2 working days. After approval, the other half is paid within 2 days and before the first day; if it is not paid by then, the booking is cancelled under the refund policy. The promotion runs only after approval and full payment. If it is declined, everything is refunded except the ₹999 booking fee.",
             "The setup is placed only on the spot marked by the dealer and the oil company, only during the hours booked, and is removed with the area left clean at the end of each day. Dispensers, driveways, tank fill points, the decantation area, tanker movement, fire equipment, air and water points and exits stay clear. No open flame, smoking, cooking with gas, generators, fireworks or heat sources; electricity only through the outlet's approved point, if offered.",
             "No promotion of other oil companies' fuels or lubricants, and no political, religious, unlawful or misleading material. The business is responsible for its staff and for any damage its setup or staff cause. Infinch, the dealer or the oil company may stop a promotion that breaks these terms or pause it in an emergency.",
             '<a class="link" href="/refund.html#forecourt">Cancellation and refunds for promotions</a>']),
@@ -880,7 +880,8 @@ def legal_pages():
         ("Termination for non-payment", ["If the agreement ends because space rent stays unpaid, the advance is first adjusted against the unpaid space rent and late fees. Any balance left after that is refunded."]),
         ("Plans", ["Pro and Prime are a one-time fee for one year. The fee is not refunded once the plan is active. If a plan could not be activated for a reason on Infinch's side, the fee is refunded in full."]),
         ("Forecourt promotion", ["If the oil company declines a promotion, everything paid is refunded except the ₹999 booking fee.",
-            "You may cancel before the oil company approves: everything is refunded except the ₹999 booking fee. After approval the dates are held for you; a cancellation made at least 3 days before the first day gets back the promotion fee and its platform fee, less 25% of the promotion fee. Within 3 days of the first day, no refund.",
+            "At booking you pay half: half of the promotion fee and platform fee, plus the ₹999 booking fee. The other half is paid after approval.",
+            "You may cancel before the oil company approves: everything is refunded except the ₹999 booking fee. After approval the dates are held for you, and a cancellation made at least 3 days before the first day costs 25% of the total promotion fee (half of the half paid at booking) plus the ₹999 booking fee; everything else paid is refunded. If the other half is not paid within 2 days of approval, or by the first day, the booking is cancelled on the same terms. Within 3 days of the first day, no refund.",
             "You may move the dates once, free of charge, if you ask at least 3 days before the first day and the new dates are approved by the oil company.",
             "If the oil company or the dealer stops or pauses a promotion for a reason not caused by you, such as an emergency or a safety order, the unused days are moved to new dates or refunded, as you choose. If a promotion is stopped because the conditions were broken, there is no refund for the remaining days."]),
         ("Dealer registration", ["The ₹4,999 registration fee is paid at the site visit and covers the visit, photography and listing. It is not refundable after the visit. If the team could not carry out the visit, it is refunded in full."]),
@@ -1467,9 +1468,9 @@ def promote():
       <div class="panel pay" id="pay" hidden>
         <span class="kicker">Step 3 of 3</span>
         <h2>Pay to book</h2>
-        <div class="pay-amt"><span>Promotion fee + booking fee + platform fee</span><b id="payNow"></b></div>
+        <div class="pay-amt"><span>Half of the promotion fee and platform fee + booking fee</span><b id="payNow"></b></div>
         <div id="payAction"></div>
-        <p class="muted" style="margin-top:16px">Once paid, your proposal goes to the oil company, which approves or declines within 2 working days. The team then confirms your dates and the exact spot on the forecourt.</p>
+        <p class="muted" style="margin-top:16px">Once paid, your proposal goes to the oil company, which approves or declines within 2 working days. After approval, pay the other half within 2 days and before the first day; the team then confirms your dates and the exact spot on the forecourt.</p>
       </div>
     </div>
 
@@ -1505,9 +1506,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (!r) { $('money').innerHTML = ''; return; }
     const n = days(), P = IF.promoPlan(n || 1, IF.isMetro(r));
     $('money').innerHTML = '<table class="mt"><tr><th>' + T('Rate') + '</th><td>' + IF.inr(P.rate) + ' ' + T('per day') + (IF.isMetro(r) ? ' (' + T('metro city') + ')' : '') + '</td><td></td></tr>'
-      + (n ? '<tr><th>' + T('Now') + '</th><td>' + n + ' ' + T(n === 1 ? 'day' : 'days') + ' ' + IF.inr(P.fee) + ' + ' + T('booking fee') + ' ₹999 + ' + T('platform fee') + ' ' + IF.inr(P.platform) + '</td><td><b>' + IF.inr(P.total) + '</b></td></tr>' : '<tr><th>' + T('Now') + '</th><td>' + T('Choose the first and last day to see the total.') + '</td><td></td></tr>')
+      + (n ? '<tr><th>' + T('Total') + '</th><td>' + n + ' ' + T(n === 1 ? 'day' : 'days') + ' ' + IF.inr(P.fee) + ' + ' + T('platform fee') + ' ' + IF.inr(P.platform) + ' + ' + T('booking fee') + ' ₹999</td><td><b>' + IF.inr(P.total) + '</b></td></tr>'
+        + '<tr><th>' + T('Now') + '</th><td>' + T('Half of the promotion fee and platform fee, plus the booking fee') + '</td><td><b>' + IF.inr(P.advance) + '</b></td></tr>'
+        + '<tr><th>' + T('After approval') + '</th><td>' + T('The other half, within 2 days of approval and before the first day') + '</td><td><b>' + IF.inr(P.balance) + '</b></td></tr>' : '<tr><th>' + T('Now') + '</th><td>' + T('Choose the first and last day to see the total.') + '</td><td></td></tr>')
       + '</table><p class="muted" style="margin:8px 0 14px">' + T('Excluding GST.') + '</p>';
-    $('bsList').innerHTML = [[T('Rate per day'), IF.inr(P.rate)], [T('Days'), n ? String(n) : '—'], [T('Pay now'), n ? IF.inr(P.total) : '—']].map(([k, v]) => '<div><dt>' + IF.esc(k) + '</dt><dd>' + IF.esc(v) + '</dd></div>').join('');
+    $('bsList').innerHTML = [[T('Rate per day'), IF.inr(P.rate)], [T('Days'), n ? String(n) : '—'], [T('Pay now'), n ? IF.inr(P.advance) : '—'], [T('After approval'), n ? IF.inr(P.balance) : '—']].map(([k, v]) => '<div><dt>' + IF.esc(k) + '</dt><dd>' + IF.esc(v) + '</dd></div>').join('');
   };
   const pick = async () => {
     r = rows.find(x => String(x.ro_code) === $('roSel').value) || null;
@@ -1545,7 +1548,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const row = { kind: 'promotion', name: v('name'), phone, email: v('email'), company: v('company'), ro_code: r.ro_code, city: r.district,
       space_format: 'Forecourt promotion', business_type: v('ptype'), duration: (n + (n === 1 ? ' day' : ' days')), start_date: v('from'), timeline: hours.slice(0, 40), size_needed: (v('setup') || '').slice(0, 120) || null, message: v('message'),
       details: { ref, outlet: name, from: v('from'), to: v('to'), days: n, hours, dates_note: v('dates_note'), brand: v('brand'), staff: v('staff'), power: v('power'),
-        rate_per_day: P.rate, metro: IF.isMetro(r), fee: P.fee, platform_fee: P.platform, booking_fee: P.booking, pay_now: P.total,
+        rate_per_day: P.rate, metro: IF.isMetro(r), fee: P.fee, platform_fee: P.platform, booking_fee: P.booking, total: P.total, pay_now: P.advance, balance_after_approval: P.balance,
         entity: v('entity'), pan: (v('pan') || '').toUpperCase() || null, gstin: (v('gstin') || '').toUpperCase() || null, address: v('address') }, page: location.pathname + location.search };
     const btn = f.querySelector('button[type="submit"]'); btn.disabled = true;
     const { error } = await window.sb.from('enquiries').insert(row);
@@ -1562,10 +1565,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     f.hidden = true; $('docs').hidden = false; $('refCode').textContent = ref;
     $('docs').scrollIntoView({ behavior: 'smooth', block: 'start' });
     const showPay = () => {
-      $('docs').hidden = true; $('pay').hidden = false; $('payNow').textContent = IF.inr(P.total);
+      $('docs').hidden = true; $('pay').hidden = false; $('payNow').textContent = IF.inr(P.advance);
       const waText = 'Hello Infinch, forecourt promotion reference ' + ref + ' at ' + name + '. Name: ' + row.name + ', mobile: ' + phone + '.';
       $('payAction').innerHTML = C.PAYMENT_LINK
-        ? '<a class="btn btn-amber btn-lg" target="_blank" rel="noopener" href="' + IF.esc(C.PAYMENT_LINK) + '">' + T('Pay') + ' ' + IF.inr(P.total) + '</a><p class="muted" style="margin-top:10px">' + T('Write the reference in the payment note:') + ' ' + ref + '</p>'
+        ? '<a class="btn btn-amber btn-lg" target="_blank" rel="noopener" href="' + IF.esc(C.PAYMENT_LINK) + '">' + T('Pay') + ' ' + IF.inr(P.advance) + '</a><p class="muted" style="margin-top:10px">' + T('Write the reference in the payment note:') + ' ' + ref + '</p>'
         : '<div class="partner-box empty"><b>' + T('Online payment opens shortly') + '</b><span>' + T('The team will call you with the payment link. To speed it up, send your reference on WhatsApp.') + '</span></div><a class="btn btn-wa btn-lg" style="margin-top:14px" target="_blank" rel="noopener" href="' + IF.waLink(waText) + '">' + T('Send reference on WhatsApp') + '</a>';
       $('pay').scrollIntoView({ behavior: 'smooth', block: 'start' });
     };

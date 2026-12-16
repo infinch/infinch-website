@@ -17,7 +17,7 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Noto+Sans+Devanagari:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/site.css?v=20261216j">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261216k">
 </head>
 <body>
 <header class="site-head">
@@ -124,9 +124,9 @@
       <div class="panel pay" id="pay" hidden>
         <span class="kicker">Step 3 of 3</span>
         <h2>Pay to book</h2>
-        <div class="pay-amt"><span>Promotion fee + booking fee + platform fee</span><b id="payNow"></b></div>
+        <div class="pay-amt"><span>Half of the promotion fee and platform fee + booking fee</span><b id="payNow"></b></div>
         <div id="payAction"></div>
-        <p class="muted" style="margin-top:16px">Once paid, your proposal goes to the oil company, which approves or declines within 2 working days. The team then confirms your dates and the exact spot on the forecourt.</p>
+        <p class="muted" style="margin-top:16px">Once paid, your proposal goes to the oil company, which approves or declines within 2 working days. After approval, pay the other half within 2 days and before the first day; the team then confirms your dates and the exact spot on the forecourt.</p>
       </div>
     </div>
 
@@ -177,10 +177,10 @@
 <a class="wa-float" href="https://wa.me/919910325203?text=Hello%20Infinch%2C%20I%20have%20a%20question." target="_blank" rel="noopener" aria-label="Chat with Infinch on WhatsApp"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.2z"/></svg></a>
 <button class="to-top" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="/config.js?v=20261216j"></script>
-<script src="/assets/js/formats.js?v=20261216j"></script>
-<script src="/assets/js/i18n.js?v=20261216j"></script>
-<script src="/assets/js/core.js?v=20261216j"></script>
+<script src="/config.js?v=20261216k"></script>
+<script src="/assets/js/formats.js?v=20261216k"></script>
+<script src="/assets/js/i18n.js?v=20261216k"></script>
+<script src="/assets/js/core.js?v=20261216k"></script>
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
   const $ = id => document.getElementById(id), C = window.INFINCH || {}, T = s => (window.IFLANG ? IFLANG.t(s) : s);
@@ -198,9 +198,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (!r) { $('money').innerHTML = ''; return; }
     const n = days(), P = IF.promoPlan(n || 1, IF.isMetro(r));
     $('money').innerHTML = '<table class="mt"><tr><th>' + T('Rate') + '</th><td>' + IF.inr(P.rate) + ' ' + T('per day') + (IF.isMetro(r) ? ' (' + T('metro city') + ')' : '') + '</td><td></td></tr>'
-      + (n ? '<tr><th>' + T('Now') + '</th><td>' + n + ' ' + T(n === 1 ? 'day' : 'days') + ' ' + IF.inr(P.fee) + ' + ' + T('booking fee') + ' ₹999 + ' + T('platform fee') + ' ' + IF.inr(P.platform) + '</td><td><b>' + IF.inr(P.total) + '</b></td></tr>' : '<tr><th>' + T('Now') + '</th><td>' + T('Choose the first and last day to see the total.') + '</td><td></td></tr>')
+      + (n ? '<tr><th>' + T('Total') + '</th><td>' + n + ' ' + T(n === 1 ? 'day' : 'days') + ' ' + IF.inr(P.fee) + ' + ' + T('platform fee') + ' ' + IF.inr(P.platform) + ' + ' + T('booking fee') + ' ₹999</td><td><b>' + IF.inr(P.total) + '</b></td></tr>'
+        + '<tr><th>' + T('Now') + '</th><td>' + T('Half of the promotion fee and platform fee, plus the booking fee') + '</td><td><b>' + IF.inr(P.advance) + '</b></td></tr>'
+        + '<tr><th>' + T('After approval') + '</th><td>' + T('The other half, within 2 days of approval and before the first day') + '</td><td><b>' + IF.inr(P.balance) + '</b></td></tr>' : '<tr><th>' + T('Now') + '</th><td>' + T('Choose the first and last day to see the total.') + '</td><td></td></tr>')
       + '</table><p class="muted" style="margin:8px 0 14px">' + T('Excluding GST.') + '</p>';
-    $('bsList').innerHTML = [[T('Rate per day'), IF.inr(P.rate)], [T('Days'), n ? String(n) : '—'], [T('Pay now'), n ? IF.inr(P.total) : '—']].map(([k, v]) => '<div><dt>' + IF.esc(k) + '</dt><dd>' + IF.esc(v) + '</dd></div>').join('');
+    $('bsList').innerHTML = [[T('Rate per day'), IF.inr(P.rate)], [T('Days'), n ? String(n) : '—'], [T('Pay now'), n ? IF.inr(P.advance) : '—'], [T('After approval'), n ? IF.inr(P.balance) : '—']].map(([k, v]) => '<div><dt>' + IF.esc(k) + '</dt><dd>' + IF.esc(v) + '</dd></div>').join('');
   };
   const pick = async () => {
     r = rows.find(x => String(x.ro_code) === $('roSel').value) || null;
@@ -238,7 +240,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const row = { kind: 'promotion', name: v('name'), phone, email: v('email'), company: v('company'), ro_code: r.ro_code, city: r.district,
       space_format: 'Forecourt promotion', business_type: v('ptype'), duration: (n + (n === 1 ? ' day' : ' days')), start_date: v('from'), timeline: hours.slice(0, 40), size_needed: (v('setup') || '').slice(0, 120) || null, message: v('message'),
       details: { ref, outlet: name, from: v('from'), to: v('to'), days: n, hours, dates_note: v('dates_note'), brand: v('brand'), staff: v('staff'), power: v('power'),
-        rate_per_day: P.rate, metro: IF.isMetro(r), fee: P.fee, platform_fee: P.platform, booking_fee: P.booking, pay_now: P.total,
+        rate_per_day: P.rate, metro: IF.isMetro(r), fee: P.fee, platform_fee: P.platform, booking_fee: P.booking, total: P.total, pay_now: P.advance, balance_after_approval: P.balance,
         entity: v('entity'), pan: (v('pan') || '').toUpperCase() || null, gstin: (v('gstin') || '').toUpperCase() || null, address: v('address') }, page: location.pathname + location.search };
     const btn = f.querySelector('button[type="submit"]'); btn.disabled = true;
     const { error } = await window.sb.from('enquiries').insert(row);
@@ -255,10 +257,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     f.hidden = true; $('docs').hidden = false; $('refCode').textContent = ref;
     $('docs').scrollIntoView({ behavior: 'smooth', block: 'start' });
     const showPay = () => {
-      $('docs').hidden = true; $('pay').hidden = false; $('payNow').textContent = IF.inr(P.total);
+      $('docs').hidden = true; $('pay').hidden = false; $('payNow').textContent = IF.inr(P.advance);
       const waText = 'Hello Infinch, forecourt promotion reference ' + ref + ' at ' + name + '. Name: ' + row.name + ', mobile: ' + phone + '.';
       $('payAction').innerHTML = C.PAYMENT_LINK
-        ? '<a class="btn btn-amber btn-lg" target="_blank" rel="noopener" href="' + IF.esc(C.PAYMENT_LINK) + '">' + T('Pay') + ' ' + IF.inr(P.total) + '</a><p class="muted" style="margin-top:10px">' + T('Write the reference in the payment note:') + ' ' + ref + '</p>'
+        ? '<a class="btn btn-amber btn-lg" target="_blank" rel="noopener" href="' + IF.esc(C.PAYMENT_LINK) + '">' + T('Pay') + ' ' + IF.inr(P.advance) + '</a><p class="muted" style="margin-top:10px">' + T('Write the reference in the payment note:') + ' ' + ref + '</p>'
         : '<div class="partner-box empty"><b>' + T('Online payment opens shortly') + '</b><span>' + T('The team will call you with the payment link. To speed it up, send your reference on WhatsApp.') + '</span></div><a class="btn btn-wa btn-lg" style="margin-top:14px" target="_blank" rel="noopener" href="' + IF.waLink(waText) + '">' + T('Send reference on WhatsApp') + '</a>';
       $('pay').scrollIntoView({ behavior: 'smooth', block: 'start' });
     };

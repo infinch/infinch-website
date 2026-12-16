@@ -265,7 +265,9 @@
   function promoPlan(days, metro) {
     const C = window.INFINCH || {}, R = C.PROMO_RATE_DAY || { metro: 20000, other: 10000 }, rate = metro ? R.metro : R.other, d = Math.max(0, days | 0);
     const fee = rate * d, platform = r0(fee * FEES.platformPct / 100);
-    return { rate, days: d, fee, platform, booking: FEES.booking, total: fee + platform + FEES.booking };
+    // half of (fee + platform fee) + booking fee at booking; the other half after approval
+    const half = r0((fee + platform) / 2), balance = fee + platform - half;
+    return { rate, days: d, fee, platform, booking: FEES.booking, total: fee + platform + FEES.booking, advance: half + FEES.booking, balance, cancelKeep: r0(fee * 0.25) };
   }
   // same day each month as the acceptance date; short months fall back to their last day
   function addMonths(d, n) { const y = d.getFullYear(), m = d.getMonth() + n, last = new Date(y, m + 1, 0).getDate(); return new Date(y, m, Math.min(d.getDate(), last)); }

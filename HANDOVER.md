@@ -182,7 +182,7 @@ The same rules apply to infinch.com, chasing195.com and flyhighsky.com so the th
 
 - Page: `/promote.html` (`?ro=<code>` preselects the outlet). Built by `promote()` in `_build/build.py`.
 - Rates live in `config.js`: `PROMO_RATE_DAY` (metro ₹20,000/day [~$240], other ₹10,000/day [~$120]), `METRO_CITIES` (Delhi, Mumbai, Bengaluru, Chennai), `PROMO_MAX_DAYS` 31, `PROMO_LEAD_DAYS` 3. Rates are provisional until confirmed with the company.
-- Money: promotion fee = days × rate; + 5% platform fee + ₹999 booking fee. Calculated by `IF.promoPlan()` in core.js.
+- Money: promotion fee = days × rate; + 5% platform fee + ₹999 booking fee. At booking: half of (fee + platform fee) + ₹999. After approval: the other half, within 2 days and before day 1. Calculated by `IF.promoPlan()` in core.js (advance, balance).
 - Saves to `enquiries` with `kind = 'promotion'`; reference format `INF-<ro>-P<4 chars>` (fits the booking-docs folder rule). Copy goes to hello@infinch.com via the Netlify form.
 - Proposal letter: `letter.html` shows the promotion version when the draft has `kind: 'promotion'`.
-- The promotion runs only after IndianOil approval. Terms section 19; refund rules in refund.html#forecourt (declined or cancelled before approval: all but ₹999 back; after approval, 3+ days before start: 25% of the promotion fee kept; within 3 days: no refund; one free date change). These refund rules are drafts — confirm before launch.
+- The promotion runs only after IndianOil approval. Terms section 19; refund rules in refund.html#forecourt (declined or cancelled before approval: all but ₹999 back; after approval, 3+ days before start: 25% of the total promotion fee (half of the advance) + ₹999 kept; balance unpaid in time = cancelled on same terms; within 3 days: no refund; one free date change). These refund rules are drafts — confirm before launch.
