@@ -195,3 +195,8 @@ The same rules apply to infinch.com, chasing195.com and flyhighsky.com so the th
 - Lists the last 100 production versions of Infinch, Fly High Sky and Chasing 195, numbered oldest = 1. Hindi descriptions come from `control/notes.json` (key `site:shortsha`); add a line there with every change.
 - "इस version पर ले जाएँ" restores that deploy. An older version is locked so new pushes do not go live on their own; restoring the newest version unlocks auto-publishing again.
 - Only site files change. Database data (Supabase) is not rolled back.
+
+## 18 Dec 2026 — Netlify credits (owner rule)
+- All three sites share team INFINCH on Netlify Pro: 3,000 credits/month (15th → 14th), auto recharge OFF. Every production deploy = 15 credits.
+- netlify.toml has an `ignore` command: a push that changes only notes does not deploy. Batch site changes into fewer pushes.
+- Owner rule: every time a site change goes live, end the reply with the Netlify credits remaining (read from Usage & billing, not guessed).

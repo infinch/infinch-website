@@ -1,3 +1,7 @@
+[build]
+  # Skip the deploy (saves 15 Netlify credits) when only notes or build scripts changed.
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ':(exclude)HANDOVER.md' ':(exclude)_build' ':(exclude)ops'"
+
 # Internal docs stay in the repo but are not served on the website
 [[redirects]]
   from = "/HANDOVER.md"
