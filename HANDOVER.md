@@ -186,3 +186,12 @@ The same rules apply to infinch.com, chasing195.com and flyhighsky.com so the th
 - Saves to `enquiries` with `kind = 'promotion'`; reference format `INF-<ro>-P<4 chars>` (fits the booking-docs folder rule). Copy goes to hello@infinch.com via the Netlify form.
 - Proposal letter: `letter.html` shows the promotion version when the draft has `kind: 'promotion'`.
 - The promotion runs only after IndianOil approval. Terms section 19; refund rules in refund.html#forecourt (declined or cancelled before approval: all but ₹999 back; after approval, 3+ days before start: 25% of the total promotion fee (half of the advance) + ₹999 kept; balance unpaid in time = cancelled on same terms; within 3 days: no refund; one free date change). These refund rules are drafts — confirm before launch.
+
+## 11. Versions portal (all three sites)
+
+- Address: https://infinch-versions.netlify.app (Netlify project `infinch-versions`, built from the `control/` folder of this repo; base directory `control`).
+- Login: Infinch admin email and password (Supabase); the function checks `is_admin()` on every call.
+- Needs the environment variable `NETLIFY_TOKEN` (a Netlify personal access token) on the `infinch-versions` project, marked secret, scope Functions. Without it the page shows "एक बार की सेटिंग बाकी है".
+- Lists the last 100 production versions of Infinch, Fly High Sky and Chasing 195, numbered oldest = 1. Hindi descriptions come from `control/notes.json` (key `site:shortsha`); add a line there with every change.
+- "इस version पर ले जाएँ" restores that deploy. An older version is locked so new pushes do not go live on their own; restoring the newest version unlocks auto-publishing again.
+- Only site files change. Database data (Supabase) is not rolled back.
