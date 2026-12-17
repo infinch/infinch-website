@@ -35,3 +35,10 @@
   for = "/dealer.html"
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
+
+# Versions portal source lives in /control and is deployed as its own site
+[[redirects]]
+  from = "/control/*"
+  to = "/404"
+  status = 404
+  force = true

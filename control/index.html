@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Versions — तीनों वेबसाइट</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><b>Versions</b><span>Infinch · Fly High Sky · Chasing 195</span></div>
+  <button class="ghost" id="logout" hidden type="button">Logout</button>
+</header>
+
+<main class="wrap">
+  <section class="card" id="login" hidden>
+    <h1>लॉगिन</h1>
+    <p class="muted">Infinch admin वाले ईमेल और पासवर्ड से लॉगिन करें।</p>
+    <form id="loginForm" autocomplete="on">
+      <label>ईमेल<input type="email" id="email" required autocomplete="username"></label>
+      <label>पासवर्ड<input type="password" id="pass" required autocomplete="current-password"></label>
+      <button class="primary" type="submit">लॉगिन</button>
+      <p class="msg" id="loginMsg" role="status"></p>
+    </form>
+  </section>
+
+  <section id="app" hidden>
+    <nav class="tabs" id="tabs" role="tablist"></nav>
+    <div class="status" id="status"></div>
+    <ol class="list" id="list"></ol>
+  </section>
+
+  <section class="card" id="setup" hidden>
+    <h1>एक बार की सेटिंग बाकी है</h1>
+    <p>Netlify का access token अभी नहीं जुड़ा है। यह जुड़ते ही यहाँ तीनों वेबसाइट के सारे versions दिखेंगे।</p>
+  </section>
+</main>
+
+<script src="/supabase.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
