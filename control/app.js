@@ -52,11 +52,12 @@
   });
   $("loginForm").addEventListener("submit", async e => {
     e.preventDefault(); $("loginMsg").textContent = "";
-    const { error } = await sb.auth.signInWithPassword({ email: $("email").value.trim(), password: $("pass").value });
-    $("pass").value = "";
-    if (error) { $("loginMsg").textContent = "ईमेल या पासवर्ड सही नहीं है।"; return; }
-    load();
+    const btn = e.target.querySelector("button"); btn.disabled = true;
+    const { error } = await sb.auth.signInWithOtp({ email: $("email").value.trim(), options: { emailRedirectTo: location.origin + "/" } });
+    btn.disabled = false;
+    $("loginMsg").textContent = error ? "लिंक नहीं भेज पाए, थोड़ी देर बाद फिर कोशिश करें।" : "ईमेल देखें: लॉगिन लिंक भेज दिया है। उसे इसी Chrome में खोलें।";
   });
+  sb.auth.onAuthStateChange((ev, session) => { if (ev === "SIGNED_IN" && session) load(); });
   $("logout").addEventListener("click", async () => { await sb.auth.signOut(); show("login"); });
   token().then(t => t ? load() : show("login"));
 })();
