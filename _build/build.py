@@ -4,7 +4,7 @@ Run: python3 _build/build.py   (writes the .html files into the site root)"""
 import os, html, json, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V = "20261218r"  # bump to refresh browser caches
+V = "20261218s"  # bump to refresh browser caches
 PHONE, PHONE_TXT, EMAIL = "+919910325203", "+91 99103 25203", "hello@infinch.com"
 WA = "https://wa.me/919910325203?text="
 
@@ -252,10 +252,10 @@ def home():
       <div class="actions"><a class="btn btn-amber" href="{b1[0]}">{b1[1]} {ICON['arrow']}</a><a class="btn btn-ghost" href="{b2[0]}">{b2[1]}</a></div></div>""" for i, (k, h, p, b1, b2) in enumerate(caps))
     body = f"""{header('home', over=True)}
 <section class="hero" id="hero" aria-label="Highlights">
-  {sl}
   <div class="hero-copy"><div class="wrap">{cp}</div></div>
-  <div class="hero-ctl"><button data-prev aria-label="Previous slide">{ICON['left']}</button><span class="count"><b>01</b> / {len(slides):02d}</span><button data-next aria-label="Next slide">{ICON['right']}</button></div>
+  <div class="stage"><div class="wrap"><div class="stage-in">{sl}</div></div></div>
   <div class="bars"><div class="wrap">{"<i></i>" * len(slides)}</div></div>
+  <div class="hero-ctl"><button data-prev aria-label="Previous slide">{ICON['left']}</button><span class="count"><b>01</b> / {len(slides):02d}</span><button data-next aria-label="Next slide">{ICON['right']}</button></div>
   <div class="finder"><div class="wrap">
     <form action="/spaces.html" method="get" role="search">
       <label><span>District</span><select name="district" id="fDistrict"><option value="">All districts</option></select></label>
