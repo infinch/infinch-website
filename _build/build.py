@@ -4,7 +4,7 @@ Run: python3 _build/build.py   (writes the .html files into the site root)"""
 import os, html, json, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V = "20261218e"  # bump to refresh browser caches
+V = "20261218f"  # bump to refresh browser caches
 PHONE, PHONE_TXT, EMAIL = "+919910325203", "+91 99103 25203", "hello@infinch.com"
 WA = "https://wa.me/919910325203?text="
 
@@ -215,10 +215,10 @@ def home():
       <span class="cat-n">{c['count']} types</span><h3>{c['name']}</h3><p>{html.escape(c['blurb'])}</p></a>
       <div class="cat-chips">{chips}{f'<a class="more" href="/category.html?c={c["key"]}">+{more} more and others</a>' if more > 0 else f'<a class="more" href="/category.html?c={c["key"]}">Others</a>'}</div></article>"""
     slides = [
-        ("/hero-1.jpg", "Fuel station with logistics, dark store, EV and parking zones"),
-        ("/hero-2.jpg", "Fuel station business zones at dusk"),
-        ("/zone-1.jpg", "Commercial space around a fuel station"),
-        ("/zone-2.jpg", "Business zones at a fuel station"),
+        ("/hero-1.jpg?v=1218", "Highway fuel station at sunset with a cafe, EV charging, a mobile shop and a warehouse on the plot"),
+        ("/hero-2.jpg?v=1218", "City fuel station at dusk with a row of lit shops beside the forecourt"),
+        ("/zone-1.jpg?v=1218", "Dark store with delivery riders beside a fuel station"),
+        ("/zone-2.jpg?v=1218", "Marked empty plot at a fuel station with a shop cabin being placed"),
     ]
     ROT = ["dark store", "warehouse", "EV hub", "café", "clinic", "office", "swap station"]
     rot = '<span class="rot" aria-label="business">' + "".join(f'<b{" class=on" if i == 0 else ""}>{w}</b>' for i, w in enumerate(ROT)) + '</span>'
@@ -347,11 +347,11 @@ def home():
 </div></section>
 
 <section class="sec" style="padding-top:0"><div class="wrap doors">
-  <a class="door reveal" href="/spaces.html"><img src="/hero-2.jpg" alt="" loading="lazy">
+  <a class="door reveal" href="/spaces.html"><img src="/hero-2.jpg?v=1218" alt="" loading="lazy">
     <span class="kicker">For businesses</span><h3>Locations already on the main road</h3>
     <ul><li>Lit and staffed through the night</li><li>Space rent fixed by policy, no haggling</li><li>Grow across towns with no capex</li></ul>
     <span class="btn btn-amber">Browse spaces {ICON['arrow']}</span></a>
-  <a class="door reveal" href="/list-your-space.html"><img src="/zone-1.jpg" alt="" loading="lazy">
+  <a class="door reveal" href="/list-your-space.html"><img src="/zone-1.jpg?v=1218" alt="" loading="lazy">
     <span class="kicker">For fuel station dealers</span><h3>Earn monthly space rent from idle land</h3>
     <ul><li>Share area and photos from your phone</li><li>Space rent worked out from your oil company's rate card</li><li>Monthly income, zero investment</li></ul>
     <span class="btn btn-amber">List your fuel station {ICON['arrow']}</span></a>
@@ -395,7 +395,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 # ---------------------------------------------------------------- FIND SPACE
 def spaces():
     body = f"""{header('spaces')}
-<section class="page-hero"><img class="bgimg" src="/hero-2.jpg" alt=""><div class="wrap">
+<section class="page-hero"><img class="bgimg" src="/hero-2.jpg?v=1218" alt=""><div class="wrap">
   <p class="crumb"><a href="/">Home</a><span>/</span><span>Find space</span></p>
   <h1>Find space at a fuel station</h1>
   <p class="lede">Every outlet below is live, with area and monthly space rent worked out from the oil company's rate card. Filter, then open an outlet for photos and details.</p>
@@ -566,7 +566,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 # ---------------------------------------------------------------- FORMAT
 def fmt_page():
     body = f"""{header('cats')}
-<section class="page-hero"><img class="bgimg" id="fBg" src="/hero-1.jpg" alt=""><div class="wrap">
+<section class="page-hero"><img class="bgimg" id="fBg" src="/hero-1.jpg?v=1218" alt=""><div class="wrap">
   <p class="crumb"><a href="/">Home</a><span>/</span><a id="catLink" href="/#categories">Category</a><span>/</span><span id="crumbName">Business type</span></p>
   <span class="kicker" id="fKicker">Business type</span>
   <h1 id="fName">Business space at a fuel station</h1>
@@ -629,7 +629,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 # ---------------------------------------------------------------- CATEGORY
 def category():
     body = f"""{header('cats')}
-<section class="page-hero"><img class="bgimg" id="cBg" src="/hero-1.jpg" alt=""><div class="wrap">
+<section class="page-hero"><img class="bgimg" id="cBg" src="/hero-1.jpg?v=1218" alt=""><div class="wrap">
   <p class="crumb"><a href="/">Home</a><span>/</span><a href="/#categories">Business types</a><span>/</span><span id="crumbName">Category</span></p>
   <span class="cat-ic big" id="cIcon"></span>
   <h1 id="cName">Business category</h1>
@@ -679,7 +679,7 @@ document.addEventListener('DOMContentLoaded', () => {
 # ---------------------------------------------------------------- DEALERS
 def dealers():
     body = f"""{header('dealers')}
-<section class="page-hero"><img class="bgimg" src="/zone-2.jpg" alt=""><div class="wrap">
+<section class="page-hero"><img class="bgimg" src="/zone-2.jpg?v=1218" alt=""><div class="wrap">
   <p class="crumb"><a href="/">Home</a><span>/</span><span>For dealers</span></p>
   <h1>Earn monthly space rent from land your fuel station isn't using</h1>
   <p class="lede">The Infinch team registers your outlet for you: drone and ground photography, area marking and a live listing, for a one-time fee of ₹4,999. Space rent follows your oil company's rate card, and Infinch finds a verified business.</p>
@@ -728,13 +728,13 @@ def dealers():
 # ---------------------------------------------------------------- ABOUT
 def about():
     body = f"""{header('about')}
-<section class="page-hero"><img class="bgimg" src="/hero-1.jpg" alt=""><div class="wrap">
+<section class="page-hero"><img class="bgimg" src="/hero-1.jpg?v=1218" alt=""><div class="wrap">
   <p class="crumb"><a href="/">Home</a><span>/</span><span>About</span></p>
   <h1>Built by people who run fuel networks</h1>
   <p class="lede">India has more than 1.3 lakh fuel outlets on its highways and town roads. Most have open land that earns nothing. Infinch turns that land into ready business locations.</p>
 </div></section>
 <section class="sec"><div class="wrap f-grid">
-  <div class="f-img reveal"><img src="/zone-1.jpg" alt="Business zones around a fuel station" loading="lazy"></div>
+  <div class="f-img reveal"><img src="/zone-1.jpg?v=1218" alt="Dark store with delivery riders beside a fuel station" loading="lazy"></div>
   <div>
     <span class="kicker">The name</span>
     <h2>Infinity and the finch</h2>
@@ -766,7 +766,7 @@ def about():
     <div class="actions" style="margin-top:22px;flex-wrap:wrap"><a class="btn btn-ghost btn-sm" href="/terms.html">Terms and conditions</a><a class="btn btn-ghost btn-sm" href="/privacy.html">Privacy policy</a><a class="btn btn-ghost btn-sm" href="/data-protection.html">Data protection</a><a class="btn btn-ghost btn-sm" href="/refund.html">Refund and cancellation</a></div>
   </div>
 </div></section>
-<section class="sec"><div class="wrap"><div class="cta-band reveal"><img src="/hero-2.jpg" alt="" loading="lazy">
+<section class="sec"><div class="wrap"><div class="cta-band reveal"><img src="/hero-2.jpg?v=1218" alt="" loading="lazy">
   <h2>Start with one outlet. Grow to a hundred.</h2><p class="lede">Sonipat and Panipat are live. More districts open as dealers join.</p>
   <div class="actions"><a class="btn btn-amber" href="/spaces.html">Find space {ICON['arrow']}</a><a class="btn btn-ghost" href="/list-your-space.html">List your fuel station</a></div>
 </div></div></section>
@@ -777,7 +777,7 @@ def about():
 # ---------------------------------------------------------------- CONTACT
 def contact():
     body = f"""{header('contact')}
-<section class="page-hero"><img class="bgimg" src="/zone-2.jpg" alt=""><div class="wrap">
+<section class="page-hero"><img class="bgimg" src="/zone-2.jpg?v=1218" alt=""><div class="wrap">
   <p class="crumb"><a href="/">Home</a><span>/</span><span>Contact</span></p>
   <h1>Talk to the Infinch team</h1>
   <p class="lede">Ask about a space, a city or a partnership. The team replies within one working day.</p>
