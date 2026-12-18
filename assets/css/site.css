@@ -853,3 +853,10 @@ h3{font-size:1.3rem;font-weight:600;line-height:1.15;letter-spacing:-.02em;font-
 .cat-show.n2 img{aspect-ratio:auto;height:100%;max-height:min(70vh,640px)}
 .cat-show.n2 figure:first-child img{aspect-ratio:16/9}
 @media(max-width:760px){.cat-show.n2{grid-template-columns:1fr}.cat-show.n2 img{aspect-ratio:16/9;max-height:none}}
+
+.cat-show.n4{grid-template-columns:1fr 1fr}
+.cat-show.n4 img{aspect-ratio:16/9}
+.gal{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.gal figure{margin:0;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:#0D1529}
+.gal img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+@media(max-width:640px){.gal{grid-template-columns:1fr}.cat-show.n4{grid-template-columns:1fr}}

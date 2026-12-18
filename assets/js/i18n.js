@@ -121,7 +121,7 @@
     "Fuel outlets across India to grow into": "भारत भर के फ्यूल आउटलेट, जहाँ तक बढ़ सकते हैं",
 
     /* home: categories */
-    "What you can run here": "यहाँ आप क्या चला सकते हैं", "9 categories,": "9 श्रेणियाँ,", "64 business types": "64 तरह के बिज़नेस",
+    "What you can run here": "यहाँ आप क्या चला सकते हैं", "Big plots, many businesses": "बड़ा प्लॉट, कई बिज़नेस", "One fuel station, a whole market": "एक फ्यूल स्टेशन, पूरा बाज़ार", "Large outlets on highways and city roads have room for a food court, shops, showrooms, charging and parking on the same plot.": "हाईवे और शहर के बड़े आउटलेट पर एक ही प्लॉट में फ़ूड कोर्ट, दुकानें, शोरूम, चार्जिंग और पार्किंग की जगह होती है।", "9 categories,": "9 श्रेणियाँ,", "64 business types": "64 तरह के बिज़नेस",
     "From warehousing to a grooming studio, if a business needs a road-side address, a fuel station can host it. Open a category to see every type and the outlets where it fits.": "गोदाम से लेकर ग्रूमिंग स्टूडियो तक, जिस बिज़नेस को सड़क किनारे का पता चाहिए, वो फ्यूल स्टेशन पर चल सकता है। कोई श्रेणी खोलिए और उसके सारे प्रकार व उनके लिए सही आउटलेट देखिए।",
     "Storage, fulfilment and last-mile delivery from road-side sites with truck access.": "सड़क किनारे की जगह से स्टोरेज, ऑर्डर पूरा करना और आख़िरी मील की डिलीवरी, जहाँ ट्रक आसानी से आ सके।",
     "Charging and battery swapping where riders and drivers already stop.": "चार्जिंग और बैटरी स्वैप, वहीं जहाँ राइडर और ड्राइवर पहले से रुकते हैं।",

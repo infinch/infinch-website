@@ -4,7 +4,7 @@ Run: python3 _build/build.py   (writes the .html files into the site root)"""
 import os, html, json, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V = "20261218k"  # bump to refresh browser caches
+V = "20261218n"  # bump to refresh browser caches
 PHONE, PHONE_TXT, EMAIL = "+919910325203", "+91 99103 25203", "hello@infinch.com"
 WA = "https://wa.me/919910325203?text="
 
@@ -274,6 +274,17 @@ def home():
   <div class="sec-head"><div><span class="kicker">What you can run here</span><h2>{len(CATS)} categories,<br>{N_USES} business types</h2></div>
   <p class="lede">From warehousing to a grooming studio, if a business needs a road-side address, a fuel station can host it. Open a category to see every type and the outlets where it fits.</p></div>
   <div class="cats">{cats}</div>
+</div></section>
+
+<section class="sec" id="gallery"><div class="wrap">
+  <div class="sec-head"><div><span class="kicker">Big plots, many businesses</span><h2>One fuel station, a whole market</h2></div>
+  <p class="lede">Large outlets on highways and city roads have room for a food court, shops, showrooms, charging and parking on the same plot.</p></div>
+  <div class="gal">
+    <figure class="reveal"><img src="/assets/img/g-2.jpg?v=1" alt="Highway fuel station complex at night with a food court, shops, solar charging and truck parking" loading="lazy" width="1280" height="720"></figure>
+    <figure class="reveal"><img src="/assets/img/g-4.jpg?v=1" alt="Fuel station plaza at night with a showroom, restaurant, gym and shops" loading="lazy" width="1280" height="720"></figure>
+    <figure class="reveal"><img src="/assets/img/g-5.jpg?v=1" alt="Fuel station on a highway with a large logistics park and truck parking behind it" loading="lazy" width="1280" height="720"></figure>
+    <figure class="reveal"><img src="/assets/img/g-6.jpg?v=1" alt="City fuel station at dusk with a row of lit shops beside the forecourt" loading="lazy" width="1280" height="720"></figure>
+  </div>
 </div></section>
 
 <section class="sec band" id="live"><div class="wrap">
@@ -670,8 +681,8 @@ document.addEventListener('DOMContentLoaded', () => {
   document.title = c.name + ' at fuel stations — Infinch';
   $('crumbName').textContent = c.name; $('cName').textContent = c.name; $('cBlurb').textContent = c.blurb; $('cIcon').innerHTML = IF.ICON[c.icon];
   if (c.img) $('cBg').src = c.img;
-  const MORE = {village: ['/assets/img/v-milk.jpg?v=1', '/assets/img/v-farm.jpg?v=1']};
-  const shots = (c.img ? [c.img] : []).concat(MORE[key] || ['/assets/img/d-' + key + '.jpg?v=1']);
+  const X = {village: ['v-milk', 'v-farm'], mobile: ['d-mobile', 'x-mobile'], food: ['d-food', 'x-food'], showroom: ['d-showroom', 'x-showroom'], ev: ['d-ev', 'x-ev']};
+  const shots = (c.img ? [c.img] : []).concat((X[key] || ['d-' + key]).map(n => '/assets/img/' + n + '.jpg?v=1'));
   $('cShow').className = 'cat-show n' + shots.length;
   $('cShow').innerHTML = shots.map((u, i) => '<figure><img src="' + u + '" alt="' + IF.esc(c.name) + ' businesses on fuel station premises" ' + (i ? 'loading="lazy"' : 'fetchpriority="high"') + ' width="1600" height="900"></figure>').join('');
   $('cCount').textContent = c.count + ' business types and others';
@@ -693,6 +704,10 @@ def dealers():
   <p class="lede">The Infinch team registers your outlet for you: drone and ground photography, area marking and a live listing, for a one-time fee of ₹4,999. Space rent follows your oil company's rate card, and Infinch finds a verified business.</p>
   <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:28px"><a class="btn btn-amber" href="#form">Request registration {ICON['arrow']}</a><a class="btn btn-wa" href="{WA}Hello%20Infinch%2C%20I%20want%20to%20list%20my%20fuel%20station." target="_blank" rel="noopener">{ICON['wa']} WhatsApp</a></div>
 </div></section>
+<section class="cat-show-sec"><div class="wrap"><div class="gal">
+    <figure><img src="/assets/img/g-3.jpg?v=1" alt="City fuel station at sunset with a glass retail building behind" loading="lazy" width="1280" height="720"></figure>
+    <figure><img src="/assets/img/g-1.jpg?v=1" alt="Fuel station at sunset with a container cafe, EV charging and a shop on its land" loading="lazy" width="1280" height="720"></figure>
+</div></div></section>
 <section class="sec"><div class="wrap">
   <div class="sec-head"><div><span class="kicker">How registration works</span><h2>Four steps to a monthly space rent</h2></div><p class="lede">Only the Infinch team registers outlets, so every listing has the same photo quality and checked area.</p></div>
   <ol class="steps">

@@ -228,3 +228,11 @@ The same rules apply to infinch.com, chasing195.com and flyhighsky.com so the th
 - Owner's screen: `admin.html` > "Bookings & quotes" lists bookings, quotes and promotions and records each step in `enquiries.deal` (jsonb: `events[] {type, at, amount}`, `grace`, `third`). It shows who must reply and by when (2 working days after the day of the last step; +1 with grace), the pay-by date (5 calendar days after acceptance), lapsed offers, and has the owner-only buttons "+1 day grace" and "open a third quote". "Holidays" tab edits the `holidays` table used for working days.
 - Still open: seed `holidays` for 2027 from the DoPT O.M. dated 16 July 2026 and the Haryana notification dated 16 Dec 2026 (read the official PDFs); sending emails to the oil company and customer from the screen; agreement text for the two new plans.
 - admin.html needs the owner's email in the `admins` table and login by email link.
+
+## Update 18 Dec 2026 (evening): photos and type
+- Type: Space Grotesk (headings) + Inter (text), same as chasing195. Sizes in the last block of site.css.
+- 45 Artlist photos made in all (owner's licence). Photo 8 (village with sacks) is not used, by the owner's wish.
+- Home slides: big-5..8. Home category cards carry `assets/img/t-<key>.jpg`. Home gallery: g-2, g-4, g-5, g-6. Dealers page: big-3 hero, g-3 and g-1 strip.
+- Category page shows its photos clear under the heading (`#cShow`): `c-<key>.jpg`, `d-<key>.jpg`, and extra `x-*` / `v-*` for mobile, food, showroom, ev, village.
+- Format pages for milk and farm types use v-milk / v-farm.
+- Originals (PNG) are in the owner's Mac Downloads folder as `infinch-*.png`.
