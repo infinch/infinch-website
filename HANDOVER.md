@@ -220,3 +220,11 @@ The same rules apply to infinch.com, chasing195.com and flyhighsky.com so the th
 - Quote plan now follows the standard stages at the offered rent: half month + 5% + Rs 999 processing fee at the time of the offer; balance 2½ months + 5% within 5 days of acceptance. Not agreed or lapsed: half month and its platform fee refunded, Rs 999 kept by Infinch. Accepted but balance unpaid: amount paid is forfeited to Infinch.
 - Lowest offer the form takes: `QUOTE_MIN_PCT` in config.js (60% of the listed rent). The percentage is not shown on the page.
 - "Book for Rs 1" plan: booking price refunded if the oil company declines; forfeited to Infinch if accepted and the customer does not pay and start within 5 days; adjusted against the amount due if he does.
+
+### Update 2, 18 Dec 2026
+
+- Quote plan (final): only the Rs 999 "platform quote fee" at the time of the offer; never refunded, never adjusted. On acceptance: first month + 2 months' advance at the agreed rent + 5%, within 5 straight days. No lower or upper limit on the offer; the form shows a "Recommended offer" of `QUOTE_MIN_PCT` (60%) of the listed rent as an amount.
+- Every refund is paid less the payment gateway's or bank's transaction charges (terms, refund policy, booking conditions).
+- Owner's screen: `admin.html` > "Bookings & quotes" lists bookings, quotes and promotions and records each step in `enquiries.deal` (jsonb: `events[] {type, at, amount}`, `grace`, `third`). It shows who must reply and by when (2 working days after the day of the last step; +1 with grace), the pay-by date (5 calendar days after acceptance), lapsed offers, and has the owner-only buttons "+1 day grace" and "open a third quote". "Holidays" tab edits the `holidays` table used for working days.
+- Still open: seed `holidays` for 2027 from the DoPT O.M. dated 16 July 2026 and the Haryana notification dated 16 Dec 2026 (read the official PDFs); sending emails to the oil company and customer from the screen; agreement text for the two new plans.
+- admin.html needs the owner's email in the `admins` table and login by email link.

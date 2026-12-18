@@ -9,6 +9,7 @@
   document.documentElement.lang = HI ? "hi" : "en";
 
   var D = {
+    "Platform quote fee (not refunded, not adjusted)": "Platform quote फ़ीस (वापस नहीं, adjust नहीं)", "Platform quote fee": "Platform quote फ़ीस", "First month + 2 months’ advance at your offer": "आपके प्रस्ताव पर पहला महीना + 2 महीने advance", ". Recommended offer:": "। सुझाया गया प्रस्ताव:", "or more.": "या ज़्यादा।",
     "Offer the monthly rent you can pay. The oil company accepts, declines or makes a counter-offer within 2 working days.": "जितना मासिक किराया दे सकते हैं वह बताएँ। तेल कंपनी 2 कार्य दिवस में मंज़ूर, अस्वीकार या नया प्रस्ताव देती है।", "Half month at your offer": "आपके प्रस्ताव पर आधा महीना", "processing fee": "processing फ़ीस", "This offer is too low for this space. Enter a higher rent.": "यह प्रस्ताव इस जगह के लिए बहुत कम है। ज़्यादा किराया लिखें।", "Your offer is above the listed rent. Choose the standard booking instead.": "आपका प्रस्ताव तय किराए से ज़्यादा है। सामान्य बुकिंग चुनें।", "Half month at your offer + platform fee + processing fee": "आपके प्रस्ताव पर आधा महीना + platform fee + processing फ़ीस",
     "Within 5 days of acceptance": "मंज़ूरी के 5 दिन के अंदर", "Half month": "आधा महीना", "Balance 2½ months": "बाकी 2½ महीने", "Every month from month 2": "दूसरे महीने से हर महीने", "Monthly from month 2": "दूसरे महीने से मासिक", "Area on offer": "उपलब्ध जगह",
     /* payment plans, new categories, Infinch cabin (18 Dec 2026) */

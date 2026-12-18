@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <style>
-.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
 .tabs button{background:#fff;border:1px solid var(--line)} .tabs button[aria-selected=true]{background:var(--asphalt);color:#fff}
 .q{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .item{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
@@ -17,6 +17,18 @@
 .item .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .item .acts button{padding:7px 10px;font-size:.9rem}
 .group{margin:18px 0 8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.dl{display:grid;gap:12px}
+.deal{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px}
+.deal h3{margin:0 0 4px;font-size:1.05rem}
+.deal .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:4px 14px;margin:8px 0;font-size:.92rem}
+.deal .kv b{display:block;font-size:.78rem;color:#667;font-weight:600}
+.deal .st{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.8rem;font-weight:700;background:#eef;margin-left:6px}
+.deal .st.ok{background:#d9f5e3}.deal .st.bad{background:#fde0e0}.deal .st.due{background:#fff1cf}
+.deal .ev{margin:6px 0;padding-left:18px;font-size:.9rem;color:#445}
+.deal .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.deal .acts button{padding:8px 12px;font-size:.9rem;min-height:40px}
+.deal .acts input{width:130px;padding:8px}
+.hadd{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.hadd input,.hadd select{padding:8px;width:auto}
 td input{width:90px;padding:6px} td select{width:110px;padding:6px}
 </style>
 </head>
@@ -35,12 +47,23 @@ td input{width:90px;padding:6px} td select{width:110px;padding:6px}
     <div class="tabs" role="tablist">
       <button role="tab" aria-selected="true" data-t="queue">Approval queue <span id="qn" class="pill"></span></button>
       <button role="tab" aria-selected="false" data-t="pumps">All pumps</button>
+      <button role="tab" aria-selected="false" data-t="deals">Bookings &amp; quotes <span id="dn" class="pill"></span></button>
+      <button role="tab" aria-selected="false" data-t="hols">Holidays</button>
     </div>
     <div id="queue"></div>
     <div id="pumps" hidden>
       <p class="muted">Internal view – discount, IOCL share और dealer share सिर्फ़ यहीं दिखते हैं, website पर नहीं।</p>
       <input id="pq" placeholder="Search pump" style="max-width:320px;margin-bottom:10px">
       <div class="scroll"><table id="ptable"></table></div>
+    </div>
+    <div id="deals" hidden>
+      <p class="muted">सिर्फ़ आपके लिए। यहाँ के button, grace और तीसरा quote किसी customer या IOC को नहीं दिखते। जवाब का समय: भेजने के दिन के बाद 2 working days. Accept के बाद पैसा: सीधे 5 दिन।</p>
+      <div id="dlist" class="dl"></div>
+    </div>
+    <div id="hols" hidden>
+      <p class="muted">Working days गिनने के लिए gazetted छुट्टियाँ (केंद्र और राज्य की सरकारी list से)। शनिवार-रविवार अपने-आप छुट्टी हैं।</p>
+      <div class="hadd"><input id="hday" type="date"><input id="hname" placeholder="छुट्टी का नाम" maxlength="80"><select id="hscope"><option value="IN">केंद्र (पूरे भारत)</option><option value="Haryana">Haryana</option></select><button class="primary" id="hsave">जोड़ें</button></div>
+      <div class="scroll"><table id="htable"></table></div>
     </div>
   </section>
 </main>
@@ -57,7 +80,7 @@ async function boot(){
   const {data:{session}} = await sb.auth.getSession();
   if(!session){$("login").hidden=false;$("app").hidden=true;$("logout").hidden=true;return}
   $("login").hidden=true;$("app").hidden=false;$("logout").hidden=false;$("who").textContent=session.user.email;
-  loadQueue(); loadPumps();
+  loadQueue(); loadPumps(); loadDeals();
 }
 $("sendlink").onclick=async()=>{
   const {error}=await sb.auth.signInWithOtp({email:$("email").value.trim(),options:{emailRedirectTo:location.href.split("#")[0]}});
@@ -67,7 +90,7 @@ $("logout").onclick=async()=>{await sb.auth.signOut();boot()};
 sb.auth.onAuthStateChange(()=>boot());
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{
   document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-selected",x===b));
-  $("queue").hidden=b.dataset.t!=="queue";$("pumps").hidden=b.dataset.t!=="pumps";
+  ["queue","pumps","deals","hols"].forEach(k=>$(k).hidden=b.dataset.t!==k);
 });
 
 async function loadQueue(){
@@ -147,6 +170,77 @@ $("ptable").addEventListener("change",async e=>{
   toast(error?("नहीं हुआ: "+error.message):"Listing: "+s.value);
 });
 boot();
+
+// ---------- Bookings & quotes (owner only) ----------
+let HOL=new Set(), DEALS=[];
+const dkey=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const isWork=d=>d.getDay()!==0&&d.getDay()!==6&&!HOL.has(dkey(d));
+function addWork(from,n){const d=new Date(from);d.setHours(23,59,59,0);let c=0;while(c<n){d.setDate(d.getDate()+1);if(isWork(d))c++}return d}
+function addDays(from,n){const d=new Date(from);d.setHours(23,59,59,0);d.setDate(d.getDate()+n);return d}
+const fdt=d=>new Date(d).toLocaleString("hi-IN",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
+const fd=d=>new Date(d).toLocaleDateString("hi-IN",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
+const EV={sent:"IOC को भेजा",ioc_counter:"IOC का counter-offer",cust_offer:"Customer का नया offer",cust_accept:"Customer ने counter माना",accepted:"IOC ने accept किया",declined:"Decline",paid:"पैसा आ गया"};
+function state(e){
+  const d=e.deal||{}, ev=d.events||[], last=ev[ev.length-1], g=d.grace?1:0, now=new Date();
+  if(!last) return {t:"नया, IOC को भेजना बाकी",c:""};
+  if(last.type==="declined") return {t:"Decline हो गया",c:"bad"};
+  if(last.type==="paid") return {t:"पूरा: पैसा आ गया",c:"ok"};
+  if(last.type==="accepted"||last.type==="cust_accept"){const by=addDays(last.at,5);return now>by?{t:"पैसा समय पर नहीं आया ("+fd(by)+" तक था)",c:"bad"}:{t:"Accept. पैसा "+fd(by)+" तक",c:"ok"}}
+  const who=last.type==="ioc_counter"?"Customer":"IOC", by=addWork(last.at,2+g);
+  return now>by?{t:who+" का जवाब समय पर नहीं आया ("+fd(by)+" तक था): offer null and void",c:"bad"}:{t:who+" का जवाब "+fd(by)+" तक"+(g?" (1 दिन grace के साथ)":""),c:"due"};
+}
+async function loadDeals(){
+  const h=await sb.from("holidays").select("*").order("day");
+  if(!h.error){HOL=new Set(h.data.map(x=>x.day));renderHols(h.data)}
+  const {data,error}=await sb.from("enquiries").select("id,created_at,kind,name,phone,email,company,ro_code,city,business_type,size_needed,start_date,message,details,deal").in("kind",["booking","promotion"]).order("created_at",{ascending:false}).limit(200);
+  if(error){$("dlist").innerHTML=`<p>List नहीं खुली: ${esc(error.message)}. क्या आपका email admins table में है?</p>`;return}
+  DEALS=data;$("dn").textContent=data.length||"";renderDeals();
+}
+function renderDeals(){
+  if(!DEALS.length){$("dlist").innerHTML="<p class='muted'>अभी कोई booking या quote नहीं है।</p>";return}
+  $("dlist").innerHTML=DEALS.map(e=>{
+    const x=e.details||{}, d=e.deal||{}, ev=d.events||[], st=state(e), last=ev[ev.length-1], lt=last&&last.type;
+    const plan=e.kind==="promotion"?"Forecourt promotion":x.pattern==="one"?"₹1 में बुक":x.pattern==="quote"?"खुद rent quote":"Standard";
+    const offers=ev.filter(v=>v.type==="cust_offer").length+(x.pattern==="quote"?1:0), canOffer=offers<2||(d.third&&offers<3);
+    const open=lt&&!["declined","paid","accepted","cust_accept"].includes(lt);
+    let acts="";
+    if(!last) acts+=`<button class="primary" data-a="sent">IOC को भेज दिया</button>`;
+    if(lt==="sent"||lt==="cust_offer") acts+=`<button class="primary" data-a="accepted">IOC ने accept किया</button><button data-a="declined">IOC ने decline किया</button>`+(x.pattern==="quote"?`<input type="number" min="1" placeholder="Counter ₹" data-amt><button data-a="ioc_counter">IOC का counter-offer</button>`:"");
+    if(lt==="ioc_counter") acts+=`<button class="primary" data-a="cust_accept">Customer ने माना</button><button data-a="declined">Customer ने मना किया</button>`+(canOffer?`<input type="number" min="1" placeholder="नया offer ₹" data-amt><button data-a="cust_offer">Customer का नया offer</button>`:`<button data-a="third">तीसरा quote खोलें</button>`);
+    if(lt==="accepted"||lt==="cust_accept") acts+=`<button class="primary" data-a="paid">पैसा आ गया</button><button data-a="declined">Cancel (पैसा नहीं आया)</button>`;
+    if(open&&!d.grace) acts+=`<button data-a="grace">+1 दिन grace दें</button>`;
+    if(ev.length) acts+=`<button data-a="undo">आखिरी step हटाएँ</button>`;
+    return `<article class="deal" data-id="${e.id}"><h3>${esc(x.ref||("#"+e.id))} · ${esc(e.name||"")} <span class="st ${st.c}">${esc(st.t)}</span></h3>
+      <div class="kv"><div><b>Plan</b>${esc(plan)}</div><div><b>Outlet</b>${esc(x.outlet||"")} (${esc(e.ro_code||"")})</div><div><b>Mobile</b>${esc(e.phone||"")}</div><div><b>Email</b>${esc(e.email||"—")}</div>
+      <div><b>काम</b>${esc(e.business_type||"")}</div><div><b>तय किराया</b>${inr(x.listed_rent||x.monthly_fee)||"—"}</div>${x.quoted_rent?`<div><b>Quote किया</b>${inr(x.quoted_rent)}</div>`:""}
+      <div><b>अभी का भुगतान</b>${inr(x.pay_now)||"—"}</div>${x.after_accept?`<div><b>Accept के बाद</b>${inr(x.after_accept)}</div>`:""}<div><b>आया</b>${esc(fdt(e.created_at))}</div></div>
+      ${ev.length?`<ol class="ev">${ev.map(v=>`<li>${esc(EV[v.type]||v.type)}${v.amount?" "+inr(v.amount):""} · ${esc(fdt(v.at))}</li>`).join("")}</ol>`:""}
+      <div class="acts">${acts}</div></article>`;
+  }).join("");
+}
+$("dlist").addEventListener("click",async ev=>{
+  const b=ev.target.closest("button[data-a]");if(!b)return;
+  const card=b.closest(".deal"), e=DEALS.find(x=>x.id==card.dataset.id), a=b.dataset.a;
+  const d=JSON.parse(JSON.stringify(e.deal||{}));d.events=d.events||[];
+  if(a==="grace")d.grace=true; else if(a==="third")d.third=true; else if(a==="undo"){d.events.pop();d.grace=false}
+  else{const o={type:a,at:new Date().toISOString()};
+    if(a==="ioc_counter"||a==="cust_offer"){const amt=parseInt(card.querySelector("[data-amt]").value,10);if(!(amt>0)){toast("रकम लिखें");return}o.amount=amt}
+    d.events.push(o);d.grace=false}
+  b.disabled=true;
+  const {error}=await sb.from("enquiries").update({deal:d}).eq("id",e.id);
+  if(error){toast("Save नहीं हुआ: "+error.message);b.disabled=false;return}
+  e.deal=d;renderDeals();toast("Save हो गया");
+});
+function renderHols(rows){
+  $("htable").innerHTML="<tr><th>तारीख़</th><th>छुट्टी</th><th>कहाँ</th><th></th></tr>"+(rows.length?rows.map(r=>`<tr><td>${esc(fd(r.day+"T00:00:00"))}</td><td>${esc(r.name)}</td><td>${esc(r.scope==="IN"?"केंद्र":r.scope)}</td><td><button data-hd="${esc(r.day)}" data-hs="${esc(r.scope)}">हटाएँ</button></td></tr>`).join(""):"<tr><td colspan='4'>अभी कोई छुट्टी नहीं जोड़ी गई।</td></tr>");
+}
+$("hsave").onclick=async()=>{
+  const day=$("hday").value,name=$("hname").value.trim();if(!day||!name){toast("तारीख़ और नाम दोनों लिखें");return}
+  const {error}=await sb.from("holidays").upsert({day,name,scope:$("hscope").value});
+  if(error){toast("Save नहीं हुआ: "+error.message);return}$("hname").value="";loadDeals();
+};
+$("htable").addEventListener("click",async ev=>{const b=ev.target.closest("button[data-hd]");if(!b)return;
+  const {error}=await sb.from("holidays").delete().eq("day",b.dataset.hd).eq("scope",b.dataset.hs);if(error){toast(error.message);return}loadDeals()});
 </script>
 </body>
 </html>
