@@ -4,7 +4,7 @@ Run: python3 _build/build.py   (writes the .html files into the site root)"""
 import os, html, json, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V = "20261218h"  # bump to refresh browser caches
+V = "20261218i"  # bump to refresh browser caches
 PHONE, PHONE_TXT, EMAIL = "+919910325203", "+91 99103 25203", "hello@infinch.com"
 WA = "https://wa.me/919910325203?text="
 
@@ -88,7 +88,7 @@ def head(title, desc, extra=""):
 <meta property="og:site_name" content="Infinch">
 <meta property="og:title" content="{html.escape(title)}">
 <meta property="og:description" content="{html.escape(desc)}">
-<meta property="og:image" content="https://infinch.com/hero-1.jpg">
+<meta property="og:image" content="https://infinch.com/big-5.jpg">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="icon" type="image/png" sizes="512x512" href="/favicon-512.png">
@@ -212,14 +212,14 @@ def home():
     for c in CATS:
         chips = "".join(f'<a href="/format.html?f={u[0]}">{html.escape(u[1])}</a>' for u in c["uses"][:4])
         more = c["count"] - 4
-        cats += f"""<article class="cat reveal"><a class="cat-head" href="/category.html?c={c['key']}"><span class="cat-ic">{ICON[c['icon']]}</span>
+        cats += f"""<article class="cat reveal"><a class="cat-ph" href="/category.html?c={c['key']}" tabindex="-1" aria-hidden="true"><img src="/assets/img/t-{c['key']}.jpg?v=1" alt="" loading="lazy" width="720" height="405"></a><a class="cat-head" href="/category.html?c={c['key']}"><span class="cat-ic">{ICON[c['icon']]}</span>
       <span class="cat-n">{c['count']} types</span><h3>{c['name']}</h3><p>{html.escape(c['blurb'])}</p></a>
       <div class="cat-chips">{chips}{f'<a class="more" href="/category.html?c={c["key"]}">+{more} more and others</a>' if more > 0 else f'<a class="more" href="/category.html?c={c["key"]}">Others</a>'}</div></article>"""
     slides = [
-        ("/big-1.jpg?v=1218", "Large highway fuel station complex from the air, with a food court, shops, EV charging and truck parking"),
-        ("/hero-2.jpg?v=1218", "City fuel station at dusk with a row of lit shops beside the forecourt"),
-        ("/big-2.jpg?v=1218", "Large city fuel station at sunset with a glass retail building behind"),
-        ("/big-4.jpg?v=1218", "Fuel station plaza at night with a showroom, restaurant, gym and shops"),
+        ("/big-5.jpg?v=1", "Fuel station plot on a national highway at sunset with a warehouse, truck parking and a food court on its land"),
+        ("/big-6.jpg?v=1", "City fuel station at dusk with a row of lit shops and a cafe at the front of the plot"),
+        ("/big-7.jpg?v=1", "Warehouse, dark store, parcel lockers and delivery vans beside a fuel station"),
+        ("/big-8.jpg?v=1", "Food court of six stalls with seating beside a fuel station in the evening"),
     ]
     ROT = ["dark store", "warehouse", "EV hub", "café", "clinic", "office", "swap station"]
     rot = '<span class="rot" aria-label="business">' + "".join(f'<b{" class=on" if i == 0 else ""}>{w}</b>' for i, w in enumerate(ROT)) + '</span>'
@@ -568,7 +568,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 # ---------------------------------------------------------------- FORMAT
 def fmt_page():
     body = f"""{header('cats')}
-<section class="page-hero"><img class="bgimg" id="fBg" src="/hero-1.jpg?v=1218" alt=""><div class="wrap">
+<section class="page-hero"><img class="bgimg" id="fBg" src="/big-5.jpg?v=1" alt=""><div class="wrap">
   <p class="crumb"><a href="/">Home</a><span>/</span><a id="catLink" href="/#categories">Category</a><span>/</span><span id="crumbName">Business type</span></p>
   <span class="kicker" id="fKicker">Business type</span>
   <h1 id="fName">Business space at a fuel station</h1>
@@ -607,7 +607,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   $('catLink').textContent = c.name; $('catLink').href = '/category.html?c=' + c.key; $('fKicker').textContent = c.name;
   $('crumbName').textContent = f.name; $('fName').textContent = f.other ? 'Your business at a fuel station' : f.name + ' at a fuel station'; $('fSummary').textContent = f.short + ' ' + c.blurb;
   $('fSize').textContent = f.size; $('fCat').textContent = c.name; $('formTitle').textContent = f.other ? 'Tell us about your business' : 'Enquire about a ' + f.name.toLowerCase();
-  if (c.img) $('fBg').src = c.img;
+  const FI = {'milk-collection': 'v-milk', 'procurement': 'v-milk', 'farm-equipment': 'v-farm', 'tractor-spares': 'v-farm', 'solar-shop': 'v-farm'};
+  if (FI[key]) $('fBg').src = '/assets/img/' + FI[key] + '.jpg?v=1'; else if (c.img) $('fBg').src = c.img;
   $('fFlame').hidden = !f.flame;
   const sel = document.querySelector('select[name="format"]'); if (sel) sel.value = f.other ? 'Others – ' + c.name : f.name;
   $('fGives').innerHTML = c.gives.map(t => '<li>' + IF.esc(t) + '</li>').join('');
@@ -631,7 +632,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 # ---------------------------------------------------------------- CATEGORY
 def category():
     body = f"""{header('cats')}
-<section class="page-hero"><img class="bgimg" id="cBg" src="/hero-1.jpg?v=1218" alt=""><div class="wrap">
+<section class="page-hero"><img class="bgimg" id="cBg" src="/big-5.jpg?v=1" alt=""><div class="wrap">
   <p class="crumb"><a href="/">Home</a><span>/</span><a href="/#categories">Business types</a><span>/</span><span id="crumbName">Category</span></p>
   <span class="cat-ic big" id="cIcon"></span>
   <h1 id="cName">Business category</h1>
@@ -730,7 +731,7 @@ def dealers():
 # ---------------------------------------------------------------- ABOUT
 def about():
     body = f"""{header('about')}
-<section class="page-hero"><img class="bgimg" src="/hero-1.jpg?v=1218" alt=""><div class="wrap">
+<section class="page-hero"><img class="bgimg" src="/big-5.jpg?v=1" alt=""><div class="wrap">
   <p class="crumb"><a href="/">Home</a><span>/</span><span>About</span></p>
   <h1>Built by people who run fuel networks</h1>
   <p class="lede">India has more than 1.3 lakh fuel outlets on its highways and town roads. Most have open land that earns nothing. Infinch turns that land into ready business locations.</p>

@@ -829,3 +829,11 @@ h3{font-size:1.3rem;font-weight:600;line-height:1.15;letter-spacing:-.02em;font-
 .page-hero::before{background:linear-gradient(90deg,rgba(6,10,26,.96) 0%,rgba(6,10,26,.86) 34%,rgba(6,10,26,.28) 72%,rgba(6,10,26,.12) 100%),linear-gradient(0deg,rgba(6,10,26,.9),transparent 42%)}
 @media(max-width:760px){.page-hero::before{background:linear-gradient(180deg,rgba(6,10,26,.72),rgba(6,10,26,.9))}}
 .legal-hero::before{background:none}
+
+/* Category cards carry a photo of that category */
+.cat{overflow:hidden}
+.cat-ph{display:block;position:relative}
+.cat-ph img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.cat-ph::after{content:"";position:absolute;inset:auto 0 0 0;height:45%;background:linear-gradient(0deg,#0F1930,transparent)}
+.cats .cat .cat-head{padding-top:18px}
+.cats .cat .cat-n{top:22px}
