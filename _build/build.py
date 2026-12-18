@@ -4,7 +4,7 @@ Run: python3 _build/build.py   (writes the .html files into the site root)"""
 import os, html, json, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V = "20261218j"  # bump to refresh browser caches
+V = "20261218k"  # bump to refresh browser caches
 PHONE, PHONE_TXT, EMAIL = "+919910325203", "+91 99103 25203", "hello@infinch.com"
 WA = "https://wa.me/919910325203?text="
 
@@ -671,7 +671,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('crumbName').textContent = c.name; $('cName').textContent = c.name; $('cBlurb').textContent = c.blurb; $('cIcon').innerHTML = IF.ICON[c.icon];
   if (c.img) $('cBg').src = c.img;
   const MORE = {village: ['/assets/img/v-milk.jpg?v=1', '/assets/img/v-farm.jpg?v=1']};
-  const shots = (c.img ? [c.img] : []).concat(MORE[key] || []);
+  const shots = (c.img ? [c.img] : []).concat(MORE[key] || ['/assets/img/d-' + key + '.jpg?v=1']);
   $('cShow').className = 'cat-show n' + shots.length;
   $('cShow').innerHTML = shots.map((u, i) => '<figure><img src="' + u + '" alt="' + IF.esc(c.name) + ' businesses on fuel station premises" ' + (i ? 'loading="lazy"' : 'fetchpriority="high"') + ' width="1600" height="900"></figure>').join('');
   $('cCount').textContent = c.count + ' business types and others';
