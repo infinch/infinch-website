@@ -861,24 +861,9 @@ h3{font-size:1.3rem;font-weight:600;line-height:1.15;letter-spacing:-.02em;font-
 .gal img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
 @media(max-width:640px){.gal{grid-template-columns:1fr}.cat-show.n4{grid-template-columns:1fr}}
 
-/* Hero: highlighted words in one solid colour so they read on any photo */
-.caption h1 em.hl .w>i,.rot b{background-image:none;-webkit-background-clip:border-box;background-clip:border-box;color:#FFC062;-webkit-text-fill-color:#FFC062;filter:none;text-shadow:0 2px 18px rgba(4,9,22,.55)}
-.caption h1{text-shadow:0 2px 22px rgba(4,9,22,.6)}
-/* Wide screens: words on a dark side, the photo clear on the other side */
-@media(min-width:1101px){
-  .hero{background:#060A1A}
-  .hero .slide{left:40%}
-  .hero .slide::before{background:linear-gradient(90deg,#060A1A 0%,rgba(6,10,26,.72) 9%,rgba(6,10,26,0) 26%),linear-gradient(0deg,rgba(6,10,26,.78) 0%,rgba(6,10,26,0) 26%),linear-gradient(180deg,rgba(6,10,26,.5),rgba(6,10,26,0) 16%)}
-  .hero::after{background:none}
-  .slide img{filter:saturate(1.12) contrast(1.05)}
-  .hero-copy .caption{max-width:min(36rem,37vw)}
-  .caption h1{font-size:clamp(2.3rem,3.75vw,4.3rem);line-height:1.05}
-  .caption .lede{font-size:1.08rem}
-}
+/* Hero: full photo behind the words, as before; highlighted words in white so they read on any photo */
+.caption h1 em.hl .w>i,.rot b{background-image:none;-webkit-background-clip:border-box;background-clip:border-box;color:#fff;-webkit-text-fill-color:#fff;filter:none;text-shadow:0 2px 18px rgba(4,9,22,.6)}
+.caption h1{text-shadow:0 2px 22px rgba(4,9,22,.55)}
 .bars .wrap{gap:5px}
 .promo-shot{margin:22px 0 4px;border-radius:var(--r);overflow:hidden;border:1px solid var(--line)}
 .promo-shot img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
-.hero .slide{overflow:hidden}
-@media(min-width:1101px){.hero .slide{left:42%}.hero-copy .caption{max-width:min(36rem,35vw)}}
-@media(max-width:1100px){.hero::after{background:linear-gradient(180deg,rgba(6,10,26,.7) 0%,rgba(6,10,26,.48) 50%,rgba(6,10,26,.92) 100%)}}
-@media(max-width:1100px){.caption .lede{text-shadow:0 1px 10px rgba(4,9,22,.9)}}
