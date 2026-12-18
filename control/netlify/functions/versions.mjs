@@ -2,8 +2,6 @@
 // Every call needs a signed-in Infinch admin (Supabase session checked with is_admin()).
 import notes from "../../notes.json";
 
-const SB_URL = "https://ylmfvqajtfhuxfchcsio.supabase.co";
-const SB_KEY = "sb_publishable_Owby6_ooMPpiWgjec2dIGg_Nx5Srsrt";
 const SITES = {
   infinch:    { id: "8a5b4e2e-c2f5-4ff9-964b-825ebda66f84", label: "Infinch",       url: "https://infinch.com" },
   flyhighsky: { id: "4ca7ee89-b530-4eaa-9647-b884130fd629", label: "Fly High Sky",  url: "https://flyhighsky.netlify.app" },
@@ -12,12 +10,10 @@ const SITES = {
 const API = "https://api.netlify.com/api/v1";
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 
-async function isAdmin(req) {
-  const auth = req.headers.get("authorization") || "";
-  if (!/^Bearer [A-Za-z0-9._-]{20,4096}$/.test(auth)) return false;
-  const r = await fetch(SB_URL + "/rest/v1/rpc/is_admin", { method: "POST", headers: { apikey: SB_KEY, authorization: auth, "content-type": "application/json" }, body: "{}" });
-  return r.ok && (await r.json()) === true;
-}
+// The whole site is behind Netlify team login (only people signed in to the INFINCH Netlify team can open it).
+// POST must also come from this page itself.
+const sameOrigin = req => (req.headers.get("sec-fetch-site") || "") === "same-origin";
+
 async function nf(path, init = {}) {
   const r = await fetch(API + path, { ...init, headers: { authorization: "Bearer " + process.env.NETLIFY_TOKEN, "content-type": "application/json", ...(init.headers || {}) } });
   if (!r.ok) throw new Error("Netlify " + r.status);
@@ -40,7 +36,7 @@ async function versions(key) {
 
 export default async (req) => {
   if (!process.env.NETLIFY_TOKEN) return json({ error: "setup" }, 503);
-  if (!(await isAdmin(req))) return json({ error: "login" }, 401);
+  if (req.method === "POST" && !sameOrigin(req)) return json({ error: "origin" }, 403);
   try {
     if (req.method === "GET") {
       const out = await Promise.all(Object.keys(SITES).map(versions));

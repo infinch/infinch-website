@@ -190,7 +190,7 @@ The same rules apply to infinch.com, chasing195.com and flyhighsky.com so the th
 ## 11. Versions portal (all three sites)
 
 - Address: https://infinch-versions.netlify.app (Netlify project `infinch-versions`, built from the `control/` folder of this repo; base directory `control`).
-- Login: Infinch admin email and password (Supabase); the function checks `is_admin()` on every call.
+- Lock: the site uses Netlify team login (only people signed in to the INFINCH Netlify team can open it); POST must be same-origin. No Supabase login.
 - Needs the environment variable `NETLIFY_TOKEN` (a Netlify personal access token) on the `infinch-versions` project, marked secret, scope Functions. Without it the page shows "एक बार की सेटिंग बाकी है".
 - Lists the last 100 production versions of Infinch, Fly High Sky and Chasing 195, numbered oldest = 1. Hindi descriptions come from `control/notes.json` (key `site:shortsha`); add a line there with every change.
 - "इस version पर ले जाएँ" restores that deploy. An older version is locked so new pushes do not go live on their own; restoring the newest version unlocks auto-publishing again.
