@@ -923,3 +923,5 @@ h3{font-size:1.3rem;font-weight:600;line-height:1.15;letter-spacing:-.02em;font-
 @media(min-width:901px){.caption h1{font-size:clamp(2.2rem,calc(4.3vw / var(--z,1)),4.4rem)}}
 @media(max-width:400px){.caption .actions .btn{padding:0 11px;font-size:.8rem;gap:6px}.caption .actions .btn svg{display:none}}
 @media(max-width:900px) and (orientation:landscape){.hero{min-height:560px}.hero .stage{height:100%}.caption h1{font-size:2rem}.caption .lede{display:none}.hero::after{background:linear-gradient(180deg,rgba(6,10,26,.5) 0%,rgba(6,10,26,0) 14%),linear-gradient(0deg,#060A1A 0%,rgba(6,10,26,.92) 40%,rgba(6,10,26,0) 70%)}}
+/* the hero always fills the screen exactly, top to bottom */
+@media(min-width:901px){.hero{height:max(560px,calc(100svh / var(--z,1)))}}
