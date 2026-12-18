@@ -925,3 +925,12 @@ h3{font-size:1.3rem;font-weight:600;line-height:1.15;letter-spacing:-.02em;font-
 @media(max-width:900px) and (orientation:landscape){.hero{min-height:560px}.hero .stage{height:100%}.caption h1{font-size:2rem}.caption .lede{display:none}.hero::after{background:linear-gradient(180deg,rgba(6,10,26,.5) 0%,rgba(6,10,26,0) 14%),linear-gradient(0deg,#060A1A 0%,rgba(6,10,26,.92) 40%,rgba(6,10,26,0) 70%)}}
 /* the hero always fills the screen exactly, top to bottom */
 @media(min-width:901px){.hero{height:max(560px,calc(100svh / var(--z,1)))}}
+
+/* No movement or glow on the photo. A small glow only on the thing you can click, while the pointer is on it. */
+.stage-in{transform:none;transition:none;will-change:auto}
+.hero::before{content:none}
+@media(hover:hover) and (pointer:fine){
+  .hero .btn:hover,.hero-ctl button:hover,.site-head .btn:hover{box-shadow:0 0 0 1px rgba(255,184,77,.55),0 0 16px 3px rgba(255,150,50,.38)}
+  .finder label:hover,.finder label:focus-within{box-shadow:0 0 0 1px rgba(255,184,77,.45),0 0 14px 2px rgba(255,150,50,.25);border-radius:12px}
+  .hero .btn:hover{transform:translateY(-1px)}
+}

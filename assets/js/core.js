@@ -158,13 +158,6 @@
       on.classList.add("on"); r.style.width = on.offsetWidth + "px"; };
     requestAnimationFrame(() => word(0)); addEventListener("resize", () => word(i));
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => word(i));
-    // the photo and a soft glow follow the pointer a little (mouse only, never when motion is reduced)
-    if (!reduce && matchMedia("(hover:hover) and (pointer:fine)").matches) { let raf = 0;
-      root.addEventListener("pointermove", e => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; const b = root.getBoundingClientRect();
-        const x = (e.clientX - b.left) / b.width, y = (e.clientY - b.top) / b.height;
-        root.style.setProperty("--mx", (x * 2 - 1).toFixed(3)); root.style.setProperty("--my", (y * 2 - 1).toFixed(3));
-        root.style.setProperty("--px", (x * 100).toFixed(1) + "%"); root.style.setProperty("--py", (y * 100).toFixed(1) + "%"); }); });
-      root.addEventListener("pointerleave", () => { root.style.setProperty("--mx", 0); root.style.setProperty("--my", 0); }); }
     load(1);
     root.querySelector("[data-next]")?.addEventListener("click", () => go(i + 1));
     root.querySelector("[data-prev]")?.addEventListener("click", () => go(i - 1));
