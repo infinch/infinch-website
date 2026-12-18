@@ -1,6 +1,9 @@
 // Versions portal API. The Netlify token lives only in the NETLIFY_TOKEN environment variable.
 // Every call needs a signed-in Infinch admin (Supabase session checked with is_admin()).
 import notes from "../../notes.json";
+import titles from "../../titles.json";
+const TK = Object.keys(titles).sort((a, b) => b.length - a.length);
+const byTitle = t => { const k = TK.find(k => t.startsWith(k)); return k ? titles[k] : (t ? "" : "शुरुआती version"); };
 
 const SITES = {
   infinch:    { id: "8a5b4e2e-c2f5-4ff9-964b-825ebda66f84", label: "Infinch",       url: "https://infinch.com" },
@@ -29,7 +32,7 @@ async function versions(key) {
     latest: ready.length ? ready[ready.length - 1].id : null,
     list: ready.map((d, i) => {
       const sha = (d.commit_ref || "").slice(0, 7);
-      return { n: i + 1, id: d.id, at: d.created_at, sha, title: (d.title || "").split("\n")[0].slice(0, 200), note: notes[key + ":" + sha] || notes[sha] || "", preview: "https://" + d.id + "--" + site.name + ".netlify.app" };
+      return { n: i + 1, id: d.id, at: d.created_at, sha, title: (d.title || "").split("\n")[0].slice(0, 200), note: notes[key + ":" + sha] || notes[sha] || byTitle((d.title || "").split("\n")[0]), preview: "https://" + d.id + "--" + site.name + ".netlify.app" };
     }).reverse(),
   };
 }
