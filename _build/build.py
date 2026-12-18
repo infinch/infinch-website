@@ -4,7 +4,7 @@ Run: python3 _build/build.py   (writes the .html files into the site root)"""
 import os, html, json, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V = "20261218q"  # bump to refresh browser caches
+V = "20261218r"  # bump to refresh browser caches
 PHONE, PHONE_TXT, EMAIL = "+919910325203", "+91 99103 25203", "hello@infinch.com"
 WA = "https://wa.me/919910325203?text="
 
@@ -228,32 +228,23 @@ def home():
         ("/assets/img/s-6.jpg?v=1", "Family at a cafe counter beside a fuel station"),
         ("/assets/img/s-7.jpg?v=1", "Scooter showroom and a new car delivery beside a fuel station"),
         ("/assets/img/s-8.jpg?v=1", "Electric cars at fast chargers under a solar canopy beside a fuel station"),
-        ("/assets/img/s-9.jpg?v=1", "Fuel station plaza at night with a showroom, restaurant, gym and shops"),
         ("/assets/img/s-10.jpg?v=1", "Gym and salon with glass fronts beside a fuel station"),
         ("/assets/img/s-11.jpg?v=1", "Convenience store lit in the evening beside a fuel station"),
         ("/assets/img/s-12.jpg?v=1", "Tractors and farm equipment on display beside a rural fuel station"),
     ]
-    ROT = ["dark store", "warehouse", "EV hub", "café", "clinic", "office", "swap station"]
-    rot = '<span class="rot" aria-label="business">' + "".join(f'<b{" class=on" if i == 0 else ""}>{w}</b>' for i, w in enumerate(ROT)) + '</span>'
+    ROT = ["logistics hub", "swap station", "shopping street", "dark store", "food court", "car wash", "warehouse", "mobile store", "highway plaza", "café", "showroom", "EV hub", "gym", "convenience store", "farm hub"]
+    assert len(ROT) == len(slides)
+    rot = '<span class="rot" aria-live="polite">' + "".join(f'<b{" class=on" if i == 0 else ""}>{w}</b>' for i, w in enumerate(ROT)) + '</span>'
     def words(t, o=0):
         return " ".join(f'<span class="w"><i style="--i:{k + o}">{w}</i></span>' for k, w in enumerate(t.split()))
     caps = [
-        ("Business space at fuel stations", words("Every fuel station is a") + f' <span class="w"><i style="--i:5">{rot}</i></span> ' + words("waiting to open.", 6),
-         "Ready, road-facing land at fuel stations for warehousing, retail, food, offices, EV charging and more. Space rent fixed by oil-company policy.", ('/spaces.html', 'Find space near you'), ('/plans.html', 'See plans')),
-        ("Logistics and quick commerce", words("Prime land. On the main road.") + ' <em class="hl">' + words("Ready today.", 6) + '</em>',
-         "Like the finch that adapts to every island, one idle plot adapts to any business. The outlet is already where your customers drive past.", ('/#categories', 'See business types'), ('/contact.html', 'Talk to the team')),
-        ("Power, water and parking on site", words("Lit, staffed and") + ' <em class="hl">' + words("open all night.", 3) + '</em>',
-         "Power, water, toilets and parking are already on site, so your setup takes days, not months.", ('/spaces.html', 'Browse live outlets'), ('/structures.html', 'Ready structures')),
-        ("EV and battery swap", words("A battery-swap stop at") + ' <em class="hl">' + words("every fuel stop.", 4) + '</em>',
-         "Delivery riders already stop at fuel stations. Place swap cabinets where they are, one operator or many side by side.", ('/format.html?f=battery-swap', 'Battery swap slots'), ('/contact.html', 'Partner with us')),
+        ("Business space at fuel stations", words("Your next") + f' <span class="w"><i style="--i:2">{rot}</i></span> ' + words("fits at a fuel station.", 3),
+         "Ready, road-facing land at fuel stations for warehousing, retail, food, offices, EV charging and more. Space rent fixed by oil-company policy.", ('/spaces.html', 'Find space near you'), ('/#categories', 'See business types')),
     ]
-    ROT_HI = ["डार्क स्टोर", "गोदाम", "EV हब", "कैफ़े", "क्लिनिक", "ऑफ़िस", "स्वैप स्टेशन"]
-    rot_hi = '<span class="rot" aria-label="business">' + "".join(f'<b{" class=on" if i == 0 else ""}>{w}</b>' for i, w in enumerate(ROT_HI)) + '</span>'
+    ROT_HI = ["लॉजिस्टिक्स हब", "स्वैप स्टेशन", "दुकानों की कतार", "डार्क स्टोर", "फ़ूड कोर्ट", "कार वॉश", "गोदाम", "मोबाइल स्टोर", "हाईवे प्लाज़ा", "कैफ़े", "शोरूम", "EV हब", "जिम", "किराना स्टोर", "कृषि केंद्र"]
+    rot_hi = '<span class="rot" aria-live="polite">' + "".join(f'<b{" class=on" if i == 0 else ""}>{w}</b>' for i, w in enumerate(ROT_HI)) + '</span>'
     caps_hi = [
-        words("हर फ्यूल स्टेशन पर एक") + f' <span class="w"><i style="--i:5">{rot_hi}</i></span> ' + words("खुलने को तैयार है।", 6),
-        words("बेहतरीन ज़मीन। मेन रोड पर।") + ' <em class="hl">' + words("आज ही तैयार।", 6) + '</em>',
-        words("रोशनी, स्टाफ़ और") + ' <em class="hl">' + words("पूरी रात खुला।", 3) + '</em>',
-        words("हर फ्यूल स्टेशन पर") + ' <em class="hl">' + words("बैटरी स्वैप पॉइंट।", 4) + '</em>',
+        words("फ्यूल स्टेशन पर खोलिए") + f' <span class="w"><i style="--i:4">{rot_hi}</i></span>',
     ]
     import html as _html
     sl = "".join(f'<div class="slide{" on" if i == 0 else ""}"><img {"src" if i == 0 else "data-src"}="{s}" alt="{a}"{" fetchpriority=high" if i == 0 else ""}></div>' for i, (s, a) in enumerate(slides))

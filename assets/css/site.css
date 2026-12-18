@@ -861,9 +861,20 @@ h3{font-size:1.3rem;font-weight:600;line-height:1.15;letter-spacing:-.02em;font-
 .gal img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
 @media(max-width:640px){.gal{grid-template-columns:1fr}.cat-show.n4{grid-template-columns:1fr}}
 
-/* Hero: full photo behind the words, as before; highlighted words in white so they read on any photo */
-.caption h1 em.hl .w>i,.rot b{background-image:none;-webkit-background-clip:border-box;background-clip:border-box;color:#fff;-webkit-text-fill-color:#fff;filter:none;text-shadow:0 2px 18px rgba(4,9,22,.6)}
-.caption h1{text-shadow:0 2px 22px rgba(4,9,22,.55)}
+/* Hero: the photo stays clear; the words sit on a glass panel; the coloured word names the photo */
+.hero::after{background:linear-gradient(180deg,rgba(6,10,26,.62) 0%,rgba(6,10,26,0) 20%),linear-gradient(0deg,rgba(6,10,26,.9) 0%,rgba(6,10,26,0) 30%)}
+.hero .slide::before{background:none}
+.slide img{filter:saturate(1.12) contrast(1.05)}
+.hero-copy{align-items:flex-end}
+.hero-copy .wrap{padding-top:7rem;padding-bottom:11.5rem}
+.hero-copy .caption{max-width:min(39rem,100%);padding:30px 34px 32px;border-radius:26px;background:linear-gradient(140deg,rgba(7,12,30,.84),rgba(9,18,44,.66));border:1px solid rgba(255,255,255,.14);box-shadow:0 30px 80px -30px rgba(0,0,0,.75);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2)}
+.caption h1{font-size:clamp(2rem,3.5vw,3.5rem);line-height:1.08;margin-bottom:14px;text-shadow:none}
+.caption .lede{font-size:1.04rem;margin-bottom:22px;color:#D5DCEC;text-shadow:none}
+.rot b{background-image:none;-webkit-background-clip:border-box;background-clip:border-box;color:#FFB84D;-webkit-text-fill-color:#FFB84D;filter:none}
+.rot::after{background:linear-gradient(90deg,#2F8CFF,#FFB84D);opacity:1;height:.06em}
+.slide{transition:opacity 1.4s ease}
+@media(max-width:900px){.hero-copy .wrap{padding-top:110px;padding-bottom:22px}.hero-copy{min-height:560px}.hero-copy .caption{padding:22px 20px 24px;border-radius:20px}.caption h1{font-size:clamp(1.75rem,7.2vw,2.4rem)}}
 .bars .wrap{gap:5px}
 .promo-shot{margin:22px 0 4px;border-radius:var(--r);overflow:hidden;border:1px solid var(--line)}
 .promo-shot img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+@media(max-width:900px){.hero{background:#060A1A}.hero .slide{bottom:auto;height:480px}.hero::after{background:linear-gradient(180deg,rgba(6,10,26,.5) 0%,rgba(6,10,26,0) 110px),linear-gradient(180deg,rgba(6,10,26,0) 330px,#060A1A 480px)}.hero-copy{min-height:0}.hero-copy .wrap{padding-top:318px}}

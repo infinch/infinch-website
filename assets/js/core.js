@@ -146,20 +146,17 @@
       load(i); load(i + 1);
       const nc = caps[i % caps.length];
       if (nc !== pc) { pc && pc.classList.remove("on"); nc && nc.classList.add("on"); }
-      slides[i].classList.add("on");
+      slides[i].classList.add("on"); word(i);
       bars.forEach((b, k) => { b.classList.remove("on"); b.classList.toggle("done", k < i); void b.offsetWidth; });
       bars[i] && bars[i].classList.add("on");
       if (cur) cur.textContent = String(i + 1).padStart(2, "0");
       clearTimeout(t); if (!reduce) t = setTimeout(() => go(i + 1), ms);
     };
-    // rotating business word inside the first headline
-    root.querySelectorAll(".rot").forEach(r => {
-      const ws = [...r.querySelectorAll("b")]; let k = 0;
-      const fit = () => { r.style.width = ws[k].offsetWidth + "px"; };
-      requestAnimationFrame(fit); addEventListener("resize", fit);
-      if (!reduce) setInterval(() => { ws[k].classList.remove("on"); ws[k].classList.add("out"); const old = ws[k]; setTimeout(() => old.classList.remove("out"), 700);
-        k = (k + 1) % ws.length; ws[k].classList.add("on"); fit(); }, 1900);
-    });
+    // the coloured word in the headline names what the photo on screen shows
+    const word = k => { const r = root.querySelector(".rot"); if (!r) return; const ws = [...r.querySelectorAll("b")]; if (!ws.length) return;
+      const on = ws[k % ws.length]; ws.forEach(w => { if (w !== on && w.classList.contains("on")) { w.classList.remove("on"); w.classList.add("out"); setTimeout(() => w.classList.remove("out"), 700); } });
+      on.classList.add("on"); r.style.width = on.offsetWidth + "px"; };
+    requestAnimationFrame(() => word(0)); addEventListener("resize", () => word(i));
     load(1);
     root.querySelector("[data-next]")?.addEventListener("click", () => go(i + 1));
     root.querySelector("[data-prev]")?.addEventListener("click", () => go(i - 1));
