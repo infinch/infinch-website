@@ -17,8 +17,12 @@
   <section id="app" hidden>
     <nav class="tabs" id="tabs" role="tablist"></nav>
     <div class="status" id="status"></div>
-    <ol class="list" id="list"></ol>
+    <ol class="grid" id="list"></ol>
   </section>
+  <dialog id="dlg" aria-labelledby="dTitle">
+    <button class="x" id="dClose" type="button" aria-label="बंद करें">✕</button>
+    <div id="dBody"></div>
+  </dialog>
 
   <section class="card" id="setup" hidden>
     <h1>एक बार की सेटिंग बाकी है</h1>
@@ -29,4 +33,3 @@
 <script src="/app.js"></script>
 </body>
 </html>
-<!-- token connected 2026-12-18 -->

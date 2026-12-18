@@ -32,7 +32,7 @@ async function versions(key) {
     latest: ready.length ? ready[ready.length - 1].id : null,
     list: ready.map((d, i) => {
       const sha = (d.commit_ref || "").slice(0, 7);
-      return { n: i + 1, id: d.id, at: d.created_at, sha, title: (d.title || "").split("\n")[0].slice(0, 200), note: notes[key + ":" + sha] || notes[sha] || byTitle((d.title || "").split("\n")[0]), preview: "https://" + d.id + "--" + site.name + ".netlify.app" };
+      return { n: i + 1, id: d.id, at: d.created_at, sha, title: (d.title || "").split("\n")[0].slice(0, 200), note: notes[key + ":" + sha] || notes[sha] || byTitle((d.title || "").split("\n")[0]), shot: /^https:\/\/[a-z0-9]+\.cloudfront\.net\//.test(d.screenshot_url || "") ? d.screenshot_url : "", preview: "https://" + d.id + "--" + site.name + ".netlify.app" };
     }).reverse(),
   };
 }
