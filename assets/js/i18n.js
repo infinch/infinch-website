@@ -115,7 +115,7 @@
     "EV and battery swap": "EV और बैटरी स्वैप",
     "Delivery riders already stop at fuel stations. Place swap cabinets where they are, one operator or many side by side.": "डिलीवरी राइडर पहले से फ्यूल स्टेशन पर रुकते हैं। स्वैप कैबिनेट वहीं लगाइए, एक कंपनी का या कई कंपनियों के साथ-साथ।",
     "Battery swap slots": "बैटरी स्वैप स्लॉट", "Partner with us": "हमारे साथ जुड़ें",
-    "District": "ज़िला", "Business type": "बिज़नेस का प्रकार", "Pin code": "पिन कोड", "(optional)": "(ज़रूरी नहीं)", "e.g. 131301": "जैसे 131301", "Search outlets": "आउटलेट खोजें",
+    "District": "ज़िला", "Space size": "जगह का साइज़", "Business type": "बिज़नेस का प्रकार", "Pin code": "पिन कोड", "(optional)": "(ज़रूरी नहीं)", "e.g. 131301": "जैसे 131301", "Search outlets": "आउटलेट खोजें",
     "All districts": "सभी ज़िले", "Any business": "कोई भी बिज़नेस",
     "Outlets live now": "अभी चालू आउटलेट", "Space ready to lease": "किराये के लिए तैयार जगह", "Monthly space rent from": "मासिक space rent, शुरुआत", "1.3 lakh": "1.3 लाख",
     "Fuel outlets across India to grow into": "भारत भर के फ्यूल आउटलेट, जहाँ तक बढ़ सकते हैं",

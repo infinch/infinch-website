@@ -4,7 +4,7 @@ Run: python3 _build/build.py   (writes the .html files into the site root)"""
 import os, html, json, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V = "20261218s"  # bump to refresh browser caches
+V = "20261218t"  # bump to refresh browser caches
 PHONE, PHONE_TXT, EMAIL = "+919910325203", "+91 99103 25203", "hello@infinch.com"
 WA = "https://wa.me/919910325203?text="
 
@@ -260,6 +260,7 @@ def home():
     <form action="/spaces.html" method="get" role="search">
       <label><span>District</span><select name="district" id="fDistrict"><option value="">All districts</option></select></label>
       <label><span>Business type</span><select name="type">{use_opts("key", any_label="Any business")}</select></label>
+      <label><span>Space size</span><select name="min"><option value="">Any size</option><option value="500">500+ sq ft</option><option value="750">750+ sq ft</option><option value="1000">1,000+ sq ft</option></select></label>
       <label><span>Pin code <em>(optional)</em></span><input name="pin" inputmode="numeric" maxlength="6" pattern="[0-9]*" placeholder="e.g. 131301"></label>
       <button class="btn btn-amber" type="submit">{ICON['search']} Search outlets</button>
     </form>
