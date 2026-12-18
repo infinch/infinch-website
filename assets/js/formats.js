@@ -4,7 +4,7 @@
 // flags: "flame" = cooking business: electric appliances only (induction, electric griddle, microwave), no LPG or open flame
 //        "other" = the catch-all "Others" entry of a category (not counted as a business type)
 window.CATEGORIES = [
-  { key: "logistics", name: "Logistics & Warehousing", icon: "box", img: "/assets/img/f-logistics.jpg",
+  { key: "logistics", name: "Logistics & Warehousing", icon: "box", img: "/assets/img/c-logistics.jpg",
     blurb: "Storage, fulfilment and last-mile delivery from road-side sites with truck access.",
     gives: ["Wide entry and exit for vans and trucks", "Open paved land for loading and staging", "Round-the-clock staffed premises", "Highway and main-road frontage"],
     uses: [
@@ -32,7 +32,7 @@ window.CATEGORIES = [
       ["ev-rental", "E-bike rental & service point", "100–300 sq ft", "Rent, park and service electric two-wheelers."],
       ["ev-other", "Others", "Any size", "Business not listed here? Tell us what you need and we will match a space.", 0, "other"]
     ] },
-  { key: "food", name: "Food & Beverage", icon: "cup", img: "/assets/img/f-retail.jpg",
+  { key: "food", name: "Food & Beverage", icon: "cup", img: "/assets/img/c-food.jpg",
     blurb: "Feed the steady stream of travellers, drivers and locals who stop every day.",
     gives: ["Steady footfall from refuelling customers", "Drinking water and restrooms on site", "Parking right at the door", "Visibility from the main road"],
     uses: [
@@ -145,7 +145,7 @@ window.CATEGORIES = [
       ["signage", "Signage & directional boards", "Frontage", "Brand, highway and directional signboards."],
       ["media-other", "Others", "Any size", "Business not listed here? Tell us what you need and we will match a space.", 0, "other"]
     ] },
-  { key: "mobile", name: "Mobile, Telecom & Electronics", icon: "screen", img: "/assets/img/f-pickup.jpg",
+  { key: "mobile", name: "Mobile, Telecom & Electronics", icon: "screen", img: "/assets/img/c-mobile.jpg",
     blurb: "Phones, covers, recharge and gadgets for the customers who already stop here.",
     gives: ["Daily footfall from refuelling customers", "Main-road visibility for signage", "Parking at the door", "Lit, staffed premises with CCTV"],
     uses: [
@@ -157,7 +157,7 @@ window.CATEGORIES = [
       ["computer-store", "Computer & CCTV store", "150–500 sq ft", "Laptops, printers, CCTV and networking."],
       ["mobile-other", "Others", "Any size", "Business not listed here? Tell us what you need and we will match a space.", 0, "other"]
     ] },
-  { key: "showroom", name: "Showrooms & Lifestyle", icon: "bag", img: "/assets/img/f-retail.jpg",
+  { key: "showroom", name: "Showrooms & Lifestyle", icon: "bag", img: "/assets/img/c-showroom.jpg",
     blurb: "Market-style showrooms on large outlets, from 500 to 4,000 sq ft.",
     gives: ["Large open land on main roads and highways", "Space for customer parking", "Frontage for a branded facade and signboard", "Catchment of city traffic and nearby colonies"],
     uses: [
@@ -185,7 +185,7 @@ window.CATEGORIES = [
       ["nutrition", "Nutrition & supplement store", "100–300 sq ft", "Health foods, protein and supplements."],
       ["beauty-other", "Others", "Any size", "Business not listed here? Tell us what you need and we will match a space.", 0, "other"]
     ] },
-  { key: "village", name: "Village & Farm Services", icon: "grid", img: "/assets/img/f-logistics.jpg",
+  { key: "village", name: "Village & Farm Services", icon: "sprout", img: "/assets/img/c-village.jpg",
     blurb: "Shops and services that farmers and village families need, at rural outlets.",
     gives: ["The busiest stop in most villages", "Tractor and trolley access", "Open land for stock and display", "Trusted, staffed premises"],
     uses: [

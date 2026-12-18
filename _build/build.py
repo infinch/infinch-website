@@ -4,7 +4,7 @@ Run: python3 _build/build.py   (writes the .html files into the site root)"""
 import os, html, json, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V = "20261218f"  # bump to refresh browser caches
+V = "20261218h"  # bump to refresh browser caches
 PHONE, PHONE_TXT, EMAIL = "+919910325203", "+91 99103 25203", "hello@infinch.com"
 WA = "https://wa.me/919910325203?text="
 
@@ -48,6 +48,7 @@ ICON = {
     "cup": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13v5a6 6 0 01-6 6h-1a6 6 0 01-6-6z"/><path d="M17 11h1.5a2.5 2.5 0 010 5H17M8 2.5c-1 1.2 1 2.3 0 3.5M12 2.5c-1 1.2 1 2.3 0 3.5"/></svg>',
     "bag": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg>',
     "brief": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2M3 13h18"/></svg>',
+    "sprout": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-9"/><path d="M12 12c0-4-3-6-7-6 0 4 3 6 7 6Z"/><path d="M12 15c0-3 2.5-5 7-5 0 3.5-2.5 5-7 5Z"/></svg>',
     "scissors": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="7" r="3"/><circle cx="6" cy="17" r="3"/><path d="M8.5 8.5L20 19M8.5 15.5L20 5"/></svg>',
     "car": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17H3v-5l2-5h14l2 5v5h-2"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/><path d="M9.5 17h5M3 12h18"/></svg>',
     "plus": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>',
@@ -94,7 +95,7 @@ def head(title, desc, extra=""):
 <link rel="apple-touch-icon" href="/favicon-180.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Noto+Sans+Devanagari:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/site.css?v={V}">
 {extra}</head>
 <body>
@@ -215,10 +216,10 @@ def home():
       <span class="cat-n">{c['count']} types</span><h3>{c['name']}</h3><p>{html.escape(c['blurb'])}</p></a>
       <div class="cat-chips">{chips}{f'<a class="more" href="/category.html?c={c["key"]}">+{more} more and others</a>' if more > 0 else f'<a class="more" href="/category.html?c={c["key"]}">Others</a>'}</div></article>"""
     slides = [
-        ("/hero-1.jpg?v=1218", "Highway fuel station at sunset with a cafe, EV charging, a mobile shop and a warehouse on the plot"),
+        ("/big-1.jpg?v=1218", "Large highway fuel station complex from the air, with a food court, shops, EV charging and truck parking"),
         ("/hero-2.jpg?v=1218", "City fuel station at dusk with a row of lit shops beside the forecourt"),
-        ("/zone-1.jpg?v=1218", "Dark store with delivery riders beside a fuel station"),
-        ("/zone-2.jpg?v=1218", "Marked empty plot at a fuel station with a shop cabin being placed"),
+        ("/big-2.jpg?v=1218", "Large city fuel station at sunset with a glass retail building behind"),
+        ("/big-4.jpg?v=1218", "Fuel station plaza at night with a showroom, restaurant, gym and shops"),
     ]
     ROT = ["dark store", "warehouse", "EV hub", "café", "clinic", "office", "swap station"]
     rot = '<span class="rot" aria-label="business">' + "".join(f'<b{" class=on" if i == 0 else ""}>{w}</b>' for i, w in enumerate(ROT)) + '</span>'
@@ -323,12 +324,13 @@ def home():
     <p class="muted" style="margin:10px 0 22px">Excluding GST. A ₹999 booking fee and a 5% platform fee apply.</p>
     <a class="btn btn-amber" href="/promote.html">Book a promotion {ICON['arrow']}</a>
   </div>
+  <div class="pb-side"><img class="pb-photo" src="/assets/img/c-promo.jpg?v=1218" alt="Brand promotion stall and display car on a fuel station forecourt" loading="lazy" width="1600" height="900">
   <ul class="pb-list">
     <li><b>Choose the outlet and dates</b><span>One day, a weekend or up to a month in one booking.</span></li>
     <li><b>Send details and documents</b><span>The same proposal letter, PAN and Aadhaar as a space booking.</span></li>
     <li><b>Pay half, then wait for approval</b><span>The oil company approves within 2 working days. Pay the other half after approval. If it declines, all but ₹999 is refunded.</span></li>
     <li><b>Set up on the marked spot</b><span>Away from dispensers and tank points, as per PESO norms.</span></li>
-  </ul>
+  </ul></div>
 </div></section>
 
 <div class="marquee" aria-hidden="true"><div class="t">
@@ -679,7 +681,7 @@ document.addEventListener('DOMContentLoaded', () => {
 # ---------------------------------------------------------------- DEALERS
 def dealers():
     body = f"""{header('dealers')}
-<section class="page-hero"><img class="bgimg" src="/zone-2.jpg?v=1218" alt=""><div class="wrap">
+<section class="page-hero"><img class="bgimg" src="/big-3.jpg?v=1218" alt=""><div class="wrap">
   <p class="crumb"><a href="/">Home</a><span>/</span><span>For dealers</span></p>
   <h1>Earn monthly space rent from land your fuel station isn't using</h1>
   <p class="lede">The Infinch team registers your outlet for you: drone and ground photography, area marking and a live listing, for a one-time fee of ₹4,999. Space rent follows your oil company's rate card, and Infinch finds a verified business.</p>
