@@ -4,7 +4,7 @@ Run: python3 _build/build.py   (writes the .html files into the site root)"""
 import os, html, json, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V = "20261218i"  # bump to refresh browser caches
+V = "20261218j"  # bump to refresh browser caches
 PHONE, PHONE_TXT, EMAIL = "+919910325203", "+91 99103 25203", "hello@infinch.com"
 WA = "https://wa.me/919910325203?text="
 
@@ -212,7 +212,7 @@ def home():
     for c in CATS:
         chips = "".join(f'<a href="/format.html?f={u[0]}">{html.escape(u[1])}</a>' for u in c["uses"][:4])
         more = c["count"] - 4
-        cats += f"""<article class="cat reveal"><a class="cat-ph" href="/category.html?c={c['key']}" tabindex="-1" aria-hidden="true"><img src="/assets/img/t-{c['key']}.jpg?v=1" alt="" loading="lazy" width="720" height="405"></a><a class="cat-head" href="/category.html?c={c['key']}"><span class="cat-ic">{ICON[c['icon']]}</span>
+        cats += f"""<article class="cat reveal"><a class="cat-ph" href="/category.html?c={c['key']}" tabindex="-1" aria-hidden="true"><img src="/assets/img/t-{c['key']}.jpg?v=2" alt="" loading="lazy" width="720" height="405"></a><a class="cat-head" href="/category.html?c={c['key']}"><span class="cat-ic">{ICON[c['icon']]}</span>
       <span class="cat-n">{c['count']} types</span><h3>{c['name']}</h3><p>{html.escape(c['blurb'])}</p></a>
       <div class="cat-chips">{chips}{f'<a class="more" href="/category.html?c={c["key"]}">+{more} more and others</a>' if more > 0 else f'<a class="more" href="/category.html?c={c["key"]}">Others</a>'}</div></article>"""
     slides = [
@@ -638,6 +638,7 @@ def category():
   <h1 id="cName">Business category</h1>
   <p class="lede" id="cBlurb"></p>
 </div></section>
+<section class="cat-show-sec"><div class="wrap"><div class="cat-show" id="cShow"></div></div></section>
 <section class="sec"><div class="wrap">
   <div class="sec-head"><div><span class="kicker">Business types</span><h2 id="cCount">Choose a type</h2></div><p class="lede">Open a type to see its typical size and every outlet where it fits.</p></div>
   <div class="use-grid" id="uses"></div>
@@ -669,6 +670,10 @@ document.addEventListener('DOMContentLoaded', () => {
   document.title = c.name + ' at fuel stations — Infinch';
   $('crumbName').textContent = c.name; $('cName').textContent = c.name; $('cBlurb').textContent = c.blurb; $('cIcon').innerHTML = IF.ICON[c.icon];
   if (c.img) $('cBg').src = c.img;
+  const MORE = {village: ['/assets/img/v-milk.jpg?v=1', '/assets/img/v-farm.jpg?v=1']};
+  const shots = (c.img ? [c.img] : []).concat(MORE[key] || []);
+  $('cShow').className = 'cat-show n' + shots.length;
+  $('cShow').innerHTML = shots.map((u, i) => '<figure><img src="' + u + '" alt="' + IF.esc(c.name) + ' businesses on fuel station premises" ' + (i ? 'loading="lazy"' : 'fetchpriority="high"') + ' width="1600" height="900"></figure>').join('');
   $('cCount').textContent = c.count + ' business types and others';
   $('uses').innerHTML = c.uses.map(u => '<a class="use reveal' + (u[5] === 'other' ? ' use-other' : '') + '" href="/format.html?f=' + u[0] + '"><h3>' + IF.esc(u[1]) + '</h3><p>' + IF.esc(u[3]) + '</p><div class="meta"><span>' + IF.esc(u[2]) + '</span>' + (u[5] === 'flame' ? '<span class="tagf">Electric cooking only</span>' : '') + IF.ICON.arrow + '</div></a>').join('');
   $('cGives').innerHTML = c.gives.map(t => '<li>' + IF.esc(t) + '</li>').join('');

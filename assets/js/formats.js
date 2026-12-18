@@ -22,7 +22,7 @@ window.CATEGORIES = [
       ["mini-godown", "Distributor mini-godown", "300–1,000 sq ft", "Stock point for FMCG, beverage and packaged-goods distributors.", 300],
       ["logistics-other", "Others", "Any size", "Business not listed here? Tell us what you need and we will match a space.", 0, "other"]
     ] },
-  { key: "ev", name: "EV & Clean Mobility", icon: "bolt", img: "/assets/img/c-ev.jpg?v=3",
+  { key: "ev", name: "EV & Clean Mobility", icon: "bolt", img: "/assets/img/c-ev.jpg?v=4",
     blurb: "Charging and battery swapping where riders and drivers already stop.",
     gives: ["Dedicated power supply with room for a load upgrade", "Canopy cover and CCTV", "Delivery riders already stop at fuel stations", "Equipment sited away from the dispensing area as per norms"],
     uses: [
