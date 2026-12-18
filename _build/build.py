@@ -4,7 +4,7 @@ Run: python3 _build/build.py   (writes the .html files into the site root)"""
 import os, html, json, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V = "20261218a"  # bump to refresh browser caches
+V = "20261218b"  # bump to refresh browser caches
 PHONE, PHONE_TXT, EMAIL = "+919910325203", "+91 99103 25203", "hello@infinch.com"
 WA = "https://wa.me/919910325203?text="
 
@@ -846,8 +846,9 @@ def legal_pages():
             "No promotion of other oil companies' fuels or lubricants, and no political, religious, unlawful or misleading material. The business is responsible for its staff and for any damage its setup or staff cause. Infinch, the dealer or the oil company may stop a promotion that breaks these terms or pause it in an emergency.",
             '<a class="link" href="/refund.html#forecourt">Cancellation and refunds for promotions</a>']),
         ("20. Other payment plans", ["Besides the standard booking, a space may be booked on one of two other plans, chosen on the booking form.",
-            "<b>Book for ₹1, first month free.</b> You pay only a booking price for the area you need: ₹1 up to 100 sq ft, ₹449 up to 500 sq ft, ₹899 up to 1,000 sq ft, and ₹899 for each further 1,000 sq ft or part of it. The booking price counts toward the platform fee and is not refunded. No rent is charged for the first month. Within 5 days of the oil company's acceptance you must start work on the site and pay the rent of the last 2 months of your stay with the 5% platform fee, less the booking price already paid; nothing is then payable in those two months. If either is not done within 5 days, the booking is cancelled.",
-            "<b>Quote your own rent.</b> You offer a monthly space rent and pay the ₹999 booking fee, which is not refunded. The oil company may accept, decline or make a counter-offer within 48 hours, and you have 48 hours to reply to a counter-offer. Negotiation normally happens once; the oil company may allow a second round. If either side does not reply within 48 hours, the offer lapses and is null and void. On acceptance the first month's rent at the agreed rate, with the 5% platform fee, becomes due and is paid within 5 days.",
+            "<b>Book for ₹1, first month free.</b> You pay only a booking price for the area you need: ₹1 up to 100 sq ft, ₹449 up to 500 sq ft, ₹899 up to 1,000 sq ft, and ₹899 for each further 1,000 sq ft or part of it. The booking price counts toward the platform fee. If the oil company declines, it is refunded. No rent is charged for the first month. Within 5 days of the oil company's acceptance you must start work on the site and pay the rent of the last 2 months of your stay with the 5% platform fee, less the booking price already paid; nothing is then payable in those two months. If either is not done within 5 days, the booking is cancelled and the booking price is forfeited to Infinch.",
+            "<b>Quote your own rent.</b> You offer a monthly space rent and pay half a month at that rent, a 5% platform fee and a ₹999 processing fee. The oil company may accept, decline or make a counter-offer within the 2 working days after the day the offer is sent, and you have the 2 working days after the day a counter-offer reaches you to reply. You may make two offers in all; a further offer is possible only if Infinch allows it. If either side does not reply in time, or no rent is agreed, the offer lapses and is null and void: the half month and its platform fee are refunded, and the ₹999 processing fee is kept by Infinch. On acceptance, the balance 2½ months at the agreed rent, with the 5% platform fee, is paid within 5 days, and the amount already paid is adjusted. If it is not paid in time, the booking is cancelled and the amount paid is forfeited.",
+            "<b>How days are counted.</b> Working days leave out Saturdays, Sundays and the gazetted holidays of the central government and of the state where the outlet stands. A period of working days starts on the working day after the day the offer, counter-offer or proposal is sent. The 5 days after acceptance are 5 straight calendar days, holidays included. Infinch may, for good reason, allow either side one more working day.",
             "All other terms, including monthly rent dates, late fees, lock-in, notice, the term of the NFR Rent Agreement and the safety conditions, apply to every plan."]),
         ("21. Law and disputes", ["These terms are governed by the laws of India. Disputes are first raised with Infinch at the contact below; if unresolved, the courts at Ghaziabad, Uttar Pradesh have jurisdiction."]),
     ])
@@ -1244,11 +1245,11 @@ def book():
           <div class="choice plans3">
             <label class="opt"><input type="radio" name="pattern" value="standard" checked><span><b>Standard booking</b><small>Pay half a month's rent with the ₹999 booking fee now, and the balance 2½ months after acceptance.</small></span></label>
             <label class="opt"><input type="radio" name="pattern" value="one"><span><b>Book for <span id="onePrice">₹1</span>, first month free</b><small>Pay only the booking price now. After acceptance, pay your last 2 months' rent; there is nothing to pay in those two months.</small></span></label>
-            <label class="opt"><input type="radio" name="pattern" value="quote"><span><b>Quote your own rent</b><small>Offer the monthly rent you can pay. The oil company accepts, declines or makes a counter-offer within 48 hours.</small></span></label>
+            <label class="opt"><input type="radio" name="pattern" value="quote"><span><b>Quote your own rent</b><small>Offer the monthly rent you can pay. The oil company accepts, declines or makes a counter-offer within 2 working days.</small></span></label>
           </div>
           <div class="quote-box" id="quoteBox" hidden>
             <label class="fld">Monthly rent you offer (₹, excluding GST)<input name="quote_rent" id="quoteRent" inputmode="numeric" placeholder="e.g. 16000"></label>
-            <p class="muted" style="margin:8px 0 0">Listed rent for this space: <b id="listRent"></b>. Offers far below the listed rent are usually declined.</p>
+            <p class="muted" style="margin:8px 0 0">Listed rent for this space: <b id="listRent"></b>.</p>
           </div>
         </fieldset>
         <fieldset class="panel conditions"><legend>5. Booking conditions</legend>
@@ -1262,33 +1263,35 @@ def book():
             <li><b>Non-payment.</b> If a month stays unpaid, the next month's rent is added and the late fee runs on the full amount due. If the third month is reached without payment, the agreement ends automatically and the space must be vacated within that month, unless the full amount due is paid.</li>
             <li><b>Lock-in and notice.</b> The first 3 months are a lock-in period. To leave later, give 2 months' notice; the 2 months' advance covers those months.</li>
             <li><b>Term and increase.</b> The NFR Rent Agreement runs for 11 months 29 days and renews; the space rent rises by 10% at each renewal.</li>
+            <li><b>How days are counted.</b> Working days leave out Saturdays, Sundays and the gazetted holidays of the central government and of the outlet's state. The 5 days after acceptance are 5 straight calendar days, holidays included.</li>
             <li><b>Verification.</b> The oil company may verify your identity, documents and activity on site. You run only the business stated in this booking.</li>
             <li><b>Approved activity only.</b> You may run only the business stated in this booking. Any change needs fresh approval.</li>
             <li><b>Safety and statutory compliance.</b> All work must follow the Petroleum Rules, 2002, PESO norms and the oil company's safety rules. No open flame, smoking, welding or heat sources near dispensers, tank fill points or vents; food businesses cook on electric appliances only (induction plate, electric griddle, microwave), with no LPG, coal or open flame anywhere on the premises; no storage of petroleum, LPG cylinders, fireworks or other hazardous goods without written approval; tank fill points, the decantation area, fire equipment and exits stay clear at all times.</li>
             <li><b>Right to stop work.</b> Infinch or the oil company may stop any activity that breaks these conditions.</li>
           </ol></div>
           <div data-plan="one" hidden><ol>
-            <li><b>Booking.</b> You pay only the booking price for the area you need: ₹1 up to 100 sq ft, ₹449 up to 500 sq ft, ₹899 up to 1,000 sq ft, and ₹899 for each further 1,000 sq ft or part of it. The booking price counts toward the platform fee and is not refunded.</li>
-            <li><b>Acceptance.</b> Infinch sends your proposal to the oil company at once. It accepts or declines within 2 working days.</li>
-            <li><b>Start within 5 days.</b> The space is yours from the day of acceptance. Within 5 days you must start work on the site and pay your last 2 months' rent with the 5% platform fee, less the booking price already paid. If either is not done in time, the booking is cancelled.</li>
+            <li><b>Booking.</b> You pay only the booking price for the area you need: ₹1 up to 100 sq ft, ₹449 up to 500 sq ft, ₹899 up to 1,000 sq ft, and ₹899 for each further 1,000 sq ft or part of it. The booking price counts toward the platform fee.</li>
+            <li><b>Acceptance.</b> Infinch sends your proposal to the oil company at once. It accepts or declines within the 2 working days after the day the proposal is sent. If it declines, the booking price is refunded.</li>
+            <li><b>Start within 5 days.</b> The space is yours from the day of acceptance. Within 5 days you must start work on the site and pay your last 2 months' rent with the 5% platform fee, less the booking price already paid. If either is not done in time, the booking is cancelled and the booking price is forfeited.</li>
             <li><b>First month free.</b> No rent is charged for the first month. The amount paid after acceptance is the rent of the last 2 months of your stay, so you pay nothing in those two months.</li>
             <li><b>Monthly space rent.</b> From the second month, rent is due on the same date each month as the acceptance date, with 5 days to pay. After that, a late fee of 1% of the amount due is added for each day, up to 25%. If the third month is reached without payment, the agreement ends automatically and the space must be vacated.</li>
             <li><b>Lock-in and notice.</b> The first 3 months are a lock-in period. To leave later, give 2 months' notice.</li>
             <li><b>Term and increase.</b> The NFR Rent Agreement runs for 11 months 29 days and renews; the space rent rises by 10% at each renewal.</li>
+            <li><b>How days are counted.</b> Working days leave out Saturdays, Sundays and the gazetted holidays of the central government and of the outlet's state. The 5 days after acceptance are 5 straight calendar days, holidays included.</li>
             <li><b>Verification.</b> The oil company may verify your identity, documents and activity on site. You run only the business stated in this booking.</li>
             <li><b>Approved activity only.</b> You may run only the business stated in this booking. Any change needs fresh approval.</li>
             <li><b>Safety and statutory compliance.</b> All work must follow the Petroleum Rules, 2002, PESO norms and the oil company's safety rules. No open flame, smoking, welding or heat sources near dispensers, tank fill points or vents; food businesses cook on electric appliances only (induction plate, electric griddle, microwave), with no LPG, coal or open flame anywhere on the premises; no storage of petroleum, LPG cylinders, fireworks or other hazardous goods without written approval; tank fill points, the decantation area, fire equipment and exits stay clear at all times.</li>
             <li><b>Right to stop work.</b> Infinch or the oil company may stop any activity that breaks these conditions.</li>
           </ol></div>
           <div data-plan="quote" hidden><ol>
-            <li><b>Your offer.</b> You offer a monthly space rent and pay the ₹999 booking fee. Infinch sends your proposal with the offer to the oil company at once.</li>
-            <li><b>Reply in 48 hours.</b> The oil company may accept, decline or make a counter-offer within 48 hours. You then have 48 hours to accept or decline the counter-offer. Negotiation normally happens once; the oil company may allow a second round.</li>
-            <li><b>No reply.</b> If either side does not reply within 48 hours, the offer lapses and is treated as null and void.</li>
-            <li><b>On acceptance.</b> The space is yours from the day of acceptance. The first month's rent at the agreed rate, with the 5% platform fee, becomes due and is paid within 5 days.</li>
-            <li><b>Booking fee.</b> The ₹999 booking fee is not refunded, whatever the outcome.</li>
+            <li><b>Your offer.</b> You offer a monthly space rent and pay half a month at that rent, a 5% platform fee and a ₹999 processing fee. Infinch sends your proposal with the offer to the oil company at once.</li>
+            <li><b>Reply in 2 working days.</b> The oil company may accept, decline or make a counter-offer within the 2 working days after the day your offer is sent. You then have the 2 working days after the day a counter-offer reaches you to accept it, decline it or make one more offer. You may make two offers in all.</li>
+            <li><b>No reply or no agreement.</b> If either side does not reply in time, or no rent is agreed, the offer lapses and is null and void. The half month and its platform fee are refunded; the ₹999 processing fee is not.</li>
+            <li><b>On acceptance.</b> The space is yours from the day of acceptance. Within 5 days of acceptance you pay the balance 2½ months at the agreed rent: the first month and 2 months' advance, with the 5% platform fee. What you have already paid is adjusted. If the balance is not paid in time, the booking is cancelled and the amount paid is forfeited.</li>
             <li><b>Monthly space rent.</b> From the second month, rent is due on the same date each month as the acceptance date, with 5 days to pay. After that, a late fee of 1% of the amount due is added for each day, up to 25%. If the third month is reached without payment, the agreement ends automatically and the space must be vacated.</li>
             <li><b>Lock-in and notice.</b> The first 3 months are a lock-in period. To leave later, give 2 months' notice.</li>
             <li><b>Term and increase.</b> The NFR Rent Agreement runs for 11 months 29 days and renews; the space rent rises by 10% at each renewal.</li>
+            <li><b>How days are counted.</b> Working days leave out Saturdays, Sundays and the gazetted holidays of the central government and of the outlet's state. The 5 days after acceptance are 5 straight calendar days, holidays included.</li>
             <li><b>Verification.</b> The oil company may verify your identity, documents and activity on site. You run only the business stated in this booking.</li>
             <li><b>Approved activity only.</b> You may run only the business stated in this booking. Any change needs fresh approval.</li>
             <li><b>Safety and statutory compliance.</b> All work must follow the Petroleum Rules, 2002, PESO norms and the oil company's safety rules. No open flame, smoking, welding or heat sources near dispensers, tank fill points or vents; food businesses cook on electric appliances only (induction plate, electric griddle, microwave), with no LPG, coal or open flame anywhere on the premises; no storage of petroleum, LPG cylinders, fireworks or other hazardous goods without written approval; tank fill points, the decantation area, fire equipment and exits stay clear at all times.</li>
@@ -1380,11 +1383,11 @@ document.addEventListener('DOMContentLoaded', async () => {
         + row3('Every month from month 2', T('Space rent') + ' ' + IF.inr(r.monthly_fee) + ' + 5% ' + T('platform fee'), IF.inr(O.monthly));
     } else if (k === 'quote') {
       const q = quoted(), Q = IF.planQuote(q);
-      M = { pattern: 'quote', now: Q.now, rent: q, quoted_rent: q, listed_rent: r.monthly_fee, on_accept: Q.onAccept };
-      side = [['Listed rent', IF.inr(r.monthly_fee)], ['Your offer', q ? IF.inr(q) : '—'], ['Pay now', IF.inr(Q.now)], ['On acceptance', q ? IF.inr(Q.onAccept) : '—']];
-      table = row3('Now', T('Booking fee'), IF.inr(Q.now))
-        + row3('On acceptance', q ? T('First month at your offer') + ' ' + IF.inr(q) + ' + ' + T('platform fee') + ' ' + IF.inr(Q.platform) : T('Enter the rent you offer to see the amount.'), q ? IF.inr(Q.onAccept) : '—')
-        + row3('Every month after that', T('Agreed rent') + ' + 5% ' + T('platform fee'), q ? IF.inr(Q.monthly) : '—');
+      M = { pattern: 'quote', now: q ? Q.now : 0, rent: q, quoted_rent: q, listed_rent: r.monthly_fee, on_accept: Q.onAccept };
+      side = [['Listed rent', IF.inr(r.monthly_fee)], ['Your offer', q ? IF.inr(q) : '—'], ['Pay now', q ? IF.inr(Q.now) : '—'], ['Within 5 days of acceptance', q ? IF.inr(Q.onAccept) : '—'], ['Monthly from month 2', q ? IF.inr(Q.monthly) : '—']];
+      table = row3('Now', q ? T('Half month at your offer') + ' ' + IF.inr(Q.half) + ' + ' + T('platform fee') + ' ' + IF.inr(Q.platform) + ' + ' + T('processing fee') + ' ₹999' : T('Enter the rent you offer to see the amount.'), q ? IF.inr(Q.now) : '—')
+        + row3('Within 5 days of acceptance', T('Balance 2½ months') + (q ? ' ' + IF.inr(Q.balance) : '') + ' + 5% ' + T('platform fee'), q ? IF.inr(Q.onAccept) : '—')
+        + row3('Every month from month 2', T('Agreed rent') + ' + 5% ' + T('platform fee'), q ? IF.inr(Q.monthly) : '—');
     } else {
       M = { pattern: 'standard', now: P.now, rent: r.monthly_fee };
       side = [['Pay now', IF.inr(P.now)], ['Within 5 days of acceptance', IF.inr(P.balanceTotal)], ['Monthly from month 2', IF.inr(P.monthly)]];
@@ -1425,8 +1428,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (!v('message')) return msg('err', 'Describe the work you will do on the site.');
     money();
     if (M.pattern === 'quote' && !(M.quoted_rent >= 100)) return msg('err', 'Enter the monthly rent you offer.');
+    if (M.pattern === 'quote' && M.quoted_rent < r.monthly_fee * (C.QUOTE_MIN_PCT || 0) / 100) return msg('err', 'This offer is too low for this space. Enter a higher rent.');
+    if (M.pattern === 'quote' && M.quoted_rent > r.monthly_fee) return msg('err', 'Your offer is above the listed rent. Choose the standard booking instead.');
     if (!$('agree').checked || !$('agree2').checked) return msg('err', 'Tick both boxes to accept the booking conditions and safety rules.');
-    const planLabel = M.pattern === 'one' ? 'Book for Rs. ' + M.booking_price + ' (first month free, last 2 months\u2019 rent after acceptance)' : M.pattern === 'quote' ? 'Rent offered by the applicant (reply within 48 hours)' : 'Standard booking';
+    const planLabel = M.pattern === 'one' ? 'Book for Rs. ' + M.booking_price + ' (first month free, last 2 months\u2019 rent after acceptance)' : M.pattern === 'quote' ? 'Rent offered by the applicant (reply within 2 working days)' : 'Standard booking';
     const ref = 'INF-' + r.ro_code + '-' + Math.random().toString(36).slice(2, 7).toUpperCase();
     const covered = v('space_need') === 'Covered structure';
     const row = { kind: 'booking', name: v('name'), phone, email: v('email'), company: v('company'), ro_code: r.ro_code, city: r.district,
@@ -1443,12 +1448,12 @@ document.addEventListener('DOMContentLoaded', async () => {
       business: row.business_type, work: row.message, space_need: row.space_need, date: new Date().toISOString().slice(0, 10) };
     try { localStorage.setItem('infinch_booking', JSON.stringify(draft)); } catch (e) {}
     f.hidden = true; $('docs').hidden = false; $('refCode').textContent = ref;
-    $('letterBtn').href = '/letter.html'; $('agrBtn').href = '/agreement.html'; $('agrBtn').hidden = M.pattern !== 'standard';
+    $('letterBtn').href = '/letter.html'; $('agrBtn').href = '/agreement.html'; $('agrBtn').hidden = M.pattern === 'one';
     $('docs').scrollIntoView({ behavior: 'smooth', block: 'start' });
     const showPay = () => {
       $('docs').hidden = true; $('pay').hidden = false; $('payNow').textContent = IF.inr(M.now);
-      $('payLabel').textContent = M.pattern === 'one' ? 'Booking price' : M.pattern === 'quote' ? 'Booking fee' : 'Half month + booking fee + platform fee';
-      if (M.pattern === 'quote') $('payAfter').textContent = 'Once paid, your offer goes to the oil company, which accepts, declines or makes a counter-offer within 48 hours.';
+      $('payLabel').textContent = M.pattern === 'one' ? 'Booking price' : M.pattern === 'quote' ? 'Half month at your offer + platform fee + processing fee' : 'Half month + booking fee + platform fee';
+      if (M.pattern === 'quote') $('payAfter').textContent = 'Once paid, your offer goes to the oil company, which accepts, declines or makes a counter-offer within 2 working days.';
       const waText = 'Hello Infinch, booking reference ' + ref + ' for ' + name + '. Name: ' + row.name + ', mobile: ' + phone + '.';
       $('payAction').innerHTML = C.PAYMENT_LINK
         ? '<a class="btn btn-amber btn-lg" target="_blank" rel="noopener" href="' + IF.esc(C.PAYMENT_LINK) + '">Pay ' + IF.inr(M.now) + ' now</a><p class="muted" style="margin-top:10px">Write reference ' + ref + ' in the payment note.</p>'

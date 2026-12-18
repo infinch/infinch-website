@@ -266,8 +266,9 @@
     const price = bookPrice(area), advance = r0(rent * FEES.advanceMonths), platform = r0(advance * FEES.platformPct / 100), credit = Math.min(price, platform);
     return { rent, price, advance, platform, credit, afterAccept: advance + platform - credit, monthly: withFee(rent) };
   }
-  // "Quote your rent" plan: booking fee now; one month's quoted rent + platform fee when the offer is accepted.
-  function planQuote(rent) { return { rent, now: FEES.booking, platform: r0(rent * FEES.platformPct / 100), onAccept: withFee(rent), monthly: withFee(rent) }; }
+  // "Quote your rent" plan: same stages as the standard plan, at the rent the customer offers.
+  // Rs 999 here is a processing fee kept whatever the outcome; the half month is refunded if no rent is agreed.
+  function planQuote(rent) { const p = plan(rent); return { rent, now: p.now, half: p.half, platform: p.nowParts.platform, fee: FEES.booking, balance: p.balance, onAccept: p.balanceTotal, monthly: p.monthly }; }
   // forecourt promotion: full fee for the chosen days + 5% platform fee + booking fee, paid at booking
   function isMetro(r) { const C = window.INFINCH || {}, list = (C.METRO_CITIES || []).map(x => x.toLowerCase());
     return [r && r.district, r && r.city, r && r.state].some(v => v && list.includes(String(v).trim().toLowerCase())); }

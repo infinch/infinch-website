@@ -9,6 +9,8 @@ window.INFINCH = {
   // Forecourt promotion: rate per day (excluding GST). Metro rate applies when the outlet's district or city is in METRO_CITIES. Rates to be confirmed with the oil company.
   PROMO_RATE_DAY: { metro: 20000, other: 10000 },
   METRO_CITIES: ["Delhi", "New Delhi", "Mumbai", "Bengaluru", "Bangalore", "Chennai"],
+  // Quote-your-rent plan: lowest offer the form accepts, as % of the listed rent (not shown to customers).
+  QUOTE_MIN_PCT: 60,
   PROMO_MAX_DAYS: 31,
   PROMO_LEAD_DAYS: 3,
   // Paste the Razorpay payment page / payment link here once the account is live. Empty = team calls to collect payment.

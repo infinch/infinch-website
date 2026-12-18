@@ -211,3 +211,12 @@ The same rules apply to infinch.com, chasing195.com and flyhighsky.com so the th
 - Assumptions to confirm with the owner: booking price and the Rs 999 quote fee are non-refundable; no minimum on the quoted rent; the quote plan takes no advance or deposit.
 - Categories: 14 heads, 122 business types in `assets/js/formats.js` (sizes about 50 to 4,000 sq ft; nothing needing fire, welding or LPG).
 - `structures.html` has an "Infinch cabin" (coming soon) section: 50 / 100 / 200 / 500+ sq ft, three names on the front (Infinch, oil company, tenant), lit signboard.
+
+### Update, 18 Dec 2026 (owner's decisions)
+
+- Reply time is the same everywhere: the 2 working days after the day an offer, counter-offer or proposal is sent, for the oil company and for the customer. Working days leave out Saturdays, Sundays and gazetted holidays of the central government and of the outlet's state (holiday lists to be taken from the official central and state sites when the admin screen computes dates).
+- Owner-only, never shown to customers or the oil company: one extra working day of grace for either side, switched on by the owner; the 5 days then move with it. A third offer by a customer is possible only if the owner enables it (normal limit: two offers).
+- After acceptance the customer has 5 straight calendar days (holidays included) to pay.
+- Quote plan now follows the standard stages at the offered rent: half month + 5% + Rs 999 processing fee at the time of the offer; balance 2½ months + 5% within 5 days of acceptance. Not agreed or lapsed: half month and its platform fee refunded, Rs 999 kept by Infinch. Accepted but balance unpaid: amount paid is forfeited to Infinch.
+- Lowest offer the form takes: `QUOTE_MIN_PCT` in config.js (60% of the listed rent). The percentage is not shown on the page.
+- "Book for Rs 1" plan: booking price refunded if the oil company declines; forfeited to Infinch if accepted and the customer does not pay and start within 5 days; adjusted against the amount due if he does.
