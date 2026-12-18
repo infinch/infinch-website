@@ -892,21 +892,34 @@ h3{font-size:1.3rem;font-weight:600;line-height:1.15;letter-spacing:-.02em;font-
 .hero .btn:hover{transform:translateY(-2px)}
 @media (prefers-reduced-motion:reduce){.stage-in{transform:none}.rot b{animation:none}.hero::before{content:none}}
 @media(max-width:900px){
-  .hero{height:auto;display:flex;flex-direction:column;padding-top:76px}
-  .hero .stage{position:relative;inset:auto;order:1}
-  .stage-in{height:auto;aspect-ratio:4/3;transform:none}
-  .hero::after,.hero::before{content:none}
-  .hero-copy{position:relative;bottom:auto;order:2;min-height:0;padding-top:18px}
+  .hero{height:auto;min-height:max(100svh,700px);display:flex;flex-direction:column;justify-content:flex-end;padding-top:0}
+  .hero .stage{position:absolute;inset:0 0 auto 0;height:66%}
+  .stage-in{height:100%;transform:none}
+  .hero::before{content:none}
+  .hero::after{background:linear-gradient(180deg,rgba(6,10,26,.5) 0%,rgba(6,10,26,0) 14%),linear-gradient(0deg,#060A1A 0%,#060A1A 36%,rgba(6,10,26,.86) 46%,rgba(6,10,26,0) 64%)}
+  .hero-copy{position:relative;bottom:auto;min-height:0}
   .hero-copy .wrap{padding-top:0;padding-bottom:0}
   .caption.on{display:block}
-  .caption h1{font-size:clamp(1.75rem,7.4vw,2.5rem);text-shadow:none}
-  .caption .lede{font-size:1rem;margin:10px 0 16px;text-shadow:none}
+  .caption h1{font-size:clamp(1.8rem,7.6vw,3.2rem)}
+  .caption .lede{font-size:1rem;margin:10px 0 14px}
   .caption .actions{flex-wrap:wrap}
-  .bars{position:relative;bottom:auto;order:3;margin-top:16px}
+  .bars{position:relative;bottom:auto;margin-top:16px}
   .hero-ctl{display:none}
-  .finder{position:relative;bottom:auto;order:4;padding:14px 0 26px}
+  .finder{position:relative;bottom:auto;padding:12px 0 22px}
   .finder form{grid-template-columns:1fr 1fr}
 }
+@media(max-width:560px){.caption .lede{display:none}.caption .actions{margin-top:14px;flex-wrap:nowrap;gap:8px}.caption .actions .btn{min-height:46px;padding:0 16px;font-size:.9rem}}
+/* Big monitors and TVs: the header and hero keep the laptop proportions, only larger */
+.hero{height:clamp(640px,calc(100svh / var(--z,1)),940px)}
+@media(min-width:1800px){.hero,.site-head{zoom:1.1;--z:1.1}.hero .wrap,.site-head .wrap{max-width:none}}
+@media(min-width:2200px){.hero,.site-head{zoom:1.25;--z:1.25}}
+@media(min-width:2800px){.hero,.site-head{zoom:1.6;--z:1.6}}
+@media(min-width:3400px){.hero,.site-head{zoom:2;--z:2}}
+@media(max-width:900px){.hero{height:auto}}
 .bars .wrap{gap:5px}
 .promo-shot{margin:22px 0 4px;border-radius:var(--r);overflow:hidden;border:1px solid var(--line)}
 .promo-shot img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.rot b{background-image:none;-webkit-background-clip:border-box;background-clip:border-box;color:#FFB84D;-webkit-text-fill-color:#FFB84D;animation:none}
+@media(min-width:901px){.caption h1{font-size:clamp(2.2rem,calc(4.3vw / var(--z,1)),4.4rem)}}
+@media(max-width:400px){.caption .actions .btn{padding:0 11px;font-size:.8rem;gap:6px}.caption .actions .btn svg{display:none}}
+@media(max-width:900px) and (orientation:landscape){.hero{min-height:560px}.hero .stage{height:100%}.caption h1{font-size:2rem}.caption .lede{display:none}.hero::after{background:linear-gradient(180deg,rgba(6,10,26,.5) 0%,rgba(6,10,26,0) 14%),linear-gradient(0deg,#060A1A 0%,rgba(6,10,26,.92) 40%,rgba(6,10,26,0) 70%)}}
