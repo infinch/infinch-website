@@ -4,7 +4,7 @@ Run: python3 _build/build.py   (writes the .html files into the site root)"""
 import os, html, json, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V = "20261218n"  # bump to refresh browser caches
+V = "20261218p"  # bump to refresh browser caches
 PHONE, PHONE_TXT, EMAIL = "+919910325203", "+91 99103 25203", "hello@infinch.com"
 WA = "https://wa.me/919910325203?text="
 
@@ -217,9 +217,21 @@ def home():
       <div class="cat-chips">{chips}{f'<a class="more" href="/category.html?c={c["key"]}">+{more} more and others</a>' if more > 0 else f'<a class="more" href="/category.html?c={c["key"]}">Others</a>'}</div></article>"""
     slides = [
         ("/big-5.jpg?v=1", "Fuel station plot on a national highway at sunset with a warehouse, truck parking and a food court on its land"),
+        ("/assets/img/s-1.jpg?v=1", "Rider swapping a battery at a swap station beside a fuel station"),
         ("/big-6.jpg?v=1", "City fuel station at dusk with a row of lit shops and a cafe at the front of the plot"),
-        ("/big-7.jpg?v=1", "Warehouse, dark store, parcel lockers and delivery vans beside a fuel station"),
+        ("/assets/img/s-2.jpg?v=1", "Dark store staff packing orders and delivery riders beside a fuel station"),
         ("/big-8.jpg?v=1", "Food court of six stalls with seating beside a fuel station in the evening"),
+        ("/assets/img/s-3.jpg?v=1", "Car being washed in a service bay beside a fuel station"),
+        ("/big-7.jpg?v=1", "Warehouse, dark store, parcel lockers and delivery vans beside a fuel station"),
+        ("/assets/img/s-4.jpg?v=1", "Mobile phone shop with customers, fuel station seen through the glass"),
+        ("/assets/img/s-5.jpg?v=1", "Highway fuel station complex at night with a food court, shops and truck parking"),
+        ("/assets/img/s-6.jpg?v=1", "Family at a cafe counter beside a fuel station"),
+        ("/assets/img/s-7.jpg?v=1", "Scooter showroom and a new car delivery beside a fuel station"),
+        ("/assets/img/s-8.jpg?v=1", "Electric cars at fast chargers under a solar canopy beside a fuel station"),
+        ("/assets/img/s-9.jpg?v=1", "Fuel station plaza at night with a showroom, restaurant, gym and shops"),
+        ("/assets/img/s-10.jpg?v=1", "Gym and salon with glass fronts beside a fuel station"),
+        ("/assets/img/s-11.jpg?v=1", "Convenience store lit in the evening beside a fuel station"),
+        ("/assets/img/s-12.jpg?v=1", "Tractors and farm equipment on display beside a rural fuel station"),
     ]
     ROT = ["dark store", "warehouse", "EV hub", "café", "clinic", "office", "swap station"]
     rot = '<span class="rot" aria-label="business">' + "".join(f'<b{" class=on" if i == 0 else ""}>{w}</b>' for i, w in enumerate(ROT)) + '</span>'
@@ -244,15 +256,15 @@ def home():
         words("हर फ्यूल स्टेशन पर") + ' <em class="hl">' + words("बैटरी स्वैप पॉइंट।", 4) + '</em>',
     ]
     import html as _html
-    sl = "".join(f'<div class="slide{" on" if i == 0 else ""}"><img src="{s}" alt="{a}"{"" if i == 0 else " loading=lazy"}></div>' for i, (s, a) in enumerate(slides))
+    sl = "".join(f'<div class="slide{" on" if i == 0 else ""}"><img {"src" if i == 0 else "data-src"}="{s}" alt="{a}"{" fetchpriority=high" if i == 0 else ""}></div>' for i, (s, a) in enumerate(slides))
     cp = "".join(f"""<div class="caption{' on' if i == 0 else ''}"><span class="kicker">{k}</span><h1 data-hi="{_html.escape(caps_hi[i], quote=True)}">{h}</h1><p class="lede">{p}</p>
       <div class="actions"><a class="btn btn-amber" href="{b1[0]}">{b1[1]} {ICON['arrow']}</a><a class="btn btn-ghost" href="{b2[0]}">{b2[1]}</a></div></div>""" for i, (k, h, p, b1, b2) in enumerate(caps))
     body = f"""{header('home', over=True)}
 <section class="hero" id="hero" aria-label="Highlights">
   {sl}
   <div class="hero-copy"><div class="wrap">{cp}</div></div>
-  <div class="hero-ctl"><button data-prev aria-label="Previous slide">{ICON['left']}</button><span class="count"><b>01</b> / 04</span><button data-next aria-label="Next slide">{ICON['right']}</button></div>
-  <div class="bars"><div class="wrap"><i></i><i></i><i></i><i></i></div></div>
+  <div class="hero-ctl"><button data-prev aria-label="Previous slide">{ICON['left']}</button><span class="count"><b>01</b> / {len(slides):02d}</span><button data-next aria-label="Next slide">{ICON['right']}</button></div>
+  <div class="bars"><div class="wrap">{"<i></i>" * len(slides)}</div></div>
   <div class="finder"><div class="wrap">
     <form action="/spaces.html" method="get" role="search">
       <label><span>District</span><select name="district" id="fDistrict"><option value="">All districts</option></select></label>
@@ -386,7 +398,7 @@ def home():
 """
     js = """
 document.addEventListener('DOMContentLoaded', async () => {
-  IF.slider(document.getElementById('hero'), 7000);
+  IF.slider(document.getElementById('hero'), 5500);
   try {
     const rows = await IF.listings();
     const dists = [...new Set(rows.map(r => r.district))].sort();
@@ -939,7 +951,7 @@ def plans():
         return '<td class="no">—</td>' if v == "—" else f"<td>{v}</td>"
     table = "".join(f"<tr><th scope=\"row\">{r[0]}</th>{cell(r[1])}{cell(r[2])}{cell(r[3])}</tr>" for r in rows)
     body = f"""{header('plans')}
-<section class="page-hero"><div class="wrap">
+<section class="page-hero"><img class="bgimg" src="/big-4.jpg?v=1218" alt=""><div class="wrap">
   <p class="crumb"><a href="/">Home</a><span>/</span><span>Plans</span></p>
   <span class="kicker">Membership</span>
   <h1>Basic is free. Pro and Prime show more.</h1>
@@ -1520,6 +1532,7 @@ def promote():
       <span class="kicker">Forecourt promotion</span>
       <h1 class="book-h">Promote your brand at a fuel station</h1>
       <p class="lede" style="margin-top:12px">Book the forecourt for a day, a week or a month: product sampling, a brand stall, a vehicle display or sign-ups. Your team comes in the morning and leaves in the evening. The oil company approves every promotion before it runs.</p>
+      <figure class="promo-shot"><img src="/assets/img/c-promo.jpg?v=1218" alt="Brand stall with a display car and flags on a fuel station forecourt" width="1600" height="900" fetchpriority="high"></figure>
       <div class="promo-rates">
         <div><span>Cities and towns</span><b>{inr_txt(10000)}</b><small>per day</small></div>
         <div><span>Delhi, Mumbai, Bengaluru, Chennai</span><b>{inr_txt(20000)}</b><small>per day</small></div>

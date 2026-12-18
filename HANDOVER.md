@@ -236,3 +236,5 @@ The same rules apply to infinch.com, chasing195.com and flyhighsky.com so the th
 - Category page shows its photos clear under the heading (`#cShow`): `c-<key>.jpg`, `d-<key>.jpg`, and extra `x-*` / `v-*` for mobile, food, showroom, ev, village.
 - Format pages for milk and farm types use v-milk / v-farm.
 - Originals (PNG) are in the owner's Mac Downloads folder as `infinch-*.png`.
+- Home hero now has 16 slides (big-5..8 and assets/img/s-1..12); only the first loads at once, the rest load one ahead (core.js slider). Four captions repeat across the slides. On screens wider than 1100px the words sit on a dark side and the photo fills the other 58%. Highlighted words are one solid colour.
+- Plans page hero uses big-4; promotion booking page shows c-promo under its heading.

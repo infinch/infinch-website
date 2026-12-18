@@ -138,10 +138,15 @@
     const cur = root.querySelector(".count b");
     let i = 0, t;
     root.style.setProperty("--dur", ms + "ms");
+    const load = k => { const im = slides[(k + slides.length) % slides.length].querySelector("img[data-src]"); if (im) { im.src = im.dataset.src; im.removeAttribute("data-src"); } };
     const go = n => {
-      slides[i].classList.remove("on"); caps[i] && caps[i].classList.remove("on");
+      const pc = caps[i % caps.length];
+      slides[i].classList.remove("on");
       i = (n + slides.length) % slides.length;
-      slides[i].classList.add("on"); caps[i] && caps[i].classList.add("on");
+      load(i); load(i + 1);
+      const nc = caps[i % caps.length];
+      if (nc !== pc) { pc && pc.classList.remove("on"); nc && nc.classList.add("on"); }
+      slides[i].classList.add("on");
       bars.forEach((b, k) => { b.classList.remove("on"); b.classList.toggle("done", k < i); void b.offsetWidth; });
       bars[i] && bars[i].classList.add("on");
       if (cur) cur.textContent = String(i + 1).padStart(2, "0");
@@ -155,6 +160,7 @@
       if (!reduce) setInterval(() => { ws[k].classList.remove("on"); ws[k].classList.add("out"); const old = ws[k]; setTimeout(() => old.classList.remove("out"), 700);
         k = (k + 1) % ws.length; ws[k].classList.add("on"); fit(); }, 1900);
     });
+    load(1);
     root.querySelector("[data-next]")?.addEventListener("click", () => go(i + 1));
     root.querySelector("[data-prev]")?.addEventListener("click", () => go(i - 1));
     bars.forEach((b, k) => b.addEventListener("click", () => go(k)));
