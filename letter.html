@@ -47,7 +47,8 @@ table{width:100%;border-collapse:collapse;margin:2mm 0 4mm;font-size:11pt}td,th{
     <tr class="pr-only"><th>Setup and people</th><td data-f="promo_setup"></td></tr>
     <tr><th>Work to be carried out</th><td data-f="work"></td></tr>
     <tr class="sp-only"><th>Term</th><td>11 months 29 days, renewable</td></tr>
-    <tr class="sp-only"><th>Monthly space rent</th><td data-f="rent"></td></tr>
+    <tr class="sp-only"><th id="rentLbl">Monthly space rent</th><td data-f="rent"></td></tr>
+    <tr class="sp-only" id="planRow"><th>Payment plan</th><td data-f="plan_label"></td></tr>
     <tr class="pr-only"><th>Promotion fee</th><td><span id="promoFee"></span> (excluding GST)</td></tr>
   </table>
   <p><b>Declaration.</b> I / we declare that:</p>
@@ -90,5 +91,7 @@ document.getElementById('lhIn').addEventListener('change', async ev => { const f
 document.getElementById('sigIn').addEventListener('change', async ev => { const f = ev.target.files[0]; if (f) document.getElementById('sigBox').innerHTML = '<img alt="Signature" src="' + await read(f) + '">'; });
 try { const saved = localStorage.getItem('infinch_lh'); if (saved) useLh(saved); } catch (e) {}
 const isPromo = D.kind === 'promotion';
+if (!D.plan_label && document.getElementById('planRow')) document.getElementById('planRow').remove();
+if (D.rent_label && document.getElementById('rentLbl')) document.getElementById('rentLbl').textContent = D.rent_label;
 document.querySelectorAll(isPromo ? '.sp-only' : '.pr-only').forEach(el => el.remove());
 if (isPromo) { document.getElementById('promoFee').innerHTML = money(D.promo_fee) + (D.promo_rate ? ' (Rs. ' + Math.round(D.promo_rate).toLocaleString('en-IN') + ' per day)' : ''); document.title = 'Proposal letter for a forecourt promotion — Infinch'; }</script></body></html>

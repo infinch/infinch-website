@@ -259,6 +259,15 @@
       now: half + r0(half * FEES.platformPct / 100) + FEES.booking, nowParts: { half, platform: r0(half * FEES.platformPct / 100), booking: FEES.booking },
       balanceTotal: withFee(bal), monthly: withFee(rent) };
   }
+  // "Book for Rs 1" plan: booking price by area (it counts toward the platform fee), first month free,
+  // last 2 months' rent paid within 5 days of acceptance.
+  function bookPrice(area) { const a = Math.max(1, Number(area) || 0); return a <= 100 ? 1 : a <= 500 ? 449 : a <= 1000 ? 899 : 899 * Math.ceil(a / 1000); }
+  function planOne(rent, area) {
+    const price = bookPrice(area), advance = r0(rent * FEES.advanceMonths), platform = r0(advance * FEES.platformPct / 100), credit = Math.min(price, platform);
+    return { rent, price, advance, platform, credit, afterAccept: advance + platform - credit, monthly: withFee(rent) };
+  }
+  // "Quote your rent" plan: booking fee now; one month's quoted rent + platform fee when the offer is accepted.
+  function planQuote(rent) { return { rent, now: FEES.booking, platform: r0(rent * FEES.platformPct / 100), onAccept: withFee(rent), monthly: withFee(rent) }; }
   // forecourt promotion: full fee for the chosen days + 5% platform fee + booking fee, paid at booking
   function isMetro(r) { const C = window.INFINCH || {}, list = (C.METRO_CITIES || []).map(x => x.toLowerCase());
     return [r && r.district, r && r.city, r && r.state].some(v => v && list.includes(String(v).trim().toLowerCase())); }
@@ -309,7 +318,7 @@
       fetch("/netlify-forms.html", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: b.toString() }).catch(() => {});
     } catch (e) {}
   }
-  window.IF = { notify, isMetro, promoPlan, FEES, plan, addMonths, addDays, fmtDate, lateFee, schedule, fits, priority, useOptions, esc, inr, fmtNum, title, cleanAddr, photoUrl, smallUrl, waLink, roadType, ICON, placeholder, listings, photos, card, reveal, countUp, slider, rail, map, form, lightbox };
+  window.IF = { notify, isMetro, promoPlan, bookPrice, planOne, planQuote, FEES, plan, addMonths, addDays, fmtDate, lateFee, schedule, fits, priority, useOptions, esc, inr, fmtNum, title, cleanAddr, photoUrl, smallUrl, waLink, roadType, ICON, placeholder, listings, photos, card, reveal, countUp, slider, rail, map, form, lightbox };
 
   document.addEventListener("DOMContentLoaded", () => {
     initHeader(); reveal();

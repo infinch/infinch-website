@@ -78,7 +78,7 @@ p{margin:0}
 .dd{position:relative}
 .dd>button svg{width:14px;height:14px;transition:transform .2s}
 .dd.open>button svg{transform:rotate(180deg)}
-.mega{position:absolute;top:calc(100% + 10px);left:50%;transform:translate(-50%,8px);width:640px;background:var(--panel);border:1px solid var(--line-2);border-radius:18px;padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:4px;opacity:0;visibility:hidden;transition:.2s;box-shadow:0 30px 60px -20px rgba(0,0,0,.6)}
+.mega{position:absolute;top:calc(100% + 10px);left:50%;transform:translate(-50%,8px);width:min(900px,92vw);background:var(--panel);border:1px solid var(--line-2);border-radius:18px;padding:12px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;opacity:0;visibility:hidden;transition:.2s;box-shadow:0 30px 60px -20px rgba(0,0,0,.6)}
 .dd.open .mega,.dd:hover .mega{opacity:1;visibility:visible;transform:translate(-50%,0)}
 .mega a{display:flex;gap:12px;align-items:center;padding:10px;border-radius:12px}
 .mega a:hover{background:rgba(255,255,255,.06)}
@@ -789,3 +789,16 @@ html.lang-hi .rot{height:1.32em}
 .brand{flex:none}
 .nav>a,.nav .dd>button{white-space:nowrap}
 @media(min-width:1181px) and (max-width:1440px){.nav>a,.nav .dd>button{padding:9px 9px;font-size:.95rem}.head-cta{margin-left:6px}.lang-btn{margin-left:6px}}
+
+/* payment plans, quote box, Infinch cabin */
+.plans3{grid-template-columns:repeat(3,1fr)}
+@media(max-width:900px){.plans3{grid-template-columns:1fr}}
+.quote-box{margin-top:16px;max-width:420px}
+.cabins{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:26px}
+.cabin{background:var(--panel);border:1px solid var(--line-2);border-radius:16px;padding:20px}
+.cabin b{display:block;font-size:1.35rem;color:var(--amber)}
+.cabin span{display:block;font-weight:600;margin:2px 0 8px}
+.cabin p{color:var(--fog);font-size:.95rem;margin:0}
+.cabin-ticks{margin-top:22px;display:grid;grid-template-columns:1fr 1fr;gap:8px 24px}
+@media(max-width:900px){.cabins{grid-template-columns:1fr 1fr}.cabin-ticks{grid-template-columns:1fr}}
+@media(max-width:480px){.cabins{grid-template-columns:1fr}}

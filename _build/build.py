@@ -4,7 +4,7 @@ Run: python3 _build/build.py   (writes the .html files into the site root)"""
 import os, html, json, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V = "20261216k"  # bump to refresh browser caches
+V = "20261218a"  # bump to refresh browser caches
 PHONE, PHONE_TXT, EMAIL = "+919910325203", "+91 99103 25203", "hello@infinch.com"
 WA = "https://wa.me/919910325203?text="
 
@@ -845,7 +845,11 @@ def legal_pages():
             "The setup is placed only on the spot marked by the dealer and the oil company, only during the hours booked, and is removed with the area left clean at the end of each day. Dispensers, driveways, tank fill points, the decantation area, tanker movement, fire equipment, air and water points and exits stay clear. No open flame, smoking, cooking with gas, generators, fireworks or heat sources; electricity only through the outlet's approved point, if offered.",
             "No promotion of other oil companies' fuels or lubricants, and no political, religious, unlawful or misleading material. The business is responsible for its staff and for any damage its setup or staff cause. Infinch, the dealer or the oil company may stop a promotion that breaks these terms or pause it in an emergency.",
             '<a class="link" href="/refund.html#forecourt">Cancellation and refunds for promotions</a>']),
-        ("20. Law and disputes", ["These terms are governed by the laws of India. Disputes are first raised with Infinch at the contact below; if unresolved, the courts at Ghaziabad, Uttar Pradesh have jurisdiction."]),
+        ("20. Other payment plans", ["Besides the standard booking, a space may be booked on one of two other plans, chosen on the booking form.",
+            "<b>Book for ₹1, first month free.</b> You pay only a booking price for the area you need: ₹1 up to 100 sq ft, ₹449 up to 500 sq ft, ₹899 up to 1,000 sq ft, and ₹899 for each further 1,000 sq ft or part of it. The booking price counts toward the platform fee and is not refunded. No rent is charged for the first month. Within 5 days of the oil company's acceptance you must start work on the site and pay the rent of the last 2 months of your stay with the 5% platform fee, less the booking price already paid; nothing is then payable in those two months. If either is not done within 5 days, the booking is cancelled.",
+            "<b>Quote your own rent.</b> You offer a monthly space rent and pay the ₹999 booking fee, which is not refunded. The oil company may accept, decline or make a counter-offer within 48 hours, and you have 48 hours to reply to a counter-offer. Negotiation normally happens once; the oil company may allow a second round. If either side does not reply within 48 hours, the offer lapses and is null and void. On acceptance the first month's rent at the agreed rate, with the 5% platform fee, becomes due and is paid within 5 days.",
+            "All other terms, including monthly rent dates, late fees, lock-in, notice, the term of the NFR Rent Agreement and the safety conditions, apply to every plan."]),
+        ("21. Law and disputes", ["These terms are governed by the laws of India. Disputes are first raised with Infinch at the contact below; if unresolved, the courts at Ghaziabad, Uttar Pradesh have jurisdiction."]),
     ])
     legal("privacy.html", "Privacy policy", "What personal data Infinch collects, why, who sees it, how long it is kept and the rights you have over it.", [
         ("1. Who we are", [f"Infinch runs infinch.com, a platform that lists commercial space at fuel retail outlets and helps businesses book it. In this policy \"Infinch\", \"we\" and \"us\" mean the Infinch team, and \"you\" means anyone who visits the site, sends an enquiry, books a space or registers an outlet.", f"Address: {ADDRESS}. Email: {EMAIL}. Phone: {PHONE_TXT}.", "This policy follows the Digital Personal Data Protection Act, 2023 and the Information Technology Act, 2000 and the rules made under them."]),
@@ -988,6 +992,18 @@ def structures():
       <a class="btn btn-amber" href="#partner">See the partner {ICON['arrow']}</a></article>
   </div>
 </div></section>
+<section class="sec" id="infinch-cabin" style="scroll-margin-top:110px"><div class="wrap">
+  <div class="sec-head"><div><span class="kicker">Coming soon</span><h2>The Infinch cabin</h2></div><p class="lede">A ready, branded portacabin from Infinch itself, sized to the space you book. You bring your stock; the shop is already standing.</p></div>
+  <div class="cabins">
+    <article class="cabin"><b>50 sq ft</b><span>Kiosk</span><p>Counter shops: mobile covers, tea and snacks, recharge, tickets.</p></article>
+    <article class="cabin"><b>100 sq ft</b><span>Single cabin</span><p>Small shop or office desk: telecom store, pharmacy counter, parlour chair.</p></article>
+    <article class="cabin"><b>200 sq ft</b><span>Double cabin</span><p>Sweet shop, ice-cream parlour, mobile shop, clinic.</p></article>
+    <article class="cabin"><b>500 sq ft and above</b><span>Joined cabins</span><p>Showroom, small gym, dark store. Built by joining standard cabins.</p></article>
+  </div>
+  <ul class="ticks cabin-ticks"><li>Three names on the front: Infinch, the oil company and your own brand</li><li>Lit signboard and inside lighting fitted</li><li>Removable structure, placed without digging, as the oil company's rules require</li><li>Electric fittings only; no LPG or open flame</li></ul>
+  <p class="muted" style="margin-top:16px">Sizes, design and price will be announced here. Until then, order a structure from the partner below or bring your own.</p>
+  <p style="margin-top:14px"><a class="btn btn-ghost" href="{WA}Hello%20Infinch%2C%20tell%20me%20when%20the%20Infinch%20cabin%20is%20available." target="_blank" rel="noopener">Tell me when it is available</a></p>
+</div></section>
 <section class="sec band" id="partner" style="scroll-margin-top:110px"><div class="wrap">
   <div class="sec-head"><div><span class="kicker">Structure partner</span><h2>{pt['name']}</h2></div><p class="lede">{pt['about']}</p></div>
   {works}
@@ -1075,7 +1091,8 @@ def letter():
     <tr class="pr-only"><th>Setup and people</th><td data-f="promo_setup"></td></tr>
     <tr><th>Work to be carried out</th><td data-f="work"></td></tr>
     <tr class="sp-only"><th>Term</th><td>11 months 29 days, renewable</td></tr>
-    <tr class="sp-only"><th>Monthly space rent</th><td data-f="rent"></td></tr>
+    <tr class="sp-only"><th id="rentLbl">Monthly space rent</th><td data-f="rent"></td></tr>
+    <tr class="sp-only" id="planRow"><th>Payment plan</th><td data-f="plan_label"></td></tr>
     <tr class="pr-only"><th>Promotion fee</th><td><span id="promoFee"></span> (excluding GST)</td></tr>
   </table>
   <p><b>Declaration.</b> I / we declare that:</p>
@@ -1112,6 +1129,8 @@ document.getElementById('lhIn').addEventListener('change', async ev => { const f
 document.getElementById('sigIn').addEventListener('change', async ev => { const f = ev.target.files[0]; if (f) document.getElementById('sigBox').innerHTML = '<img alt="Signature" src="' + await read(f) + '">'; });
 try { const saved = localStorage.getItem('infinch_lh'); if (saved) useLh(saved); } catch (e) {}
 const isPromo = D.kind === 'promotion';
+if (!D.plan_label && document.getElementById('planRow')) document.getElementById('planRow').remove();
+if (D.rent_label && document.getElementById('rentLbl')) document.getElementById('rentLbl').textContent = D.rent_label;
 document.querySelectorAll(isPromo ? '.sp-only' : '.pr-only').forEach(el => el.remove());
 if (isPromo) { document.getElementById('promoFee').innerHTML = money(D.promo_fee) + (D.promo_rate ? ' (Rs. ' + Math.round(D.promo_rate).toLocaleString('en-IN') + ' per day)' : ''); document.title = 'Proposal letter for a forecourt promotion — Infinch'; }"""
     doc_page("letter.html", "Proposal letter", body, js)
@@ -1185,7 +1204,7 @@ def book():
     <div>
       <span class="kicker">Book this space</span>
       <h1 class="book-h">Tell us about your business</h1>
-      <p class="lede" style="margin-top:12px">Fill the form, print the proposal letter on your letterhead, upload your documents and pay half a month's space rent with the ₹999 booking fee. The oil company accepts or declines within 2 working days.</p>
+      <p class="lede" style="margin-top:12px">Fill the form, choose how you want to pay, print the proposal letter on your letterhead and upload your documents. The oil company replies within 2 working days.</p>
 
       <form class="book-form" id="bookForm" novalidate>
         <p style="position:absolute;left:-9999px" aria-hidden="true"><label>Leave empty <input name="website" tabindex="-1" autocomplete="off"></label></p>
@@ -1221,9 +1240,20 @@ def book():
             <div class="partner" id="partner"></div>
           </div>
         </fieldset>
-        <fieldset class="panel conditions"><legend>4. Booking conditions</legend>
+        <fieldset class="panel"><legend>4. How you want to pay</legend>
+          <div class="choice plans3">
+            <label class="opt"><input type="radio" name="pattern" value="standard" checked><span><b>Standard booking</b><small>Pay half a month's rent with the ₹999 booking fee now, and the balance 2½ months after acceptance.</small></span></label>
+            <label class="opt"><input type="radio" name="pattern" value="one"><span><b>Book for <span id="onePrice">₹1</span>, first month free</b><small>Pay only the booking price now. After acceptance, pay your last 2 months' rent; there is nothing to pay in those two months.</small></span></label>
+            <label class="opt"><input type="radio" name="pattern" value="quote"><span><b>Quote your own rent</b><small>Offer the monthly rent you can pay. The oil company accepts, declines or makes a counter-offer within 48 hours.</small></span></label>
+          </div>
+          <div class="quote-box" id="quoteBox" hidden>
+            <label class="fld">Monthly rent you offer (₹, excluding GST)<input name="quote_rent" id="quoteRent" inputmode="numeric" placeholder="e.g. 16000"></label>
+            <p class="muted" style="margin:8px 0 0">Listed rent for this space: <b id="listRent"></b>. Offers far below the listed rent are usually declined.</p>
+          </div>
+        </fieldset>
+        <fieldset class="panel conditions"><legend>5. Booking conditions</legend>
           <div class="money" id="money"></div>
-          <ol>
+          <div data-plan="standard"><ol>
             <li><b>Booking.</b> You pay half a month's space rent, the ₹999 booking fee and a 5% platform fee. Infinch sends your proposal to the oil company at once.</li>
             <li><b>Acceptance.</b> The oil company accepts or declines within 2 working days. If it declines, everything except the ₹999 booking fee is refunded.</li>
             <li><b>Start date.</b> The space is yours from the day of acceptance, and every date in the agreement counts from that day.</li>
@@ -1236,7 +1266,34 @@ def book():
             <li><b>Approved activity only.</b> You may run only the business stated in this booking. Any change needs fresh approval.</li>
             <li><b>Safety and statutory compliance.</b> All work must follow the Petroleum Rules, 2002, PESO norms and the oil company's safety rules. No open flame, smoking, welding or heat sources near dispensers, tank fill points or vents; food businesses cook on electric appliances only (induction plate, electric griddle, microwave), with no LPG, coal or open flame anywhere on the premises; no storage of petroleum, LPG cylinders, fireworks or other hazardous goods without written approval; tank fill points, the decantation area, fire equipment and exits stay clear at all times.</li>
             <li><b>Right to stop work.</b> Infinch or the oil company may stop any activity that breaks these conditions.</li>
-          </ol>
+          </ol></div>
+          <div data-plan="one" hidden><ol>
+            <li><b>Booking.</b> You pay only the booking price for the area you need: ₹1 up to 100 sq ft, ₹449 up to 500 sq ft, ₹899 up to 1,000 sq ft, and ₹899 for each further 1,000 sq ft or part of it. The booking price counts toward the platform fee and is not refunded.</li>
+            <li><b>Acceptance.</b> Infinch sends your proposal to the oil company at once. It accepts or declines within 2 working days.</li>
+            <li><b>Start within 5 days.</b> The space is yours from the day of acceptance. Within 5 days you must start work on the site and pay your last 2 months' rent with the 5% platform fee, less the booking price already paid. If either is not done in time, the booking is cancelled.</li>
+            <li><b>First month free.</b> No rent is charged for the first month. The amount paid after acceptance is the rent of the last 2 months of your stay, so you pay nothing in those two months.</li>
+            <li><b>Monthly space rent.</b> From the second month, rent is due on the same date each month as the acceptance date, with 5 days to pay. After that, a late fee of 1% of the amount due is added for each day, up to 25%. If the third month is reached without payment, the agreement ends automatically and the space must be vacated.</li>
+            <li><b>Lock-in and notice.</b> The first 3 months are a lock-in period. To leave later, give 2 months' notice.</li>
+            <li><b>Term and increase.</b> The NFR Rent Agreement runs for 11 months 29 days and renews; the space rent rises by 10% at each renewal.</li>
+            <li><b>Verification.</b> The oil company may verify your identity, documents and activity on site. You run only the business stated in this booking.</li>
+            <li><b>Approved activity only.</b> You may run only the business stated in this booking. Any change needs fresh approval.</li>
+            <li><b>Safety and statutory compliance.</b> All work must follow the Petroleum Rules, 2002, PESO norms and the oil company's safety rules. No open flame, smoking, welding or heat sources near dispensers, tank fill points or vents; food businesses cook on electric appliances only (induction plate, electric griddle, microwave), with no LPG, coal or open flame anywhere on the premises; no storage of petroleum, LPG cylinders, fireworks or other hazardous goods without written approval; tank fill points, the decantation area, fire equipment and exits stay clear at all times.</li>
+            <li><b>Right to stop work.</b> Infinch or the oil company may stop any activity that breaks these conditions.</li>
+          </ol></div>
+          <div data-plan="quote" hidden><ol>
+            <li><b>Your offer.</b> You offer a monthly space rent and pay the ₹999 booking fee. Infinch sends your proposal with the offer to the oil company at once.</li>
+            <li><b>Reply in 48 hours.</b> The oil company may accept, decline or make a counter-offer within 48 hours. You then have 48 hours to accept or decline the counter-offer. Negotiation normally happens once; the oil company may allow a second round.</li>
+            <li><b>No reply.</b> If either side does not reply within 48 hours, the offer lapses and is treated as null and void.</li>
+            <li><b>On acceptance.</b> The space is yours from the day of acceptance. The first month's rent at the agreed rate, with the 5% platform fee, becomes due and is paid within 5 days.</li>
+            <li><b>Booking fee.</b> The ₹999 booking fee is not refunded, whatever the outcome.</li>
+            <li><b>Monthly space rent.</b> From the second month, rent is due on the same date each month as the acceptance date, with 5 days to pay. After that, a late fee of 1% of the amount due is added for each day, up to 25%. If the third month is reached without payment, the agreement ends automatically and the space must be vacated.</li>
+            <li><b>Lock-in and notice.</b> The first 3 months are a lock-in period. To leave later, give 2 months' notice.</li>
+            <li><b>Term and increase.</b> The NFR Rent Agreement runs for 11 months 29 days and renews; the space rent rises by 10% at each renewal.</li>
+            <li><b>Verification.</b> The oil company may verify your identity, documents and activity on site. You run only the business stated in this booking.</li>
+            <li><b>Approved activity only.</b> You may run only the business stated in this booking. Any change needs fresh approval.</li>
+            <li><b>Safety and statutory compliance.</b> All work must follow the Petroleum Rules, 2002, PESO norms and the oil company's safety rules. No open flame, smoking, welding or heat sources near dispensers, tank fill points or vents; food businesses cook on electric appliances only (induction plate, electric griddle, microwave), with no LPG, coal or open flame anywhere on the premises; no storage of petroleum, LPG cylinders, fireworks or other hazardous goods without written approval; tank fill points, the decantation area, fire equipment and exits stay clear at all times.</li>
+            <li><b>Right to stop work.</b> Infinch or the oil company may stop any activity that breaks these conditions.</li>
+          </ol></div>
         </fieldset>
         <label class="agree"><input type="checkbox" id="agree" required><span>I have read the booking conditions and the <a class="link" href="/terms.html" target="_blank">terms</a>, and I agree to them.</span></label>
         <label class="agree"><input type="checkbox" id="agree2" required><span>I will run only the business stated above and follow the Petroleum Rules, 2002, PESO norms and the oil company's safety rules.</span></label>
@@ -1267,9 +1324,9 @@ def book():
       <div class="panel pay" id="pay" hidden>
         <span class="kicker">Step 3 of 3</span>
         <h2>Pay to book</h2>
-        <div class="pay-amt"><span>Half month + booking fee + platform fee</span><b id="payNow"></b></div>
+        <div class="pay-amt"><span id="payLabel">Half month + booking fee + platform fee</span><b id="payNow"></b></div>
         <div id="payAction"></div>
-        <p class="muted" style="margin-top:16px">Once paid, your proposal goes to the oil company, which accepts or declines within 2 working days. The NFR Rent Agreement is then sent to you, the oil company and Infinch.</p>
+        <p class="muted" style="margin-top:16px" id="payAfter">Once paid, your proposal goes to the oil company, which accepts or declines within 2 working days. The NFR Rent Agreement is then sent to you, the oil company and Infinch.</p>
       </div>
     </div>
 
@@ -1300,12 +1357,47 @@ document.addEventListener('DOMContentLoaded', async () => {
   $('crumbOutlet').textContent = name; $('crumbOutlet').href = $('bsLink').href = '/outlet.html?ro=' + r.ro_code;
   $('bsName').textContent = name; $('bsAddr').textContent = IF.cleanAddr(r.address);
   $('sizeField').value = r.area_sqft; $('sizeField').placeholder = 'Up to ' + IF.fmtNum(r.area_sqft);
+  const T = (window.IFLANG && IFLANG.t) || (x => x);
   const P = IF.plan(r.monthly_fee);
-  $('bsList').innerHTML = [['Area on offer', IF.fmtNum(r.area_sqft) + ' sq ft'], ['Monthly space rent', IF.inr(r.monthly_fee)], ['Pay now', IF.inr(P.now)],
-    ['Within 5 days of acceptance', IF.inr(P.balanceTotal)], ['Monthly from month 2', IF.inr(P.monthly)]].map(([k, v]) => '<div><dt>' + k + '</dt><dd>' + IF.esc(v) + '</dd></div>').join('');
-  $('money').innerHTML = '<table class="mt"><tr><th>Now</th><td>Half month ' + IF.inr(P.half) + ' + booking fee ₹999 + platform fee ' + IF.inr(P.nowParts.platform) + '</td><td><b>' + IF.inr(P.now) + '</b></td></tr>'
-    + '<tr><th>Within 5 days of acceptance</th><td>Balance 2½ months ' + IF.inr(P.balance) + ' + 5% platform fee</td><td><b>' + IF.inr(P.balanceTotal) + '</b></td></tr>'
-    + '<tr><th>Every month from month 2</th><td>Space rent ' + IF.inr(r.monthly_fee) + ' + 5% platform fee</td><td><b>' + IF.inr(P.monthly) + '</b></td></tr></table><p class="muted" style="margin:8px 0 14px">Excluding GST.</p>';
+  $('listRent').textContent = IF.inr(r.monthly_fee);
+  const pat = () => document.querySelector('input[name="pattern"]:checked').value;
+  const area = () => Math.min(r.area_sqft, Math.max(1, parseInt(($('sizeField').value || '').replace(/[^\\d]/g, ''), 10) || r.area_sqft));
+  const quoted = () => parseInt(($('quoteRent').value || '').replace(/[^\\d]/g, ''), 10) || 0;
+  const row3 = (a, b, c) => '<tr><th>' + T(a) + '</th><td>' + b + '</td><td><b>' + c + '</b></td></tr>';
+  let M = { pattern: 'standard', now: P.now, rent: r.monthly_fee };
+  const money = () => {
+    const k = pat(); let side, table;
+    $('onePrice').textContent = IF.inr(IF.bookPrice(area()));
+    document.querySelectorAll('[data-plan]').forEach(el => { el.hidden = el.dataset.plan !== k; });
+    $('quoteBox').hidden = k !== 'quote';
+    if (k === 'one') {
+      const O = IF.planOne(r.monthly_fee, area());
+      M = { pattern: 'one', now: O.price, rent: r.monthly_fee, booking_price: O.price, after_accept: O.afterAccept };
+      side = [['Pay now', IF.inr(O.price)], ['First month', T('Free')], ['Within 5 days of acceptance', IF.inr(O.afterAccept)], ['Monthly from month 2', IF.inr(O.monthly)]];
+      table = row3('Now', T('Booking price for') + ' ' + IF.fmtNum(area()) + ' sq ft', IF.inr(O.price))
+        + row3('First month', T('No rent'), T('Free'))
+        + row3('Within 5 days of acceptance', T('Last 2 months\u2019 rent') + ' ' + IF.inr(O.advance) + ' + ' + T('platform fee') + ' ' + IF.inr(O.platform) + ' \u2212 ' + T('booking price') + ' ' + IF.inr(O.credit), IF.inr(O.afterAccept))
+        + row3('Every month from month 2', T('Space rent') + ' ' + IF.inr(r.monthly_fee) + ' + 5% ' + T('platform fee'), IF.inr(O.monthly));
+    } else if (k === 'quote') {
+      const q = quoted(), Q = IF.planQuote(q);
+      M = { pattern: 'quote', now: Q.now, rent: q, quoted_rent: q, listed_rent: r.monthly_fee, on_accept: Q.onAccept };
+      side = [['Listed rent', IF.inr(r.monthly_fee)], ['Your offer', q ? IF.inr(q) : '—'], ['Pay now', IF.inr(Q.now)], ['On acceptance', q ? IF.inr(Q.onAccept) : '—']];
+      table = row3('Now', T('Booking fee'), IF.inr(Q.now))
+        + row3('On acceptance', q ? T('First month at your offer') + ' ' + IF.inr(q) + ' + ' + T('platform fee') + ' ' + IF.inr(Q.platform) : T('Enter the rent you offer to see the amount.'), q ? IF.inr(Q.onAccept) : '—')
+        + row3('Every month after that', T('Agreed rent') + ' + 5% ' + T('platform fee'), q ? IF.inr(Q.monthly) : '—');
+    } else {
+      M = { pattern: 'standard', now: P.now, rent: r.monthly_fee };
+      side = [['Pay now', IF.inr(P.now)], ['Within 5 days of acceptance', IF.inr(P.balanceTotal)], ['Monthly from month 2', IF.inr(P.monthly)]];
+      table = row3('Now', T('Half month') + ' ' + IF.inr(P.half) + ' + ' + T('booking fee') + ' ₹999 + ' + T('platform fee') + ' ' + IF.inr(P.nowParts.platform), IF.inr(P.now))
+        + row3('Within 5 days of acceptance', T('Balance 2½ months') + ' ' + IF.inr(P.balance) + ' + 5% ' + T('platform fee'), IF.inr(P.balanceTotal))
+        + row3('Every month from month 2', T('Space rent') + ' ' + IF.inr(r.monthly_fee) + ' + 5% ' + T('platform fee'), IF.inr(P.monthly));
+    }
+    $('bsList').innerHTML = [['Area on offer', IF.fmtNum(r.area_sqft) + ' sq ft'], ['Monthly space rent', IF.inr(r.monthly_fee)]].concat(side).map(([k2, v]) => '<div><dt>' + T(k2) + '</dt><dd>' + IF.esc(v) + '</dd></div>').join('');
+    $('money').innerHTML = '<table class="mt">' + table + '</table><p class="muted" style="margin:8px 0 14px">' + T('Excluding GST.') + '</p>';
+  };
+  document.querySelectorAll('input[name="pattern"]').forEach(i => i.addEventListener('change', money));
+  ['sizeField', 'quoteRent'].forEach(i => $(i).addEventListener('input', money));
+  money();
   try { const ph = await IF.photos(r.ro_code); const o = ph.find(p => p.category === 'OFFER') || ph[0];
     $('bsPh').innerHTML = o ? '<img src="' + IF.esc(IF.photoUrl(o.storage_path)) + '" alt="' + IF.esc(o.caption || name) + '">' : IF.placeholder(r.ro_name, 2);
   } catch (e) { $('bsPh').innerHTML = IF.placeholder(r.ro_name, 2); }
@@ -1331,30 +1423,35 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (!v('name')) return msg('err', 'Enter your name.');
     if (phone.replace(/\\D/g, '').length < 10) return msg('err', 'Enter a 10-digit mobile number.');
     if (!v('message')) return msg('err', 'Describe the work you will do on the site.');
+    money();
+    if (M.pattern === 'quote' && !(M.quoted_rent >= 100)) return msg('err', 'Enter the monthly rent you offer.');
     if (!$('agree').checked || !$('agree2').checked) return msg('err', 'Tick both boxes to accept the booking conditions and safety rules.');
+    const planLabel = M.pattern === 'one' ? 'Book for Rs. ' + M.booking_price + ' (first month free, last 2 months\u2019 rent after acceptance)' : M.pattern === 'quote' ? 'Rent offered by the applicant (reply within 48 hours)' : 'Standard booking';
     const ref = 'INF-' + r.ro_code + '-' + Math.random().toString(36).slice(2, 7).toUpperCase();
     const covered = v('space_need') === 'Covered structure';
     const row = { kind: 'booking', name: v('name'), phone, email: v('email'), company: v('company'), ro_code: r.ro_code, city: r.district,
       space_format: v('business_type'), business_type: v('business_type'), duration: v('duration'), start_date: v('start_date'), size_needed: v('size'),
       space_need: v('space_need'), structure_route: covered ? v('structure_route') : null, message: v('message'),
-      details: { ref, outlet: name, monthly_fee: r.monthly_fee, area_sqft: r.area_sqft, entity: v('entity'), pan: (v('pan') || '').toUpperCase() || null, gstin: (v('gstin') || '').toUpperCase() || null, address: v('address'), pay_now: P.now }, page: location.pathname + location.search };
+      details: { ref, outlet: name, monthly_fee: r.monthly_fee, area_sqft: r.area_sqft, entity: v('entity'), pan: (v('pan') || '').toUpperCase() || null, gstin: (v('gstin') || '').toUpperCase() || null, address: v('address'), pay_now: M.now, pattern: M.pattern, plan: planLabel, quoted_rent: M.quoted_rent || null, booking_price: M.booking_price || null, after_accept: M.after_accept || M.on_accept || null }, page: location.pathname + location.search };
     const btn = f.querySelector('button[type="submit"]'); btn.disabled = true;
     const { error } = await window.sb.from('enquiries').insert(row);
     btn.disabled = false;
     if (error) return msg('err', 'Could not save the booking right now. Send it on WhatsApp instead, or call +91 99103 25203.');
     IF.notify(row);
-    const draft = { ref, ro: r.ro_code, outlet: name, address_outlet: IF.cleanAddr(r.address) + ', ' + r.district, area: r.area_sqft, rent: r.monthly_fee,
+    const draft = { ref, ro: r.ro_code, outlet: name, address_outlet: IF.cleanAddr(r.address) + ', ' + r.district, area: r.area_sqft, rent: M.rent, pattern: M.pattern, plan_label: planLabel, rent_label: M.pattern === 'quote' ? 'Monthly space rent offered' : 'Monthly space rent',
       name: row.name, company: row.company, entity: v('entity'), pan: row.details.pan, gstin: row.details.gstin, address: v('address'), phone, email: row.email,
       business: row.business_type, work: row.message, space_need: row.space_need, date: new Date().toISOString().slice(0, 10) };
     try { localStorage.setItem('infinch_booking', JSON.stringify(draft)); } catch (e) {}
     f.hidden = true; $('docs').hidden = false; $('refCode').textContent = ref;
-    $('letterBtn').href = '/letter.html'; $('agrBtn').href = '/agreement.html';
+    $('letterBtn').href = '/letter.html'; $('agrBtn').href = '/agreement.html'; $('agrBtn').hidden = M.pattern !== 'standard';
     $('docs').scrollIntoView({ behavior: 'smooth', block: 'start' });
     const showPay = () => {
-      $('docs').hidden = true; $('pay').hidden = false; $('payNow').textContent = IF.inr(P.now);
+      $('docs').hidden = true; $('pay').hidden = false; $('payNow').textContent = IF.inr(M.now);
+      $('payLabel').textContent = M.pattern === 'one' ? 'Booking price' : M.pattern === 'quote' ? 'Booking fee' : 'Half month + booking fee + platform fee';
+      if (M.pattern === 'quote') $('payAfter').textContent = 'Once paid, your offer goes to the oil company, which accepts, declines or makes a counter-offer within 48 hours.';
       const waText = 'Hello Infinch, booking reference ' + ref + ' for ' + name + '. Name: ' + row.name + ', mobile: ' + phone + '.';
       $('payAction').innerHTML = C.PAYMENT_LINK
-        ? '<a class="btn btn-amber btn-lg" target="_blank" rel="noopener" href="' + IF.esc(C.PAYMENT_LINK) + '">Pay ' + IF.inr(P.now) + ' now</a><p class="muted" style="margin-top:10px">Write reference ' + ref + ' in the payment note.</p>'
+        ? '<a class="btn btn-amber btn-lg" target="_blank" rel="noopener" href="' + IF.esc(C.PAYMENT_LINK) + '">Pay ' + IF.inr(M.now) + ' now</a><p class="muted" style="margin-top:10px">Write reference ' + ref + ' in the payment note.</p>'
         : '<div class="partner-box empty"><b>Online payment opens shortly</b><span>The team will call you with the payment link. To speed it up, send your reference on WhatsApp.</span></div><a class="btn btn-wa btn-lg" style="margin-top:14px" target="_blank" rel="noopener" href="' + wa(waText) + '">Send reference on WhatsApp</a>';
       $('pay').scrollIntoView({ behavior: 'smooth', block: 'start' });
     };

@@ -200,3 +200,14 @@ The same rules apply to infinch.com, chasing195.com and flyhighsky.com so the th
 - All three sites share team INFINCH on Netlify Pro: 3,000 credits/month (15th → 14th), auto recharge OFF. Every production deploy = 15 credits.
 - netlify.toml has an `ignore` command: a push that changes only notes does not deploy. Batch site changes into fewer pushes.
 - Owner rule: every time a site change goes live, end the reply with the Netlify credits remaining (read from Usage & billing, not guessed).
+
+## 12. Payment plans, categories, Infinch cabin (18 Dec 2026)
+
+- `book.html` offers three payment plans on every outlet (radio `pattern`): `standard` (unchanged), `one` ("Book for Rs 1", first month free) and `quote` (customer offers a rent).
+- Money rules are in `assets/js/core.js`: `IF.bookPrice(area)` (Rs 1 up to 100 sq ft, 449 up to 500, 899 up to 1,000, then 899 per further 1,000), `IF.planOne(rent, area)` (after acceptance: last 2 months' rent + 5% platform fee, less the booking price) and `IF.planQuote(rent)` (Rs 999 booking fee now; first month at the agreed rent + 5% on acceptance).
+- Saved in `enquiries.details`: `pattern`, `plan`, `quoted_rent`, `booking_price`, `after_accept`. Proposal letter shows the payment plan and, for a quote, "Monthly space rent offered".
+- Quote plan: 48 hours for each side to reply, else null and void; one negotiation round normally. The accept / decline / counter-offer step is handled by the owner by email for now; an owner-only admin screen for it is still to be built (Control Portal).
+- The NFR Rent Agreement preview is shown only for the standard plan; agreement text for the other two plans is still to be written.
+- Assumptions to confirm with the owner: booking price and the Rs 999 quote fee are non-refundable; no minimum on the quoted rent; the quote plan takes no advance or deposit.
+- Categories: 14 heads, 122 business types in `assets/js/formats.js` (sizes about 50 to 4,000 sq ft; nothing needing fire, welding or LPG).
+- `structures.html` has an "Infinch cabin" (coming soon) section: 50 / 100 / 200 / 500+ sq ft, three names on the front (Infinch, oil company, tenant), lit signboard.
