@@ -4,14 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Versions — तीनों वेबसाइट</title>
+<title>Control Portal — Infinch · Fly High Sky · Chasing 195</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="/app.css">
 </head>
 <body>
 <header class="top">
-  <div class="brand"><b>Versions</b><span>Infinch · Fly High Sky · Chasing 195</span></div>
+  <div class="brand"><b>Control Portal</b><span>Infinch · Fly High Sky · Chasing 195</span></div>
+  <nav class="menu" aria-label="Portal">
+    <button type="button" class="on" id="navVersions"></button>
+    <button type="button" id="navSettings" disabled></button>
+  </nav>
+  <div class="right">
+    <button type="button" class="ghost" id="langBtn"></button>
+    <a class="ghost" id="acct" href="https://app.netlify.com/user/settings" target="_blank" rel="noopener"></a>
+  </div>
 </header>
+<p class="locknote" id="lockNote"></p>
 
 <main class="wrap">
   <section id="app" hidden>

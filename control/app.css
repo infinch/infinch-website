@@ -49,3 +49,12 @@ dialog::backdrop{background:rgba(2,6,16,.75)}
 :focus-visible{outline:2px solid var(--sky);outline-offset:2px}
 @media(max-width:520px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.acts>*{flex:1 1 auto;justify-content:center}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.top{flex-wrap:wrap}
+.menu{display:flex;gap:6px;flex:1 1 auto;justify-content:center}
+.menu button{background:transparent;color:var(--muted);border-color:transparent}
+.menu button.on{color:var(--text);border-color:var(--sky);background:#11284d}
+.menu button:disabled{opacity:.55;cursor:default}
+.right{display:flex;gap:8px;align-items:center}
+a.ghost{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);color:var(--text);text-decoration:none;font-size:.9rem}
+.locknote{margin:0;padding:6px 16px;color:var(--muted);font-size:.8rem;text-align:right}
+@media(max-width:720px){.menu{order:3;flex-basis:100%;justify-content:flex-start;overflow-x:auto}.right{margin-left:auto}#acct{font-size:.8rem;padding:8px 10px}}
