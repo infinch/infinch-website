@@ -4,7 +4,7 @@ Run: python3 _build/build.py   (writes the .html files into the site root)"""
 import os, html, json, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V = "20261218d"  # bump to refresh browser caches
+V = "20261218e"  # bump to refresh browser caches
 PHONE, PHONE_TXT, EMAIL = "+919910325203", "+91 99103 25203", "hello@infinch.com"
 WA = "https://wa.me/919910325203?text="
 
@@ -802,8 +802,8 @@ def legal(fname, title_txt, intro, sections):
     import re as _re
     s = "".join(f'<h2 id="{_re.sub(r"[^a-z]+", "-", h.split(". ", 1)[-1].lower()).strip("-").split("-")[0]}">{h}</h2>' + "".join(p if p.startswith("<") else f"<p>{p}</p>" for p in ps) for h, ps in sections)
     body = f"""{header('')}
-<section class="page-hero"><div class="wrap"><p class="crumb"><a href="/">Home</a><span>/</span><span>{title_txt}</span></p><h1>{title_txt}</h1><p class="lede">{intro}</p></div></section>
-<section class="sec"><div class="wrap prose">{s}<p class="muted" style="margin-top:40px">Last updated: December 2026. Questions: <a class="link" href="mailto:{EMAIL}">{EMAIL}</a></p></div></section>
+<section class="page-hero legal-hero"><div class="wrap"><p class="crumb"><a href="/">Home</a><span>/</span><span>{title_txt}</span></p><h1>{title_txt}</h1><p class="lede">{intro}</p></div></section>
+<section class="sec legal-sec"><div class="wrap"><div class="prose">{s}<p class="muted" style="margin-top:40px">Last updated: December 2026. Questions: <a class="link" href="mailto:{EMAIL}">{EMAIL}</a></p></div></div></section>
 """
     write(fname, head(f"{title_txt} — Infinch", intro) + body + footer())
 

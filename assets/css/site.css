@@ -430,7 +430,7 @@ p{margin:0}
 @media(max-width:900px){.f-grid,.two{grid-template-columns:1fr;gap:32px}.spec{grid-template-columns:1fr}}
 
 /* prose */
-.prose{max-width:780px}
+.prose{max-width:none}
 .prose h2{font-size:1.6rem;margin:40px 0 12px}
 .prose p,.prose li{color:#C6CEDD;margin-bottom:12px}
 .prose ul{padding-left:20px}
@@ -802,3 +802,9 @@ html.lang-hi .rot{height:1.32em}
 .cabin-ticks{margin-top:22px;display:grid;grid-template-columns:1fr 1fr;gap:8px 24px}
 @media(max-width:900px){.cabins{grid-template-columns:1fr 1fr}.cabin-ticks{grid-template-columns:1fr}}
 @media(max-width:480px){.cabins{grid-template-columns:1fr}}
+
+/* policy pages: text runs the full width of the page, even on both edges */
+.legal-hero .lede{max-width:none}
+.legal-sec{padding-top:34px}
+.prose p,.prose li{text-align:justify;text-justify:inter-word;hyphens:auto}
+.prose h2:first-child{margin-top:0}
