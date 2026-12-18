@@ -4,7 +4,7 @@ Run: python3 _build/build.py   (writes the .html files into the site root)"""
 import os, html, json, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V = "20261218c"  # bump to refresh browser caches
+V = "20261218d"  # bump to refresh browser caches
 PHONE, PHONE_TXT, EMAIL = "+919910325203", "+91 99103 25203", "hello@infinch.com"
 WA = "https://wa.me/919910325203?text="
 
@@ -1386,14 +1386,14 @@ document.addEventListener('DOMContentLoaded', async () => {
       side = [['Pay now', IF.inr(O.price)], ['First month', T('Free')], ['Within 5 days of acceptance', IF.inr(O.afterAccept)], ['Monthly from month 2', IF.inr(O.monthly)]];
       table = row3('Now', T('Booking price for') + ' ' + IF.fmtNum(area()) + ' sq ft', IF.inr(O.price))
         + row3('First month', T('No rent'), T('Free'))
-        + row3('Within 5 days of acceptance', T('Last 2 months\u2019 rent') + ' ' + IF.inr(O.advance) + ' + ' + T('platform fee') + ' ' + IF.inr(O.platform) + ' \u2212 ' + T('booking price') + ' ' + IF.inr(O.credit), IF.inr(O.afterAccept))
+        + row3('Within 5 days of acceptance', T('Rent of the last 2 months') + ' ' + IF.inr(O.advance) + ' + ' + T('platform fee') + ' ' + IF.inr(O.platform) + ' \u2212 ' + T('booking price') + ' ' + IF.inr(O.credit), IF.inr(O.afterAccept))
         + row3('Every month from month 2', T('Space rent') + ' ' + IF.inr(r.monthly_fee) + ' + 5% ' + T('platform fee'), IF.inr(O.monthly));
     } else if (k === 'quote') {
       const q = quoted(), Q = IF.planQuote(q);
       M = { pattern: 'quote', now: Q.now, rent: q, quoted_rent: q, listed_rent: r.monthly_fee, on_accept: Q.onAccept };
       side = [['Listed rent', IF.inr(r.monthly_fee)], ['Your offer', q ? IF.inr(q) : '—'], ['Pay now', IF.inr(Q.now)], ['Within 5 days of acceptance', q ? IF.inr(Q.onAccept) : '—'], ['Monthly from month 2', q ? IF.inr(Q.monthly) : '—']];
       table = row3('Now', T('Platform quote fee (not refunded, not adjusted)'), IF.inr(Q.now))
-        + row3('Within 5 days of acceptance', q ? T('First month + 2 months\u2019 advance at your offer') + ' ' + IF.inr(Q.due) + ' + ' + T('platform fee') + ' ' + IF.inr(Q.platform) : T('Enter the rent you offer to see the amount.'), q ? IF.inr(Q.onAccept) : '—')
+        + row3('Within 5 days of acceptance', q ? T('First month and 2 months advance at your offer') + ' ' + IF.inr(Q.due) + ' + ' + T('platform fee') + ' ' + IF.inr(Q.platform) : T('Enter the rent you offer to see the amount.'), q ? IF.inr(Q.onAccept) : '—')
         + row3('Every month from month 2', T('Agreed rent') + ' + 5% ' + T('platform fee'), q ? IF.inr(Q.monthly) : '—');
     } else {
       M = { pattern: 'standard', now: P.now, rent: r.monthly_fee };
